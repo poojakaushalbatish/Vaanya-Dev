@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alchemy — Master time, architect your destiny.</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="css/styles.css">
+<!-- The lessons, quotes, puzzles, class timetables and badges are no longer public files:
+     they load after login from private storage (js/00-shell.js, "Content behind the login"). -->
+<script>
+// The built-in timetable lists start empty; the class timetable (loaded after login) fills them.
+// (This used to be data/timetable.js — the /data folder is no longer needed.)
+const TT_WEEKDAY = [];
+const TT_WEEKEND = [];
+</script>
+<!-- PWA: makes the app installable to the phone home screen -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#191a2f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Alchemy">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('SW registration failed', e); });
+    });
+  }
+</script>
+</head>
+<body>
+<div id="app-root" style="display:none">
+<div class="page">
+
+<!-- PIN MODAL -->
+<div class="pin-overlay" id="pin-overlay">
+  <div class="pin-box">
+    <div style="font-size:48px;margin-bottom:6px">🔐</div>
+    <div style="font-size:20px;font-weight:900;color:var(--ink);margin-bottom:4px">Parent Approval</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Parent — type your 4-digit PIN using your keyboard</div>
+
+    <!-- Dot indicators -->
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+    </div>
+
+    <!-- Hidden password input — keyboard entry, visually hidden -->
+    <input
+      type="password"
+      id="pin-keyboard-input"
+      inputmode="numeric"
+      pattern="[0-9]*"
+      maxlength="4"
+      autocomplete="off"
+      style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"
+      oninput="onPinKeyboardInput(this.value)"
+      onkeydown="if(event.key==='Enter')pinSubmit()">
+
+    <div class="pin-err" id="pin-err" style="min-height:18px;margin-bottom:8px"></div>
+
+    <!-- Tap-to-focus hint -->
+    <div style="background:rgba(16,185,129,.08);border:1.5px solid rgba(16,185,129,.2);
+      border-radius:12px;padding:12px 16px;margin-bottom:14px;text-align:center;cursor:pointer"
+      onclick="focusPinInput()" id="pin-tap-area">
+      <div style="font-size:13px;font-weight:800;color:#065F46">⌨️ Tap here then type your PIN</div>
+      <div style="font-size:11px;color:#0F766E;margin-top:4px;font-weight:600">
+        Your keystrokes are hidden — nobody can see what you type
+      </div>
+    </div>
+
+    <!-- Submit + Cancel -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <button class="btn btn-o" onclick="closePinModal()">Cancel</button>
+      <button class="btn btn-g" onclick="pinSubmit()" style="background:linear-gradient(135deg,#10B981,#047857);color:#fff;border:none">
+        ✓ Confirm
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- POPUP -->
+<div class="pop" id="pop">
+  <div class="pop-box">
+    <div class="pop-icon" id="pop-icon">⭐</div>
+    <div class="pop-title" id="pop-title">Amazing!</div>
+    <div class="pop-msg" id="pop-msg">You did something great!</div>
+    <button class="pop-close" onclick="closePop()">Awesome! ✨</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- TOP BAR — AURORA THEME -->
+<div class="topbar" id="aurora-topbar">
+  <canvas class="beam-canvas" id="beam-canvas"></canvas>
+  <!-- Photo Avatar -->
+  <div class="av-photo-wrap" style="position:relative;z-index:10">
+    <div class="av-photo-spinner"></div>
+    <div class="av-photo-inner"></div>
+    <div class="av-photo-img">
+      <div id="hdr-avatar" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:44px;background:#fff5dd;overflow:hidden">⭐</div>
+    </div>
+    <div class="av-photo-badge" id="hdr-star">🌈 MY STAR</div>
+  </div>
+  <div class="tb-info" style="position:relative;z-index:10">
+    <div class="aurora-title" id="hdr-title">MY SCHEDULE & SCOREBOARD 🏆</div>
+    <div class="aurora-sub" id="hdr-sub">Alchemy · Master time, architect your destiny.</div>
+    <div class="aurora-xp-wrap" style="margin-top:8px"><div class="aurora-xp-fill" id="xp-bar" style="width:0%"></div></div>
+    <div style="font-size:12px;color:#047857;margin-top:4px;font-weight:800" id="xp-lbl">0 pts earned today</div>
+  </div>
+  <div class="tb-pts" style="position:relative;z-index:10">
+    <div class="aurora-chip pts-chip"><div class="pts-chip-num" id="day-pts-live">0</div><div class="pts-chip-lbl">Today's pts</div></div>
+    <div class="aurora-chip pts-chip"><div class="pts-chip-num" id="total-pts-top">0</div><div class="pts-chip-lbl">Total bank</div></div>
+    <div class="aurora-chip pts-chip"><div class="pts-chip-num" id="streak-top">0🔥</div><div class="pts-chip-lbl">Streak</div></div>
+    <div class="date-pill" id="today-pill" style="background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.35);color:#065F46"></div>
+  </div>
+</div>
+
+<!-- SYNC STATUS BAR -->
+<div style="background:rgba(255,255,255,0.9);border-radius:10px;padding:6px 14px;margin-bottom:8px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+  <div id="sync-status"><span style="color:#F59E0B;font-size:11px;font-weight:800">⏳ Connecting to cloud...</span></div>
+  <div id="bank-debug" style="font-size:10px;font-weight:700;color:#065F46;background:rgba(16,185,129,.08);padding:3px 8px;border-radius:8px;border:1px solid rgba(16,185,129,.2)"></div>
+  <button onclick="exportBackup()" style="font-size:10px;font-weight:800;padding:4px 10px;border-radius:8px;border:1.5px solid var(--border);background:#F9FAFB;cursor:pointer;color:var(--muted)">⬇️ Download Backup</button>
+</div>
+
+<!-- PENALTY BAR -->
+
+<!-- TABS -->
+<div class="nav">
+  <button class="nb t0 active" onclick="showTab('report',this)">📝 Daily Report</button>
+  <button class="nb t3" onclick="showTab('brain',this)">🧠 Brain Lab</button>
+  <button class="nb t4" onclick="showTab('geeta',this)">🕉️ Geeta — Soul Work</button>
+  <button class="nb t7" onclick="showTab('creative',this)">🎨 Creative Moments</button>
+  <button class="nb t3" onclick="showTab('wordbook',this)">📖 My WordBook</button>
+  <button class="nb t4" id="btn-parent-tab" onclick="showParentTabWithPin(this)">👨‍👩‍👧 Parents Review</button>
+  <button class="nb t1" onclick="showTab('rewards',this);renderRewards();">🏆 Rewards</button>
+  <button class="nb t5" onclick="showTab('graphs',this)">📈 Progress</button>
+  <button class="nb t7" onclick="showTab('gallery',this);loadCreativeGallery()">🖼️ My Gallery</button>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB: DAILY REPORT — TIMETABLE VIEW
+═══════════════════════════════════════ -->
+<div class="tab active" id="tab-report">
+
+<div class="locked-banner" id="locked-banner">
+  <span style="font-size:24px">🔒</span>
+  <div>
+    <div>This report has been <b>approved by Parents</b> and cannot be edited.</div>
+    <div style="font-size:11px;font-weight:600;color:#047857;margin-top:2px" id="locked-date-msg"></div>
+  </div>
+</div>
+
+<div class="page-layout">
+
+<!-- ═══════ LEFT SIDE PANEL — Clock + Date + Schedule Tabs ═══════ -->
+<div class="side-panel" id="left-panel">
+
+  <!-- 1. LIVE CLOCK -->
+  <div style="background:linear-gradient(135deg,#1E1B4B,#312E81);border-radius:18px;padding:18px 14px 14px;text-align:center;width:100%">
+    <div style="font-size:9px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:rgba(165,180,252,.7);margin-bottom:6px">⏰ Current Time</div>
+    <div id="tt-clock-display" style="font-size:42px;font-weight:900;letter-spacing:-2px;background:linear-gradient(135deg,#A5B4FC,#C4B5FD,#FCD34D);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;font-family:'Nunito',sans-serif">00:00</div>
+    <div id="tt-clock-ampm" style="font-size:14px;font-weight:900;color:rgba(196,181,253,.9);margin-top:4px;letter-spacing:.05em">AM</div>
+  </div>
+
+  <!-- 2. DAY + DATE -->
+  <div id="lp-date-card" style="background:#fff;border:2px solid #E5E7EB;border-radius:16px;padding:14px 14px;width:100%;text-align:center">
+    <div id="lp-day-name" style="font-size:18px;font-weight:900;color:#1E1B4B;margin-bottom:4px">Monday</div>
+    <input type="date" id="rpt-date" onchange="onDateChange();ttInitDay()"
+      style="width:100%;font-size:13px;font-weight:800;padding:8px 10px;border-radius:10px;
+        border:1.5px solid #E5E7EB;background:#F9FAFB;color:#1E1B4B;cursor:pointer;
+        text-align:center;box-sizing:border-box;font-family:'Nunito',sans-serif">
+    <div id="lp-date-note" style="font-size:10px;font-weight:700;color:#6B7280;margin-top:8px;line-height:1.5;padding:5px 8px;background:#F3F4F6;border-radius:8px"></div>
+  </div>
+
+  <!-- 3. SCHEDULE TABS -->
+  <div style="background:#fff;border:2px solid #E5E7EB;border-radius:16px;padding:12px;width:100%">
+    <div style="font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#6B7280;margin-bottom:10px;text-align:center">📅 Schedule</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button id="lp-tab-weekday" onclick="lp_setSchedule('weekday')"
+        style="width:100%;padding:11px 12px;border-radius:12px;font-family:'Nunito',sans-serif;
+          font-size:12px;font-weight:900;cursor:pointer;border:2px solid transparent;
+          transition:all .18s;text-align:left;display:flex;align-items:center;gap:9px">
+        <span style="font-size:18px">🏫</span>
+        <div>
+          <div style="font-size:12px;font-weight:900">Weekday Schedule</div>
+          <div style="font-size:10px;font-weight:700;opacity:.75;margin-top:1px">Mon – Fri · from 3:00 PM</div>
+        </div>
+      </button>
+      <button id="lp-tab-holiday" onclick="lp_setSchedule('holiday')"
+        style="width:100%;padding:11px 12px;border-radius:12px;font-family:'Nunito',sans-serif;
+          font-size:12px;font-weight:900;cursor:pointer;border:2px solid transparent;
+          transition:all .18s;text-align:left;display:flex;align-items:center;gap:9px">
+        <span style="font-size:18px">☀️</span>
+        <div>
+          <div style="font-size:12px;font-weight:900">Holiday Schedule</div>
+          <div style="font-size:10px;font-weight:700;opacity:.75;margin-top:1px">Sat · Sun · Holidays · from 7:00 AM</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- hidden compat IDs -->
+  <div id="tt-mini-schedule" style="display:none"></div>
+  <div id="tt-schedule-title" style="display:none"></div>
+  <span id="qL-icon" style="display:none">🌱</span>
+  <span id="qR-icon" style="display:none">✨</span>
+  <span id="qR-text" style="display:none"></span>
+  <span id="qR-author" style="display:none"></span>
+  <span id="sp-pts-num" style="display:none">0</span>
+  <span id="sp-pts-bar" style="display:none"></span>
+  <span id="sp-pct-lbl" style="display:none"></span>
+  <span id="sp-streak" style="display:none">0</span>
+  <span id="sp-ring-arc" style="display:none"></span>
+  <span id="sp-lvl-n" style="display:none">1</span>
+  <span id="sp-lvl-t" style="display:none">Beginner</span>
+  <span id="sp-lvl-s" style="display:none">0 total pts</span>
+  <div style="display:none">
+    <div id="quote-panel"><div id="qL-photo"></div><div id="qL-accent"></div>
+    <div id="qL-bottom"><div id="qL-author"></div><div id="qL-tag"></div><div id="qL-text"></div></div></div>
+  </div>
+</div>
+
+<!-- ═══════ MAIN CONTENT ═══════ -->
+<div class="main-content">
+
+<!-- Top banner removed — day/date/schedule now in left panel -->
+<!-- Hidden compat elements for existing JS references -->
+<div style="display:none">
+  <div id="tt-day-banner"><div id="tt-day-icon"></div><div id="tt-day-label"></div><div id="tt-day-title"></div><div id="tt-day-sub"></div><button id="tt-holiday-btn"></button></div>
+  <div id="tt-holiday-notice"><button onclick="ttToggleHoliday()"></button></div>
+</div>
+
+<!-- Hidden compat fields used by existing JS -->
+<div style="display:none">
+  <select id="rpt-tt" onchange="calcDayPts()">
+    <option value="0">0</option><option value="15">15</option><option value="10">10</option><option value="5">5</option>
+  </select>
+  <div id="overview-pts-row"><span id="overview-pts">0 pts</span></div>
+  <div id="monday-test-sec" style="display:none">
+    <select id="test-subj" onchange="showTestChapters()"><option value="">Select subject...</option><option value="Maths">Maths</option><option value="English">English</option><option value="Hindi">Hindi</option><option value="Science">Science</option><option value="Social Science">Social Science</option><option value="Sanskrit">Sanskrit</option><option value="Computer Sc.">Computer Sc.</option></select>
+    <div id="test-chapters-box" style="display:none">
+      <select id="test-chapter"></select>
+    </div>
+    <input type="number" id="test-marks" min="0" max="100" value="0" oninput="calcTestPts()">
+    <input type="number" id="test-total" min="1" max="100" value="100" oninput="calcTestPts()">
+    <div id="test-result"></div>
+    <div id="test-pts-row"><span id="test-pts-display">0 pts</span></div>
+  </div>
+  <div id="odda-pts-row"><span id="odda-pts-display">0 pts</span></div>
+  <div id="gym-pts-row"><span id="gym-pts-display">0 pts</span></div>
+  <div id="screen-pts-row"><span id="screen-pts-display">0 pts</span></div>
+  <div id="ss-pts-row"><span id="ss-pts-display">0 pts</span></div>
+  <div id="ss-list"></div>
+  <div id="ss-pct"></div>
+  <div id="ss-prog"></div>
+  <select id="gym-today" onchange="calcDayPts()"><option value="0">0</option><option value="5">5</option><option value="10">10</option><option value="7">7</option></select>
+  <div id="gym-pts-msg"></div>
+  <div id="gym-time"><div class="pill"></div><div class="pill"></div></div>
+  <div id="odda-att"><div class="pill"></div><div class="pill"></div></div>
+  <div id="odda-time"><div class="pill"></div><div class="pill"></div></div>
+  <div id="odda-assign"><div class="pill"></div><div class="pill"></div></div>
+  <input type="text" id="odda-subj">
+  <div id="odda-assign-detail" style="display:none"><input id="odda-correct" type="number"><input id="odda-total-q" type="number"><div id="odda-assign-result"></div></div>
+  <div id="screen-check"><div class="pill"></div><div class="pill"></div></div>
+  <select id="skill-did" onchange="handleSkillSelect()"><option value="">n</option><option value="yes">yes</option><option value="no">no</option></select>
+  <div id="skill-yes-box" style="display:none"><textarea id="skill-desc"></textarea><select id="skill-pts-select" onchange="handleSkillPtsSelect()"><option value="">r</option><option value="5">5</option><option value="10">10</option></select><div id="skill-pts-final"></div></div>
+  <div id="skill-no-msg" style="display:none"></div>
+  <select id="book-type" onchange="showWordBoxes();calcDayPts()"><option value="0">0</option><option value="yes">yes</option><option value="no">no</option></select>
+  <div id="word-boxes" style="display:none">
+    <input type="text" id="word1" oninput="calcWordPts();checkWordSaved()"><input type="text" id="mean1" oninput="calcWordPts();checkWordSaved()"><input type="text" id="exam1" oninput="checkWordSaved()">
+    <input type="text" id="word2" oninput="calcWordPts();checkWordSaved()"><input type="text" id="mean2" oninput="calcWordPts();checkWordSaved()"><input type="text" id="exam2" oninput="checkWordSaved()">
+    <input type="text" id="word3" oninput="calcWordPts();checkWordSaved()"><input type="text" id="mean3" oninput="calcWordPts();checkWordSaved()"><input type="text" id="exam3" oninput="checkWordSaved()">
+    <div id="save-wordbook-wrap" style="display:none"><button onclick="saveWordsToWordBook()" id="save-wordbook-btn"><span id="save-wordbook-label">Save</span></button><div id="save-wordbook-status"></div></div>
+    <div id="word-pts-msg"></div>
+  </div>
+  <select id="free-act" onchange="calcDayPts()"><option value="0">0</option></select>
+  <div id="free-act-msg"></div>
+  <div id="rpt-school" style="display:none"></div>
+  <select id="rpt-school-sel" style="display:none"></select>
+</div>
+
+<!-- SECTION LABEL -->
+<div id="sec-daily" style="font-size:10px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:#6B7280;margin-bottom:8px">Today's timetable</div>
+
+<!-- TIME BLOCKS CONTAINER -->
+<div class="tt-blocks" id="tt-blocks-container">
+  <div style="text-align:center;padding:24px;color:#6B7280;font-size:13px;font-weight:700">⏳ Loading your timetable...</div>
+</div>
+
+<!-- SAVE BUTTON -->
+<div class="btn-row">
+  <button class="btn btn-o" onclick="clearDay()">🗑️ Clear</button>
+  <button class="btn btn-p" onclick="saveDraftOnly()">💾 Save Report</button>
+</div>
+
+</div><!-- end main-content -->
+
+<!-- ═══════ RIGHT SIDE PANEL ═══════ -->
+<div class="side-panel" id="right-panel">
+<div id="live-pts-panel" style="background:#EAFBF9;border-radius:22px;box-shadow:0 8px 32px rgba(4,93,86,.18);padding:0 0 14px;width:100%;box-sizing:border-box;border:2px solid #B2DFDB;overflow:hidden;flex:1;display:flex;flex-direction:column">
+  <div style="background:#045D56;border-radius:20px 20px 0 0;padding:18px 14px 16px;text-align:center;position:relative;overflow:hidden">
+    <div style="position:absolute;top:-20px;right:-10px;width:80px;height:80px;background:radial-gradient(circle,rgba(0,191,166,.35),transparent 70%);pointer-events:none"></div>
+    <div style="font-size:8px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:rgba(0,191,166,.9);margin-bottom:8px">⚡ LIVE SCORE</div>
+    <div id="lpp-total" style="font-size:54px;font-weight:900;line-height:1;letter-spacing:-2px;background:linear-gradient(135deg,#00BFA6,#FFC107);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;transition:all .3s">0</div>
+    <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.55);margin-top:3px">pts &nbsp;/&nbsp; <span id="lpp-max" style="color:#FFC107;font-weight:800">0</span> max</div>
+    <div style="margin:10px auto 0;width:68px;height:68px;position:relative">
+      <svg width="68" height="68" viewBox="0 0 68 68" style="transform:rotate(-90deg)">
+        <circle cx="34" cy="34" r="28" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/>
+        <circle id="lpp-ring" cx="34" cy="34" r="28" fill="none" stroke="url(#ttGrad)" stroke-width="6" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="175.9" style="transition:stroke-dashoffset .5s ease"/>
+        <defs><linearGradient id="ttGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#00BFA6"/><stop offset="100%" stop-color="#FFC107"/></linearGradient></defs>
+      </svg>
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span id="lpp-pct" style="font-size:11px;font-weight:900;color:#00BFA6">0%</span></div>
+    </div>
+    <div id="lpp-grade" style="font-size:11px;font-weight:800;color:rgba(0,191,166,.9);margin-top:8px">Fill the report ✏️</div>
+  </div>
+  <div style="padding:12px 12px 0;flex:1;display:flex;flex-direction:column">
+    <div style="margin-bottom:7px">
+      <div onclick="lppToggle('daily')" style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid #B2DFDB;border-radius:13px;padding:9px 12px;cursor:pointer" onmouseover="this.style.background='#E0F7F5'" onmouseout="this.style.background='#fff'">
+        <div style="display:flex;align-items:center;gap:7px"><div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#00BFA6,#00897B);display:flex;align-items:center;justify-content:center;font-size:13px">📋</div><span style="font-size:10px;font-weight:900;color:#072227">Daily Report</span></div>
+        <div style="display:flex;align-items:center;gap:5px"><span id="lpp-daily" style="font-size:18px;font-weight:900;color:#045D56">0</span><span id="lpp-daily-max" style="font-size:9px;color:#80CBC4">/0</span><span id="lpp-daily-arr" style="font-size:10px;color:#00897B">▼</span></div>
+      </div>
+      <div id="lpp-daily-detail" style="display:none;flex-direction:column;gap:2px;padding:5px 2px 2px">
+        <div onclick="lppScroll('sec-daily')" style="display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-radius:8px;cursor:pointer;background:#E0F7F5;border:1px solid #B2DFDB"><span style="font-size:9px;color:#00695C">📅 Timetable</span><span id="lpp-d-tt" style="font-size:11px;font-weight:900;color:#045D56">0</span></div>
+        <div onclick="lppScroll('sec-daily')" style="display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-radius:8px;cursor:pointer;background:#E0F7F5;border:1px solid #B2DFDB"><span style="font-size:9px;color:#00695C">📚 Self Study</span><span id="lpp-d-ss" style="font-size:11px;font-weight:900;color:#045D56">0</span></div>
+        <div onclick="lppScroll('sec-daily')" style="display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-radius:8px;cursor:pointer;background:#E0F7F5;border:1px solid #B2DFDB"><span style="font-size:9px;color:#00695C">📝 Test</span><span id="lpp-d-test" style="font-size:11px;font-weight:900;color:#045D56">0</span></div>
+        <div onclick="lppScroll('sec-daily')" style="display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-radius:8px;cursor:pointer;background:#E0F7F5;border:1px solid #B2DFDB"><span style="font-size:9px;color:#00695C">💻 Odda</span><span id="lpp-d-odda" style="font-size:11px;font-weight:900;color:#045D56">0</span></div>
+        <div onclick="lppScroll('sec-daily')" style="display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-radius:8px;cursor:pointer;background:#E0F7F5;border:1px solid #B2DFDB"><span style="font-size:9px;color:#00695C">🤸 Gym</span><span id="lpp-d-gym" style="font-size:11px;font-weight:900;color:#045D56">0</span></div>
+        <div onclick="lppScroll('sec-daily')" style="display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-radius:8px;cursor:pointer;background:#E0F7F5;border:1px solid #B2DFDB"><span style="font-size:9px;color:#00695C">📺 Screen &amp; Free</span><span id="lpp-d-screen" style="font-size:11px;font-weight:900;color:#045D56">0</span></div>
+      </div>
+    </div>
+    <div style="margin-bottom:7px">
+      <div onclick="lppToggle('brain')" style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid #FFF9C4;border-radius:13px;padding:9px 12px;cursor:pointer" onmouseover="this.style.background='#FFFDE7'" onmouseout="this.style.background='#fff'">
+        <div style="display:flex;align-items:center;gap:7px"><div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#FFC107,#FF8F00);display:flex;align-items:center;justify-content:center;font-size:13px">🧠</div><span style="font-size:10px;font-weight:900;color:#072227">Brain Lab</span></div>
+        <div style="display:flex;align-items:center;gap:5px"><span id="lpp-brain" style="font-size:18px;font-weight:900;color:#FF8F00">0</span><span id="lpp-brain-max" style="font-size:9px;color:#FFD54F">/0</span><span id="lpp-brain-arr" style="font-size:10px;color:#FFC107">▼</span></div>
+      </div>
+      <div id="lpp-brain-detail" style="display:none;flex-direction:column;gap:2px;padding:5px 2px 2px">
+        <div onclick="lppScroll('sec-brain')" style="display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-radius:8px;cursor:pointer;background:#FFFDE7;border:1px solid #FFF9C4"><span style="font-size:9px;color:#E65100">🔢 Sudoku</span><span id="lpp-b-sudoku" style="font-size:11px;font-weight:900;color:#FF8F00">0</span></div>
+        <div onclick="lppScroll('sec-brain')" style="display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-radius:8px;cursor:pointer;background:#FFFDE7;border:1px solid #FFF9C4"><span style="font-size:9px;color:#E65100">🧩 Logic</span><span id="lpp-b-logic" style="font-size:11px;font-weight:900;color:#FF8F00">0</span></div>
+        <div onclick="lppScroll('sec-brain')" style="display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-radius:8px;cursor:pointer;background:#FFFDE7;border:1px solid #FFF9C4"><span style="font-size:9px;color:#E65100">🎭 Riddles</span><span id="lpp-b-riddles" style="font-size:11px;font-weight:900;color:#FF8F00">0</span></div>
+        <div onclick="lppScroll('sec-brain')" style="display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-radius:8px;cursor:pointer;background:#FFFDE7;border:1px solid #FFF9C4"><span style="font-size:9px;color:#E65100">⚡ Maths</span><span id="lpp-b-maths" style="font-size:11px;font-weight:900;color:#FF8F00">0</span></div>
+      </div>
+    </div>
+    <div style="margin-bottom:7px">
+      <div onclick="lppToggle('geeta')" style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid #B2DFDB;border-radius:13px;padding:9px 12px;cursor:pointer" onmouseover="this.style.background='#E0F7F5'" onmouseout="this.style.background='#fff'">
+        <div style="display:flex;align-items:center;gap:7px"><div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#00BFA6,#00695C);display:flex;align-items:center;justify-content:center;font-size:13px">🕉️</div><span style="font-size:10px;font-weight:900;color:#072227">Geeta &amp; Creative</span></div>
+        <div style="display:flex;align-items:center;gap:5px"><span id="lpp-geeta" style="font-size:18px;font-weight:900;color:#00695C">0</span><span id="lpp-geeta-max" style="font-size:9px;color:#80CBC4">/0</span><span id="lpp-geeta-arr" style="font-size:10px;color:#00BFA6">▼</span></div>
+      </div>
+      <div id="lpp-geeta-detail" style="display:none;flex-direction:column;gap:2px;padding:5px 2px 2px">
+        <div onclick="lppScroll('sec-geeta')" style="display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-radius:8px;cursor:pointer;background:#E0F7F5;border:1px solid #B2DFDB"><span style="font-size:9px;color:#00695C">🕉️ Shloka</span><span id="lpp-g-shloka" style="font-size:11px;font-weight:900;color:#00695C">0</span></div>
+        <div onclick="lppScroll('sec-geeta')" style="display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-radius:8px;cursor:pointer;background:#E0F7F5;border:1px solid #B2DFDB"><span style="font-size:9px;color:#00695C">🎨 Creative</span><span id="lpp-g-creative" style="font-size:11px;font-weight:900;color:#00695C">0</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- end right panel -->
+
+</div><!-- end page-layout -->
+</div><!-- end tab-report -->
+
+<!-- ═══════════════════════════════════════
+     TAB: REWARDS (merged Rewards + Spend)
+═══════════════════════════════════════ -->
+<div class="tab" id="tab-rewards">
+<div id="tab-spend" style="display:none"></div><!-- compat: old spend tab id kept for JS refs -->
+
+<!-- REWARDS PAGE CSS -->
+
+<!-- CELEBRATION BANNER -->
+<div style="position:relative;border-radius:20px;overflow:hidden;margin-bottom:16px;padding:20px 20px 16px">
+  <div style="position:absolute;inset:0;background:linear-gradient(135deg,#FF006E,#FB5607,#FFBE0B,#06D6A0,#3A86FF,#8338EC);background-size:300% 300%;animation:auroraShift 6s ease infinite"></div>
+  <!-- Floating stars -->
+  <div style="position:absolute;font-size:28px;right:20px;top:10px;animation:spin-slow 4s linear infinite;opacity:.5;pointer-events:none">⭐</div>
+  <div style="position:absolute;font-size:18px;right:60px;top:30px;animation:spin-slow 6s linear infinite reverse;opacity:.4;pointer-events:none">✨</div>
+  <div style="position:absolute;font-size:24px;right:110px;top:8px;opacity:.35;pointer-events:none">🎊</div>
+  <div style="position:absolute;font-size:16px;left:200px;bottom:6px;opacity:.3;animation:wobble-icon 3s ease-in-out infinite;pointer-events:none">🎉</div>
+  <div style="position:relative;z-index:1;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <div style="font-size:44px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))">🏆</div>
+    <div>
+      <div style="font-family:'Fredoka One',cursive;font-size:22px;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.2);line-height:1.1" id="rwd-total-pts">0 points earned</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.92);font-weight:800;margin-top:3px">Every point is a trophy of your hard work! Keep shining! ⭐</div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap">
+      <div style="background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.5);border-radius:14px;padding:8px 16px;text-align:center">
+        <div style="font-family:'Fredoka One',cursive;font-size:22px;color:#fff;line-height:1" id="rwd-avail">0</div>
+        <div style="font-size:9px;color:rgba(255,255,255,.9);text-transform:uppercase;letter-spacing:.08em;font-weight:900;margin-top:2px">Available ✨</div>
+      </div>
+      <div style="background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.5);border-radius:14px;padding:8px 16px;text-align:center">
+        <div style="font-family:'Fredoka One',cursive;font-size:22px;color:#fff;line-height:1" id="rwd-days">0</div>
+        <div style="font-size:9px;color:rgba(255,255,255,.9);text-transform:uppercase;letter-spacing:.08em;font-weight:900;margin-top:2px">Days saved 🌟</div>
+      </div>
+      <div style="background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.5);border-radius:14px;padding:8px 16px;text-align:center">
+        <div style="font-family:'Fredoka One',cursive;font-size:22px;color:#fff;line-height:1" id="rwd-streak">0🔥</div>
+        <div style="font-size:9px;color:rgba(255,255,255,.9);text-transform:uppercase;letter-spacing:.08em;font-weight:900;margin-top:2px">Streak 🔥</div>
+      </div>
+    </div>
+    <!-- compat IDs -->
+    <span id="spend-avail" style="display:none">0</span>
+    <span id="streak-spend" style="display:none">0</span>
+  </div>
+</div>
+
+<!-- ROTATING QUOTE (kept for motivation) -->
+<div id="spend-quote-bar" style="margin-bottom:14px"></div>
+
+<!-- TWO COLUMN LAYOUT -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+
+  <!-- ── LEFT: DAILY TREATS ── -->
+  <div style="padding-right:16px;border-right:1.5px solid #F3F4F6">
+    <div class="rw-section-hdr">
+      <span style="font-size:22px">🍬</span>
+      <span style="font-family:'Fredoka One',cursive;font-size:18px;color:#FB5607">Daily Treats</span>
+      <div class="rw-section-line" style="background:linear-gradient(90deg,#FB5607,transparent)"></div>
+    </div>
+    <div style="font-size:10px;color:#92400E;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:10px;padding:6px 10px;margin-bottom:10px;font-weight:800">
+      💡 Used today = locked till midnight · Tell your parent first!
+    </div>
+    <div id="spend-grid"></div>
+  </div>
+
+  <!-- ── RIGHT: STAR REWARDS ── -->
+  <div style="padding-left:16px">
+    <div class="rw-section-hdr">
+      <span style="font-size:22px">🌟</span>
+      <span style="font-family:'Fredoka One',cursive;font-size:18px;color:#8338EC">Star Rewards</span>
+      <div class="rw-section-line" style="background:linear-gradient(90deg,#8338EC,transparent)"></div>
+    </div>
+    <div style="font-size:10px;color:#4C1D95;background:#F5F3FF;border:1.5px solid #DDD6FE;border-radius:10px;padding:6px 10px;margin-bottom:10px;font-weight:800">
+      💜 Save up · Claim · Trophy stays forever · Re-claim anytime!
+    </div>
+    <div id="reward-grid"></div>
+  </div>
+
+</div>
+
+<!-- SPENDING HISTORY -->
+<div class="sec mt14">
+  <div class="sh" style="justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="si" style="background:var(--al);color:var(--a)">📜</div>My spending history
+    </div>
+    <button onclick="clearAllSpendHistory()" style="font-size:11px;font-weight:800;color:#B91C1C;background:#FEF2F2;border:1.5px solid #FECACA;border-radius:8px;padding:5px 12px;cursor:pointer;font-family:'Nunito',sans-serif">🗑️ Clear all</button>
+  </div>
+  <div id="spend-hist-list"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB: BRAIN LAB
+═══════════════════════════════════════ -->
+<div class="tab" id="tab-brain"><div id="sec-brain"></div>
+
+<div class="puzzle-card">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+    <div>
+      <div class="puz-title">🧠 Brain Lab — Daily Puzzles</div>
+      <div class="puz-sub">Solve puzzles to earn bonus points!
+        <span class="must-badge" style="background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.3)">Mandatory — −15 pts if skipped!</span>
+      </div>
+    </div>
+    <div class="pts-chip" style="background:rgba(255,255,255,.15)">
+      <div class="pts-chip-num" id="brain-pts-disp">0</div><div class="pts-chip-lbl">Brain pts today</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap" id="puzzle-tabs">
+    <button class="btn btn-p" style="font-size:12px;padding:7px 14px" onclick="showPuzzle('sudoku',this)">🔢 Sudoku</button>
+    <button class="btn btn-o" style="font-size:12px;padding:7px 14px;background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff" onclick="showPuzzle('logic',this)">🧩 Logic</button>
+    <button class="btn btn-o" style="font-size:12px;padding:7px 14px;background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff" onclick="showPuzzle('maths',this)">⚡ Maths Sprint</button>
+    <button class="btn btn-o" id="ws-tab-btn" style="font-size:12px;padding:7px 14px;background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff" onclick="showPuzzle('worksheet',this)">📋 Worksheets</button>
+    <button class="btn btn-o" style="font-size:12px;padding:7px 14px;background:rgba(128,128,128,.15);border-color:rgba(128,128,128,.25);color:rgba(255,255,255,.38);cursor:not-allowed;text-decoration:line-through;pointer-events:none;opacity:0.45" onclick="return false;" onmousedown="return false;" title="Coming soon!">🎭 Riddles</button>
+  </div>
+</div>
+
+<div id="puzzle-sudoku">
+  <div class="sec">
+    <div class="sh"><div class="si" style="background:var(--bl);color:var(--b)">🔢</div>Daily Sudoku <span class="ptag">30 pts for completing!</span></div>
+    <div style="text-align:center;margin-bottom:10px">
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">
+        <button class="btn btn-p" style="font-size:12px;padding:6px 14px" onclick="genSudoku('easy')">Easy</button>
+        <button class="btn btn-a" style="font-size:12px;padding:6px 14px" onclick="genSudoku('medium')">Medium (+5 bonus)</button>
+        <button class="btn" style="font-size:12px;padding:6px 14px;background:linear-gradient(135deg,#DC2626,#9B1C1C);color:#fff;border:none" onclick="genSudoku('hard')">Hard (+10 bonus)</button>
+        <button class="btn btn-o" style="font-size:12px;padding:6px 14px" onclick="checkSudoku()">✅ Check</button>
+        <button class="btn btn-o" style="font-size:12px;padding:6px 14px" onclick="revealSudokuHint()">💡 Hint (−5)</button>
+      </div>
+      <div id="sudoku-grid" class="sudoku-grid"></div>
+      <div class="numpad" id="numpad"></div>
+      <div style="margin-top:10px;font-size:13px;font-weight:700" id="sudoku-msg"></div>
+    </div>
+  </div>
+</div>
+
+<div id="puzzle-logic" style="display:none">
+  <div class="sec">
+    <div class="sh"><div class="si" style="background:var(--tl);color:var(--t)">🧩</div>Logical Reasoning <span class="ptag">Up to 15 pts &middot; 10 questions</span></div>
+    <div id="logic-day-badge" style="font-size:11px;font-weight:800;color:#6B7280;margin-bottom:10px;padding:4px 10px;background:#F3F4F6;border-radius:6px;display:inline-block"></div>
+    <div id="logic-puzzles"></div>
+    <div class="btn-row" style="margin-top:12px">
+      <button class="btn" id="logic-check-btn" onclick="checkLogicAnswers()"
+        style="background:linear-gradient(135deg,#06B6D4,#0E7490);color:#fff;border:none;padding:10px 26px;border-radius:var(--rads);font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:not-allowed;opacity:.4"
+        disabled>✅ Submit Answers</button>
+    </div>
+    <div id="logic-score-display" style="display:none;margin-top:12px;background:linear-gradient(135deg,#ECFDF5,#EFF6FF);border:2px solid #6EE7B7;border-radius:var(--rad);padding:16px">
+      <div style="text-align:center">
+        <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:#065F46;margin-bottom:4px">🧩 Logical Reasoning Score</div>
+        <div style="font-size:44px;font-weight:900;background:linear-gradient(135deg,#10B981,#3B82F6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1" id="logic-score-num">0</div>
+        <div style="font-size:13px;font-weight:800;color:#374151;margin-top:4px" id="logic-score-msg"></div>
+      </div>
+      <div id="logic-score-breakdown" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"></div>
+      <div style="text-align:center;margin-top:10px;font-size:11px;font-weight:700;color:#6B7280">Scoring: % correct x 15 pts (max 15) &middot; Same 10 questions all day &middot; Submit once only</div>
+    </div>
+  </div>
+</div>
+
+<div id="puzzle-riddle" style="display:none">
+  <div class="sec">
+    <div class="sh"><div class="si" style="background:var(--pkl);color:var(--pk)">🎭</div>Riddles <span class="ptag">10 pts per correct answer</span></div>
+    <div id="riddle-section"></div>
+    <div class="btn-row"><button class="btn" style="background:linear-gradient(135deg,var(--pk),var(--pkd));color:#fff;border:none;padding:10px 22px;border-radius:var(--rads);font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer" onclick="genRiddles()">🔄 New Riddles</button></div>
+  </div>
+</div>
+
+<div id="puzzle-maths" style="display:none">
+<div class="sec" style="border-color:#FED7AA;background:linear-gradient(135deg,#FFF7ED,#fff)">
+
+  <!-- ── HEADER (always visible) ── -->
+  <div style="background:linear-gradient(135deg,#F97316,#C2410C);border-radius:var(--rads);padding:13px 16px;color:#fff;margin-bottom:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:15px;font-weight:900">⚡ Mental Maths Sprint</div>
+        <div style="font-size:10px;opacity:.85;margin-top:2px">5 questions · Class 6 CBSE · Olympiad Level · Up to 25 pts</div>
+        <div style="display:flex;gap:5px;margin-top:8px" id="maths-prog-dots"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.3);border-radius:20px;padding:6px 14px;text-align:center">
+          <div style="font-size:20px;font-weight:900;line-height:1" id="maths-score-chip">0</div>
+          <div style="font-size:9px;opacity:.8;text-transform:uppercase;letter-spacing:.06em">pts earned</div>
+        </div>
+        <div style="background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.3);border-radius:20px;padding:6px 14px;text-align:center">
+          <div style="font-size:20px;font-weight:900;line-height:1" id="maths-answered-chip">0/5</div>
+          <div style="font-size:9px;opacity:.8;text-transform:uppercase;letter-spacing:.06em">answered</div>
+        </div>
+        <!-- Timer — hidden until sprint starts -->
+        <div style="position:relative;width:54px;height:54px;flex-shrink:0" id="maths-timer-wrap" style="display:none">
+          <svg width="54" height="54" viewBox="0 0 54 54" style="position:absolute;top:0;left:0;transform:rotate(-90deg)">
+            <circle cx="27" cy="27" r="22" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="4"/>
+            <circle id="maths-timer-arc" cx="27" cy="27" r="22" fill="none" stroke="#fff" stroke-width="4"
+              stroke-dasharray="138.2" stroke-dashoffset="0" stroke-linecap="round" style="transition:stroke-dashoffset .5s linear,stroke .5s"/>
+          </svg>
+          <div id="maths-timer-txt" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;font-family:'Nunito',sans-serif">3:00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── START SCREEN (shown before sprint begins) ── -->
+  <div id="maths-start-screen" style="text-align:center;padding:30px 16px">
+    <div style="font-size:52px;margin-bottom:10px">⚡</div>
+    <div style="font-size:18px;font-weight:900;color:#92400E;margin-bottom:6px">Ready for your Maths Sprint?</div>
+    <div style="font-size:13px;color:#6B7280;margin-bottom:6px;line-height:1.6">
+      5 questions · 3 minute timer<br>
+      Timer starts when YOU click Start!
+    </div>
+    <div style="font-size:12px;color:#D97706;font-weight:800;margin-bottom:24px">
+      ⚠️ Once started, the sprint cannot be paused
+    </div>
+    <button onclick="startMathsSprint()" style="
+      background:linear-gradient(135deg,#F97316,#C2410C);
+      color:#fff;border:none;padding:14px 40px;
+      border-radius:50px;font-family:'Nunito',sans-serif;
+      font-size:16px;font-weight:900;cursor:pointer;
+      box-shadow:0 6px 20px rgba(249,115,22,.4);
+      letter-spacing:.02em">
+      🚀 Start Sprint!
+    </button>
+  </div>
+
+  <!-- ── QUESTIONS (hidden until sprint starts) ── -->
+  <div id="maths-sprint-area" style="display:none">
+    <div id="maths-questions"></div>
+    <div class="btn-row" style="margin-top:14px">
+      <button id="maths-check-btn" onclick="checkMathsSprint(false)"
+        style="background:linear-gradient(135deg,#F97316,#C2410C);color:#fff;border:none;padding:10px 26px;
+          border-radius:var(--rads);font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer">
+        ✅ Submit Answers
+      </button>
+    </div>
+  </div>
+
+  <!-- ── SCORE RESULT (shown after submission) ── -->
+  <div id="maths-score-display" style="display:none;margin-top:14px;background:linear-gradient(135deg,#FFF7ED,#ECFDF5);border:2px solid #FED7AA;border-radius:var(--rad);padding:16px;text-align:center">
+    <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:#92400E;margin-bottom:4px">⚡ Sprint Complete!</div>
+    <div style="font-size:48px;font-weight:900;background:linear-gradient(135deg,#F97316,#10B981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1" id="maths-score-big">0</div>
+    <div style="font-size:12px;font-weight:700;color:#6B7280;margin-top:2px">/ 25 pts</div>
+    <div style="font-size:13px;font-weight:800;color:#374151;margin-top:8px" id="maths-score-msg"></div>
+    <div style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:12px" id="maths-score-breakdown"></div>
+    <div style="margin-top:10px;font-size:11px;font-weight:700;color:#6B7280">Scoring: 5 correct = 25 pts · 4 = 20 pts · 3 = 14 pts · 2 = 8 pts · 1 = 3 pts · 0 = 0 pts</div>
+  </div>
+</div>
+</div>
+
+<div id="puzzle-worksheet" style="display:none">
+  <div id="worksheet-section"></div>
+</div>
+
+<div class="sec mt10" id="brain-summary-sec">
+  <div class="sh"><div class="si" style="background:var(--gl);color:var(--g)">🧠</div>Brain Lab — Today's Score</div>
+  <div style="text-align:center;padding:10px 0">
+    <div style="font-size:64px;line-height:1;margin-bottom:8px" id="brain-mood-emoji">😴</div>
+    <div style="font-size:36px;font-weight:900;background:linear-gradient(135deg,#10B981,#3B82F6,#8B5CF6);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1" id="brain-pts-big">0</div>
+    <div style="font-size:13px;font-weight:800;color:#065F46;margin-top:6px" id="brain-pts-msg">Complete puzzles above to earn points!</div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap" id="brain-breakdown">
+      <div class="pts-chip" style="background:#F5F3FF;border-color:#C4B5FD;min-width:70px">
+        <div class="pts-chip-num" id="bb-worksheet" style="color:#7C3AED">0</div>
+        <div class="pts-chip-lbl" style="color:#7C3AED">📋 Worksheets</div>
+      </div>
+      <span style="background:#EFF6FF;color:#1D4ED8;border:1.5px solid #93C5FD;border-radius:20px;padding:5px 12px;font-size:11px;font-weight:800">🔢 Sudoku: <span id="bb-sudoku">0</span> pts</span>
+      <span style="background:#FDF4FF;color:#7C3AED;border:1.5px solid #C084FC;border-radius:20px;padding:5px 12px;font-size:11px;font-weight:800">🧩 Logic: <span id="bb-logic">0</span> / 20 pts</span>
+      <span style="background:#FFF7ED;color:#C2410C;border:1.5px solid #FED7AA;border-radius:20px;padding:5px 12px;font-size:11px;font-weight:800">⚡ Maths: <span id="bb-maths">0</span> / 25 pts</span>
+      <span style="background:#FDF2F8;color:#9D174D;border:1.5px solid #F9A8D4;border-radius:20px;padding:5px 12px;font-size:11px;font-weight:800">🎭 Riddles: <span id="bb-riddle">0</span> pts</span>
+    </div>
+  </div>
+  <!-- hidden pill for JS compat -->
+  <div id="brain-done" style="display:none"></div>
+  <!-- SAVE BUTTON -->
+  <div class="btn-row" style="margin-top:16px">
+    <button class="btn btn-g" onclick="saveBrainDraft()" id="brain-save-btn" style="font-size:14px;padding:12px 28px;background:linear-gradient(135deg,#10B981,#047857);box-shadow:0 4px 14px rgba(16,185,129,.35)">
+      💾 Save Brain Lab Progress to Report
+    </button>
+  </div>
+  <div id="brain-save-msg" style="text-align:center;margin-top:8px;font-size:12px;font-weight:800;color:#047857;min-height:18px"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB: GEETA & CREATIVE
+═══════════════════════════════════════ -->
+<!-- ═══════════════════════════════════════
+     TAB: GEETA — SOUL WORK
+═══════════════════════════════════════ -->
+<div class="tab" id="tab-geeta"><div id="sec-geeta"></div>
+<div style="background:linear-gradient(135deg,#ECFDF5,#EFF6FF,#F0FDF4);border-radius:18px;border:2px solid #6EE7B7;padding:14px 18px;margin-bottom:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 4px 24px rgba(16,185,129,.1)">
+  <div style="width:48px;height:48px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,#10B981,#3B82F6,#8B5CF6);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 16px rgba(16,185,129,.4)">🕉️</div>
+  <div style="flex:1">
+    <div style="font-size:18px;font-weight:900;color:#064E3B">🪷 Geeta — Soul Work</div>
+    <div style="font-size:11px;color:#0F766E;font-weight:700;margin-top:2px">30 Shlokas · 7 Life Lessons · Learn · Recite · Earn points ✨</div>
+    <div style="margin-top:7px;background:rgba(16,185,129,.12);border-radius:6px;height:6px;overflow:hidden;border:1px solid rgba(16,185,129,.2)">
+      <div id="geeta-master-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#10B981,#3B82F6,#8B5CF6);border-radius:6px;transition:width .8s ease"></div>
+    </div>
+    <div id="geeta-master-lbl" style="font-size:10px;color:#0F766E;font-weight:800;margin-top:3px">0 / 30 shlokas mastered</div>
+  </div>
+  <div style="text-align:center;background:linear-gradient(135deg,#065F46,#10B981);border-radius:14px;padding:8px 16px;box-shadow:0 3px 12px rgba(16,185,129,.4)">
+    <div id="geeta-pts-badge" style="font-size:22px;font-weight:900;color:#fff;line-height:1">0</div>
+    <div style="font-size:9px;color:rgba(255,255,255,.85);font-weight:800;letter-spacing:.05em">GEETA PTS</div>
+  </div>
+</div>
+<div id="geeta-scene-card" style="background:#fff;border-radius:16px;border:2px solid #FDE68A;overflow:hidden;box-shadow:0 4px 16px rgba(245,158,11,.1);margin-bottom:12px">
+  <div onclick="toggleGeetaScene()" style="background:linear-gradient(135deg,#78350F,#92400E);padding:11px 16px;display:flex;align-items:center;gap:10px;cursor:pointer">
+    <div style="width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">🏹</div>
+    <div style="flex:1">
+      <div style="font-size:13px;font-weight:900;color:#FEF3C7">📍 The Story of Kurukshetra</div>
+      <div style="font-size:10px;color:rgba(254,243,199,.75);margin-top:1px">Tap to read · Changes with each chapter group</div>
+    </div>
+    <div id="geeta-scene-arrow" style="font-size:16px;color:#FEF3C7;transition:transform .3s">▼</div>
+  </div>
+  <div id="geeta-scene-body" style="display:none;padding:18px 20px;font-size:13px;line-height:1.9;color:#374151;max-height:420px;overflow-y:auto">
+    <div id="geeta-scene-text"></div>
+  </div>
+</div>
+<div style="display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:start" id="geeta-main-grid">
+  <div>
+    <div style="border-radius:16px;border:2px solid #6EE7B7;overflow:hidden;margin-bottom:10px;background:#ECFDF5">
+      <div id="gimg-wrap" style="position:relative;background:linear-gradient(135deg,#ECFDF5,#D1FAE5);min-height:160px">
+        <img id="gimg-1" src="Krishna_1.PNG" style="width:100%;display:block;position:relative;z-index:2;opacity:1;transition:opacity 1.4s ease" onerror="this.style.opacity=0;document.getElementById('gimg-aurora-fallback').style.display='flex'">
+        <img id="gimg-2" src="Krishna_2.PNG" style="width:100%;display:block;position:absolute;inset:0;z-index:1;opacity:0;transition:opacity 1.4s ease" onerror="this.style.display='none'">
+        <img id="gimg-3" src="Krishna_3.PNG" style="width:100%;display:block;position:absolute;inset:0;z-index:1;opacity:0;transition:opacity 1.4s ease" onerror="this.style.display='none'">
+        <img id="gimg-4" src="Krishna_4.PNG" style="width:100%;display:block;position:absolute;inset:0;z-index:1;opacity:0;transition:opacity 1.4s ease" onerror="this.style.display='none'">
+        <div id="gimg-aurora-fallback" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:8px;min-height:160px"><div style="font-size:40px">🕉️</div><div style="font-size:10px;color:#065F46;font-weight:800;text-align:center">Images on GitHub Pages</div></div>
+      </div>
+      <div style="display:flex;gap:5px;justify-content:center;padding:7px;background:linear-gradient(135deg,#ECFDF5,#EFF6FF)">
+        <div id="gdot-1" style="width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#10B981,#3B82F6);transition:all .4s"></div>
+        <div id="gdot-2" style="width:8px;height:8px;border-radius:50%;background:#A7F3D0;transition:all .4s"></div>
+        <div id="gdot-3" style="width:8px;height:8px;border-radius:50%;background:#A7F3D0;transition:all .4s"></div>
+        <div id="gdot-4" style="width:8px;height:8px;border-radius:50%;background:#A7F3D0;transition:all .4s"></div>
+      </div>
+    </div>
+    <div style="background:#fff;border-radius:12px;border:1.5px solid #E5E7EB;padding:10px;margin-bottom:10px">
+      <div style="font-size:10px;font-weight:900;color:#9CA3AF;text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px">Life Lesson Groups</div>
+      <div id="geeta-group-filters" style="display:flex;flex-direction:column;gap:4px">
+        <button onclick="filterGeetaGroup(null,this)" style="text-align:left;padding:5px 8px;border-radius:7px;border:1.5px solid #10B981;background:#ECFDF5;font-size:10px;font-weight:800;color:#065F46;cursor:pointer;width:100%">🕉️ All 30 Shlokas</button>
+      </div>
+    </div>
+    <div style="background:#fff;border-radius:12px;border:1.5px solid #C4B5FD;overflow:hidden">
+      <div onclick="toggleMasteredList()" style="background:linear-gradient(135deg,#4C1D95,#7C3AED);padding:9px 12px;cursor:pointer;display:flex;align-items:center;gap:6px">
+        <div style="flex:1;font-size:11px;font-weight:900;color:#fff">🏆 Mastered</div>
+        <div id="mastered-count-badge" style="background:rgba(255,255,255,.2);border-radius:50px;padding:2px 8px;font-size:10px;font-weight:900;color:#fff">0/30</div>
+        <div id="mastered-arrow" style="font-size:12px;color:#fff;transition:transform .3s">▼</div>
+      </div>
+      <div id="mastered-list-body" style="display:none;max-height:260px;overflow-y:auto">
+        <div id="mastered-list-inner" style="padding:8px"></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex-wrap:wrap;gap:6px">
+      <div style="font-size:14px;font-weight:900;color:#064E3B">Browse Shlokas</div>
+      <div id="geeta-filter-lbl" style="font-size:11px;color:#6B7280;font-weight:700">All 30</div>
+    </div>
+    <div id="shloka-browse-grid"></div>
+  </div>
+</div>
+<div style="margin-top:14px">
+  <div style="font-size:14px;font-weight:900;color:#064E3B;margin-bottom:10px">📖 Today's Shloka Reflection</div>
+  <div style="background:#fff;border-radius:16px;border:2px solid #A7F3D0;overflow:hidden;margin-bottom:10px">
+    <div style="background:linear-gradient(135deg,#ECFDF5,#EFF6FF);padding:11px 16px;border-bottom:1.5px solid #A7F3D0">
+      <div style="font-size:13px;font-weight:900;color:#065F46">💭 My Reflection</div>
+      <div style="font-size:11px;color:#0F766E;font-weight:700;margin-top:1px">Which shloka are you learning? What does it mean to you?</div>
+    </div>
+    <div style="padding:12px 16px">
+      <textarea id="shloka-reflect" rows="4" style="width:100%;background:#F0FDF4;border:1.5px solid #A7F3D0;border-radius:10px;padding:11px 13px;color:#064E3B;font-size:13px;font-family:'Nunito',sans-serif;resize:none;line-height:1.8;box-sizing:border-box" placeholder="Write the shloka you are learning today and how you will apply it in your life..." oninput="calcDayPts();checkGeetaSaveReady()"></textarea>
+    </div>
+  </div>
+  <div style="background:#fff;border-radius:16px;border:2px solid #C4B5FD;overflow:hidden;margin-bottom:12px">
+    <div style="background:linear-gradient(135deg,#EDE9FE,#F0FDF4);padding:11px 16px;border-bottom:1.5px solid #C4B5FD">
+      <div style="font-size:13px;font-weight:900;color:#4C1D95">📚 Shlokas I Remember</div>
+      <div style="font-size:11px;color:#6D28D9;font-weight:700;margin-top:1px">Write any past shloka you remember with its meaning</div>
+    </div>
+    <div style="padding:12px 16px">
+      <textarea id="past-shlokas" rows="3" style="width:100%;background:#F5F3FF;border:1.5px solid #C4B5FD;border-radius:10px;padding:11px 13px;color:#3B0764;font-size:13px;font-family:'Nunito',sans-serif;resize:vertical;line-height:1.8;box-sizing:border-box" placeholder="Write any past shloka you remember with its meaning..." oninput="calcDayPts();checkGeetaSaveReady()"></textarea>
+      <div id="past-shlokas-required" style="margin-top:5px;font-size:11px;font-weight:800;color:#B91C1C">⚠️ Write at least one past shloka to unlock Save!</div>
+    </div>
+  </div>
+  <div style="text-align:center">
+    <button id="geeta-save-btn" onclick="saveGeetaDraft()" disabled style="background:linear-gradient(135deg,#9CA3AF,#6B7280);color:#fff;border:none;border-radius:12px;padding:13px 36px;font-size:14px;font-weight:900;cursor:not-allowed;font-family:'Nunito',sans-serif;opacity:.5;transition:all .3s">💾 Save My Shloka Work</button>
+    <div id="geeta-save-msg" style="margin-top:7px;font-size:12px;font-weight:700;color:#10B981;min-height:18px"></div>
+  </div>
+</div>
+<div id="shloka-overlay" style="display:none;position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);overflow-y:auto;-webkit-overflow-scrolling:touch" onclick="closeShloka(event)">
+  <div id="shloka-overlay-inner" style="margin:16px auto;max-width:720px;width:95%;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35);position:relative" onclick="event.stopPropagation()">
+    <button onclick="closeShloka(null,true)" style="position:absolute;right:14px;top:14px;z-index:10;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center">✕</button>
+    <div id="shloka-overlay-content"></div>
+  </div>
+</div>
+<div id="shloka-done" style="display:none"></div>
+<div id="shloka-understood" style="display:none"></div>
+<textarea id="shloka-write" style="display:none"></textarea>
+
+</div><!-- end tab-geeta -->
+
+<!-- ═══════════════════════════════════════
+     TAB: CREATIVE MOMENTS
+═══════════════════════════════════════ -->
+<div class="tab" id="tab-creative">
+
+<!-- HEADER -->
+<div style="background:linear-gradient(135deg,#4C1D95,#6D28D9,#7C3AED);border-radius:18px;padding:18px 22px;margin-bottom:16px;color:#fff;border:2px solid rgba(196,181,253,.3);display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+  <div style="font-size:44px;line-height:1">🎨</div>
+  <div style="flex:1">
+    <div style="font-size:20px;font-weight:900;margin-bottom:3px">Creative Moments</div>
+    <div style="font-size:11px;color:#DDD6FE;font-weight:700;line-height:1.6">Create something beautiful today · Your work is saved forever · Parents will award your points!</div>
+  </div>
+  <div style="background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);border-radius:12px;padding:8px 16px;text-align:center;flex-shrink:0">
+    <div style="font-size:18px;font-weight:900;line-height:1">+20</div>
+    <div style="font-size:9px;opacity:.8;text-transform:uppercase;letter-spacing:.06em;margin-top:2px">pts from Parents</div>
+  </div>
+</div>
+
+<!-- SELECTOR CARD -->
+<div style="background:#fff;border-radius:18px;border:2px solid #DDD6FE;margin-bottom:14px;overflow:hidden;box-shadow:0 4px 20px rgba(124,58,237,.06)">
+  <div style="background:linear-gradient(135deg,#EDE9FE,#F5F3FF);padding:14px 18px;border-bottom:1.5px solid #DDD6FE;display:flex;align-items:center;gap:10px">
+    <div style="width:32px;height:32px;background:linear-gradient(135deg,#7C3AED,#5B21B6);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">✨</div>
+    <div style="flex:1">
+      <div style="font-size:14px;font-weight:900;color:#3B0764">Choose your creative activity today</div>
+      <div style="font-size:11px;color:#7C3AED;font-weight:700;margin-top:1px">Pick one activity and give it your best!</div>
+    </div>
+  </div>
+  <div style="padding:18px 18px 20px">
+    <div style="position:relative;margin-bottom:0">
+      <select id="creative-activity-select" onchange="onCreativeSelect(this.value)"
+        style="width:100%;padding:14px 48px 14px 18px;font-size:14px;font-weight:800;
+          border:2px solid #C4B5FD;border-radius:14px;background:#F5F3FF;color:#3B0764;
+          font-family:'Nunito',sans-serif;cursor:pointer;outline:none;
+          -webkit-appearance:none;appearance:none;line-height:1.4">
+        <option value="">-- Select an activity --</option>
+        <option value="draw">🎨  Drawing / Painting</option>
+        <option value="poem">✍️  Write a Poem</option>
+        <option value="story">📖  Write a Story or a Paragraph</option>
+        <option value="craft">✂️  Paper Craft / Origami</option>
+        <option value="mandala">🌸  Mandala Art</option>
+        <option value="journal">📔  Diary / Gratitude Journal</option>
+      </select>
+      <div style="position:absolute;right:16px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:14px;color:#7C3AED">&#9660;</div>
+    </div>
+  </div>
+</div>
+
+<!-- ACTIVITY CONTENT AREA — rendered by JS -->
+<div id="creative-content-area"></div>
+
+<!-- hidden compat -->
+<div id="creative-options" style="display:none"></div>
+<div id="creative-done" style="display:none"></div>
+<div id="creative-stars" style="display:none"></div>
+<div id="creative-detail" style="display:none">
+  <textarea id="creative-desc" style="display:none"></textarea>
+  <div id="creative-img-preview" style="display:none">
+    <img id="creative-img-show">
+  </div>
+  <input type="file" id="creative-img-upload" accept="image/*" capture="environment" style="display:none" onchange="previewCreativeImg(this)">
+</div>
+<div id="creative-save-msg" style="margin-top:10px;font-size:12px;font-weight:700;color:#7C3AED;min-height:20px;text-align:center"></div>
+
+</div><!-- end tab-creative -->
+
+<!-- ═══════════════════════════════════════
+     TAB: HISTORY
+═══════════════════════════════════════ -->
+<!-- ═══════════════════════════════════════
+     TAB: MAMMA & PAPA REVIEW
+═══════════════════════════════════════ -->
+<div class="tab" id="tab-parent"><div id="sec-parent"></div>
+
+<!-- PARENT LOCKED WALL — shown when not authenticated -->
+<div id="parent-locked-wall" style="text-align:center;padding:60px 20px">
+  <div style="font-size:72px;margin-bottom:16px">🔐</div>
+  <div style="font-size:22px;font-weight:900;color:#1E1B4B;margin-bottom:8px">Parents Only Zone</div>
+  <div style="font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.7">
+    This section is for parents only.<br>Please enter your PIN to review your child's report.
+  </div>
+  <button onclick="openPinModalParent()" style="background:linear-gradient(135deg,#7C3AED,#DB2777);color:#fff;border:none;border-radius:14px;padding:16px 36px;font-size:16px;font-weight:900;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 4px 18px rgba(124,58,237,.4)">
+    🔐 Enter Parent PIN
+  </button>
+</div>
+<!-- EDIT WORD MODAL -->
+<div id="wb-edit-modal" style="display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.75);align-items:center;justify-content:center">
+  <div style="background:#fff;border:2px solid #00BFA6;border-radius:20px;padding:24px;width:90%;max-width:420px;box-shadow:0 0 40px rgba(124,58,237,.5)">
+    <div style="font-size:15px;font-weight:900;color:#045D56;margin-bottom:16px">✏️ Edit Word</div>
+    <input type="hidden" id="wb-edit-id">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div>
+        <div style="font-size:10px;font-weight:800;color:#00897B;margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em">WORD</div>
+        <input type="text" id="wb-edit-word" style="width:100%;box-sizing:border-box;border:1.5px solid #80CBC4;border-radius:8px;padding:9px 12px;color:#072227;font-weight:800;font-family:'Nunito',sans-serif;background:#EAFBF9">
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:800;color:#00897B;margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em">MEANING</div>
+        <input type="text" id="wb-edit-meaning" style="width:100%;box-sizing:border-box;border:1.5px solid #80CBC4;border-radius:8px;padding:9px 12px;color:#072227;font-family:'Nunito',sans-serif;background:#EAFBF9">
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:800;color:#00897B;margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em">EXAMPLE SENTENCE</div>
+        <textarea id="wb-edit-example" rows="2" style="width:100%;box-sizing:border-box;border:1.5px solid #80CBC4;border-radius:8px;padding:9px 12px;color:#072227;font-family:'Nunito',sans-serif;background:#EAFBF9;resize:none"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button onclick="wbSaveEdit()" style="flex:1;background:linear-gradient(135deg,#045D56,#00897B);color:#fff;border:none;border-radius:10px;padding:12px;font-size:13px;font-weight:900;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 4px 10px rgba(4,93,86,.3)">✅ Save Changes</button>
+        <button onclick="document.getElementById('wb-edit-modal').style.display='none'" style="flex:1;background:#F9FAFB;color:#6B7280;border:1.5px solid #E5E7EB;border-radius:10px;padding:12px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PARENT TAB ═══════ -->
+<div id="parent-content" style="display:none">
+
+<!-- ══════════════════════════════════════════════
+     PENDING APPROVALS QUEUE — shown when past days are waiting
+══════════════════════════════════════════════ -->
+<!-- ═══════════════════════════════════════════
+     SECTION 0 — PENDING APPROVALS QUEUE
+════════════════════════════════════════════ -->
+<div id="pending-queue-sec" class="pr-acc-sec" style="display:none;border-color:#FCD34D">
+  <div class="pr-acc-header" onclick="prToggle('pending-queue-sec')" style="background:linear-gradient(135deg,#FFFBEB,#FEF3C7)">
+    <div class="pr-acc-icon" style="background:#FEF3C7;color:#92400E">⏳</div>
+    <div class="pr-acc-title" style="color:#92400E">Reports Awaiting Approval</div>
+    <span class="pr-acc-pts" id="pending-count-badge" style="background:#F59E0B;color:#fff"></span>
+    <span class="pr-acc-chevron" style="color:#92400E">▼</span>
+  </div>
+  <div class="pr-acc-body" style="background:linear-gradient(135deg,#FFFBEB,#fff)">
+    <div style="font-size:12px;color:#78350F;font-weight:700;margin-bottom:12px;line-height:1.5">Select a pending date below, review your child's work, then Approve or Reject.</div>
+    <!-- Pending date cards -->
+    <div id="pending-date-cards" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
+    <!-- Currently reviewing banner -->
+    <div id="pending-reviewing-bar" style="display:none;background:#fff;border:1.5px solid #FCD34D;border-radius:12px;padding:11px 16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:11px;font-weight:900;color:#92400E;text-transform:uppercase;letter-spacing:.06em">Now reviewing</div>
+        <div style="font-size:15px;font-weight:900;color:#1F2937" id="pending-reviewing-date">—</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="approvePendingReport()"
+          style="background:linear-gradient(135deg,#10B981,#047857);color:#fff;border:none;border-radius:10px;padding:11px 22px;font-size:14px;font-weight:900;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 4px 12px rgba(16,185,129,.4)">
+          ✅ APPROVE
+        </button>
+        <button onclick="rejectPendingReport()"
+          style="background:linear-gradient(135deg,#EF4444,#B91C1C);color:#fff;border:none;border-radius:10px;padding:11px 22px;font-size:14px;font-weight:900;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 4px 12px rgba(239,68,68,.4)">
+          ❌ REJECT
+        </button>
+      </div>
+    </div>
+    <!-- Summary of loaded pending report -->
+    <div id="pending-report-summary" style="display:none;background:#fff;border:1.5px solid #FDE68A;border-radius:12px;padding:13px 15px">
+      <div style="font-size:11px;font-weight:900;color:#92400E;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Report summary</div>
+      <div id="pending-summary-chips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+  </div>
+</div>
+<!-- ═══════════════════════════════════════════════════════
+     PARENT REVIEW — HEADER BANNER WITH LIVE POINT CHIPS
+════════════════════════════════════════════════════════ -->
+<div style="background:linear-gradient(135deg,#1E1B4B,#4F46E5,#7C3AED);border-radius:var(--rad);padding:20px 22px;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+  <div style="font-size:48px">👩‍👧‍👦</div>
+  <div style="flex:1">
+    <div style="font-size:20px;font-weight:900;margin-bottom:4px">Parent's Review</div>
+    <div style="font-size:12px;opacity:.85;line-height:1.6">Tap any section below to expand and review · Award marks · Approve or Reject to save points to bank.</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="pts-chip" style="background:rgba(255,255,255,.15)"><div class="pts-chip-num" id="pr-daily-pts">0</div><div class="pts-chip-lbl">Daily report</div></div>
+    <div class="pts-chip" style="background:rgba(255,255,255,.15)"><div class="pts-chip-num" id="pr-brain-pts">0</div><div class="pts-chip-lbl">Brain lab</div></div>
+    <div class="pts-chip" style="background:rgba(255,255,255,.15)"><div class="pts-chip-num" id="pr-soul-pts">0</div><div class="pts-chip-lbl">Geeta &amp; Creative</div></div>
+    <div class="pts-chip" style="background:rgba(255,255,255,.15);border:2px solid #FCD34D"><div class="pts-chip-num" id="pr-total-pts">0</div><div class="pts-chip-lbl">Total today ⭐</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 1 — DAILY REPORT
+════════════════════════════════════════════ -->
+<div class="pr-acc-sec" id="pr-acc-1">
+  <div class="pr-acc-header" onclick="prToggle('pr-acc-1')">
+    <div class="pr-acc-icon" style="background:#F3EFFE;color:#7C3AED">📋</div>
+    <div class="pr-acc-title">Daily Report</div>
+    <span class="pr-acc-pts" style="background:#F3EFFE;color:#6D28D9" id="pr-acc-pts-1">0 pts</span>
+    <span class="pr-acc-chevron">▼</span>
+  </div>
+  <div class="pr-acc-body">
+    <div id="parent-breakdown-bars"></div>
+    <div style="font-size:10px;color:var(--muted);margin-top:8px;padding:7px 11px;background:var(--bg);border-radius:8px">
+      📌 Points auto-calculated from your child's daily entries across all sub-sections.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 2 — BRAIN LAB
+════════════════════════════════════════════ -->
+<div class="pr-acc-sec" id="pr-acc-2">
+  <div class="pr-acc-header" onclick="prToggle('pr-acc-2')">
+    <div class="pr-acc-icon" style="background:#EFF6FF;color:#2563EB">🧠</div>
+    <div class="pr-acc-title">Brain Lab</div>
+    <span class="pr-acc-pts" style="background:#EFF6FF;color:#1D4ED8" id="pr-acc-pts-2">0 pts</span>
+    <span class="pr-acc-chevron">▼</span>
+  </div>
+  <div class="pr-acc-body">
+    <!-- Brain sub-section breakdown -->
+    <div id="pr-brain-breakdown" style="margin-bottom:14px"></div>
+
+    <!-- Sudoku Parent Override — full functionality preserved, embedded here -->
+    <div style="background:linear-gradient(135deg,#EEF2FF,#fff);border:2px solid #818CF8;border-radius:14px;padding:14px 16px;margin-top:6px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+        <div style="width:30px;height:30px;background:#EEF2FF;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">🔢</div>
+        <div style="flex:1;font-size:13px;font-weight:900;color:#3730A3">Sudoku — Parent Override</div>
+        <span id="sudoku-freeze-badge" style="font-size:10px;font-weight:800;padding:3px 10px;border-radius:10px;border:1px solid #A5B4FC;background:#EEF2FF;color:#3730A3">Checking status…</span>
+      </div>
+      <div id="parent-sudoku-status" style="font-size:13px;color:#4B5563;font-weight:700;margin-bottom:10px;line-height:1.6">Loading…</div>
+      <!-- Unlock button — only shown when frozen -->
+      <div id="parent-sudoku-unlock-wrap" style="display:none">
+        <div style="background:#FFF7ED;border:1.5px solid #FCD34D;border-radius:12px;padding:11px 14px;margin-bottom:10px;font-size:12px;color:#92400E;font-weight:700;line-height:1.6">
+          ⚠️ This gives your child <b>one more attempt</b> today. The sudoku will lock again automatically on the next Check. Previous pts are reset so the full score can be earned on the fresh attempt.
+        </div>
+        <button onclick="parentUnlockSudoku()"
+          style="width:100%;background:linear-gradient(135deg,#4F46E5,#7C3AED);color:#fff;border:none;
+            border-radius:12px;padding:13px 18px;font-size:14px;font-weight:900;cursor:pointer;
+            font-family:'Nunito',sans-serif;box-shadow:0 4px 14px rgba(79,70,229,.4);letter-spacing:.03em">
+          🔓 Unlock Sudoku — Give One More Attempt
+        </button>
+      </div>
+      <!-- Already unlocked notice -->
+      <div id="parent-sudoku-unlocked-notice" style="display:none;background:#ECFDF5;border:1.5px solid #6EE7B7;border-radius:12px;padding:11px 14px;font-size:13px;font-weight:800;color:#065F46">
+        ✅ Sudoku is currently unlocked — your child can attempt it now. It will lock automatically when she checks.
+      </div>
+      <!-- Already open (not yet attempted) notice -->
+      <div id="parent-sudoku-open-notice" style="display:none;background:#EFF6FF;border:1.5px solid #93C5FD;border-radius:12px;padding:11px 14px;font-size:13px;font-weight:800;color:#1E3A8A">
+        📖 Sudoku has not been attempted yet today — your child can access it freely.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 3 — GEETA: THE SOUL WORK
+════════════════════════════════════════════ -->
+<div class="pr-acc-sec" id="pr-acc-3">
+  <div class="pr-acc-header" onclick="prToggle('pr-acc-3')">
+    <div class="pr-acc-icon" style="background:#ECFDF5;color:#047857">🕉️</div>
+    <div class="pr-acc-title">Geeta — The Soul Work</div>
+    <span class="pr-acc-pts" style="background:#ECFDF5;color:#065F46" id="pr-acc-pts-3">0 pts</span>
+    <span class="pr-acc-chevron">▼</span>
+  </div>
+  <div class="pr-acc-body">
+    <!-- Shloka display from child -->
+    <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#065F46;margin-bottom:5px">Today's Shloka:</div>
+    <div id="parent-shloka-display" style="margin-bottom:10px;font-size:12px;color:#6B7280;font-style:italic;background:#F0FDF4;border:1.5px solid #A7F3D0;border-radius:10px;padding:10px 13px">
+      No shloka reflection filled yet.
+    </div>
+    <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#065F46;margin-bottom:5px">💭 How she will apply this shloka in her life:</div>
+    <div id="parent-shloka-reflect"
+      style="background:#F0FDF4;border:1.5px solid #A7F3D0;border-radius:12px;
+        padding:12px 16px;font-size:13px;color:#064E3B;font-weight:600;line-height:1.7;
+        min-height:56px;font-style:italic;margin-bottom:14px">
+      — not filled yet —
+    </div>
+
+    <!-- Shloka Mastery Approval card — full functionality preserved -->
+    <div style="background:#fff;border-radius:16px;border:2px solid #FCD34D;overflow:hidden;margin-bottom:12px">
+      <div style="background:linear-gradient(135deg,#78350F,#92400E);padding:10px 16px;display:flex;align-items:center;gap:8px">
+        <div style="font-size:18px">🕉️</div>
+        <div>
+          <div style="font-size:13px;font-weight:900;color:#fff">Shloka Mastery Approval</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.8)">Ask your child to recite · Approve if correct · 25 pts</div>
+        </div>
+      </div>
+      <div id="parent-shloka-approval-section" style="padding:12px 16px">
+        <div style="font-size:12px;color:#9CA3AF;text-align:center;padding:12px">No shlokas awaiting approval right now.</div>
+      </div>
+    </div>
+
+    <!-- Shloka Status Manager — full functionality preserved -->
+    <div style="background:#fff;border-radius:16px;border:2px solid #A7F3D0;overflow:hidden;margin-bottom:12px">
+      <div style="background:linear-gradient(135deg,#065F46,#059669);padding:10px 16px;display:flex;align-items:center;gap:8px;cursor:pointer"
+        onclick="document.getElementById('parent-shloka-mgmt-body').style.display=document.getElementById('parent-shloka-mgmt-body').style.display==='none'?'block':'none'">
+        <div style="font-size:18px">📚</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:900;color:#fff">Shloka Status Manager</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.8)">Move mastered shlokas to Relearning · Re-Master relearning ones</div>
+        </div>
+        <div style="font-size:12px;color:#fff">▼</div>
+      </div>
+      <div id="parent-shloka-mgmt-body" style="padding:12px 16px;display:block">
+        <div id="parent-shloka-mgmt-content"><div style="font-size:12px;color:#9CA3AF;text-align:center;padding:8px">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- Award Shloka Points -->
+    <div style="background:linear-gradient(135deg,#ECFDF5,#EFF6FF);border:1.5px solid #6EE7B7;border-radius:14px;padding:14px 16px">
+      <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#065F46;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+        🎯 Award Shloka Points (max 25 pts)
+        <span style="flex:1;height:1px;background:linear-gradient(90deg,#6EE7B7,transparent)"></span>
+      </div>
+      <select id="shloka-pts-award" onchange="calcDayPts();if(parentUnlocked)renderParentShlokaApproval();prUpdateBadges();"
+        style="width:100%;padding:11px 14px;font-size:13px;font-weight:800;
+          border:1.5px solid #A7F3D0;border-radius:12px;background:#fff;color:#064E3B;
+          font-family:'Nunito',sans-serif;cursor:pointer;margin-bottom:8px">
+        <option value="0">— Select your assessment —</option>
+        <option value="25">🌟 Mastered (25 pts) — Recited fluently with correct pronunciation</option>
+        <option value="10">📖 Developing (10 pts) — Partially learnt, needs more practice</option>
+        <option value="0">🔄 Not Yet Ready (0 pts) — Requires further preparation</option>
+      </select>
+      <div id="shloka-pts-result" style="font-size:12px;font-weight:800;color:#10B981;min-height:18px"></div>
+    </div>
+    <div id="shloka-done" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 4 — CREATIVE MOMENTS
+════════════════════════════════════════════ -->
+<div class="pr-acc-sec" id="pr-acc-4">
+  <div class="pr-acc-header" onclick="prToggle('pr-acc-4')">
+    <div class="pr-acc-icon" style="background:#FDF2F8;color:#9D174D">🎨</div>
+    <div class="pr-acc-title">Creative Moments</div>
+    <span class="pr-acc-pts" style="background:#FDF2F8;color:#9D174D" id="pr-acc-pts-4">0 pts</span>
+    <span class="pr-acc-chevron">▼</span>
+  </div>
+  <div class="pr-acc-body">
+    <!-- Creative activity info from child -->
+    <div id="parent-creative-activity" style="font-size:13px;color:#6B7280;margin-bottom:10px;font-style:italic">
+      No activity selected yet.
+    </div>
+    <div id="parent-creative-desc-wrap" style="display:none;margin-bottom:12px">
+      <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:#5B21B6;margin-bottom:6px">What she created:</div>
+      <div id="parent-creative-desc" style="background:#F5F3FF;border:1.5px solid #DDD6FE;border-radius:12px;
+        padding:12px 16px;font-size:13px;color:#3B0764;font-weight:600;line-height:1.7;font-style:italic"></div>
+    </div>
+    <div id="parent-creative-img-wrap" style="display:none;text-align:center;margin-bottom:12px">
+      <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:#5B21B6;margin-bottom:8px">📷 Photo of her creative work:</div>
+      <img id="parent-creative-img" style="max-width:100%;border-radius:16px;border:3px solid #8B5CF6;box-shadow:0 8px 28px rgba(124,58,237,.25)">
+    </div>
+    <div id="parent-creative-no-img" style="background:#F5F3FF;border:2px dashed #DDD6FE;
+      border-radius:12px;padding:20px;text-align:center;margin-bottom:12px">
+      <div style="font-size:28px;margin-bottom:6px">📷</div>
+      <div style="font-size:12px;font-weight:700;color:#8B5CF6">No photo uploaded yet</div>
+    </div>
+
+    <!-- Award Creative Points -->
+    <div style="background:linear-gradient(135deg,#F5F3FF,#EFF6FF);border:1.5px solid #DDD6FE;border-radius:14px;padding:14px 16px">
+      <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#5B21B6;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+        🎨 Award Creative Points (max 20 pts)
+        <span style="flex:1;height:1px;background:linear-gradient(90deg,#DDD6FE,transparent)"></span>
+      </div>
+      <select id="creative-pts-award" onchange="calcDayPts();prUpdateBadges();"
+        style="width:100%;padding:11px 14px;font-size:13px;font-weight:800;
+          border:1.5px solid #DDD6FE;border-radius:12px;background:#fff;color:#3B0764;
+          font-family:'Nunito',sans-serif;cursor:pointer;margin-bottom:8px">
+        <option value="0">— Select your assessment —</option>
+        <option value="20">🌟 Exceptional (20 pts) — Outstanding creativity and effort</option>
+        <option value="15">✅ Proficient (15 pts) — Good effort with clear creative thought</option>
+        <option value="10">📝 Satisfactory (10 pts) — Completed with basic engagement</option>
+        <option value="0">🔄 Incomplete (0 pts) — Not completed or insufficient effort</option>
+      </select>
+      <div id="creative-pts-result" style="font-size:12px;font-weight:800;color:#7C3AED;min-height:18px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 5 — MY WORDBOOK
+════════════════════════════════════════════ -->
+<div class="pr-acc-sec" id="pr-acc-5">
+  <div class="pr-acc-header" onclick="prToggle('pr-acc-5')">
+    <div class="pr-acc-icon" style="background:#F5F3FF;color:#6D28D9">📖</div>
+    <div class="pr-acc-title">My Wordbook</div>
+    <span class="pr-acc-pts" style="background:#F5F3FF;color:#5B21B6" id="pr-acc-pts-5">0 pts</span>
+    <span class="pr-acc-chevron">▼</span>
+  </div>
+  <div class="pr-acc-body">
+    <div id="pr-wordbook-summary">
+      <div style="font-size:12px;color:var(--muted);font-style:italic">Loading wordbook data…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 6 — PARENTS REVIEW & FINAL DECISION
+════════════════════════════════════════════ -->
+<div class="pr-acc-sec" id="pr-acc-6">
+  <div class="pr-acc-header" onclick="prToggle('pr-acc-6')">
+    <div class="pr-acc-icon" style="background:#FFFBEB;color:#D97706">⭐</div>
+    <div class="pr-acc-title">Parents Review &amp; Final Decision</div>
+    <span class="pr-acc-pts" style="background:#FFFBEB;color:#B45309" id="pr-acc-pts-6">Rate &amp; Decide</span>
+    <span class="pr-acc-chevron">▼</span>
+  </div>
+  <div class="pr-acc-body">
+    <!-- Combined overall progress bar -->
+    <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:5px">Overall progress — all sections combined</div>
+    <div class="pr-overall-bar-wrap">
+      <div class="pr-overall-bar" id="pr-overall-bar" style="width:0%"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <span style="font-size:11px;font-weight:800;color:var(--muted)" id="pr-overall-label">0 / 0 pts</span>
+      <span style="font-size:13px;font-weight:900;color:#7C3AED" id="pr-overall-pct">0%</span>
+    </div>
+
+    <!-- Rating dropdown — preserved exactly -->
+    <div class="fl">How did your child perform today overall?</div>
+    <select id="parent-rating" onchange="calcParentRating();prUpdateBadges();" style="font-size:13px;font-weight:800;margin-bottom:12px;padding:10px">
+      <option value="0">Select today's rating...</option>
+      <option value="-100">😟 Below Average — needs to do much better (−100 pts)</option>
+      <option value="-50">😐 Average — can improve (−50 pts)</option>
+      <option value="0">🙂 Satisfactory — okay for today (no change)</option>
+      <option value="25">😊 Good — well done! (+25 pts)</option>
+      <option value="50">😄 Excellent — great effort! (+50 pts)</option>
+      <option value="80">🌟 Extraordinary — outstanding! (+80 pts)</option>
+    </select>
+    <div id="parent-rating-result" style="margin-bottom:14px;font-size:14px;font-weight:800;padding:10px;border-radius:var(--rads)"></div>
+
+    <!-- Comment box — preserved exactly -->
+    <div class="fl">Your note on today</div>
+    <textarea id="parent-comment" placeholder="Write your thoughts here... e.g. 'Proud of you for completing all homework! Tomorrow focus on shloka practice...'" style="min-height:80px;margin-bottom:4px" oninput="calcDayPts()"></textarea>
+    <div style="font-size:10px;color:var(--muted);margin-bottom:16px">Your thoughts help your child grow 💛</div>
+
+    <!-- Info note -->
+    <div style="font-size:11px;font-weight:700;color:var(--muted);padding:9px 13px;background:var(--bg);border-radius:9px;line-height:1.6;margin-bottom:14px">
+      ✅ <b>APPROVE</b> saves all points to your child's bank &nbsp;·&nbsp; ❌ <b>REJECT</b> erases the report and sends your child back to fill it again.
+    </div>
+
+    <!-- parent-pending-section hidden permanently — tab is PIN-gated at entry -->
+    <div id="parent-pending-section" style="display:none!important"></div>
+
+    <div id="parent-action-section">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <button onclick="approveReport()" class="pr-approve-btn">✅ APPROVE</button>
+        <button onclick="rejectReport()" class="pr-reject-btn">❌ REJECT</button>
+      </div>
+    </div>
+    <div id="approved-section" style="display:none;margin-top:12px">
+      <div class="approved-banner">
+        <div style="font-size:44px">✅</div>
+        <div>
+          <div style="font-size:16px;font-weight:900">Report Approved!</div>
+          <div style="font-size:13px;opacity:.9" id="approved-msg">Points awarded!</div>
+          <div style="font-size:11px;opacity:.7;margin-top:3px" id="approved-time"></div>
+        </div>
+      </div>
+      <div id="ai-comment-box" style="display:none;margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MANAGE APPROVED REPORTS — Reset Section
+══════════════════════════════════════════════ -->
+<div class="sec" style="border-color:#FCA5A5;background:linear-gradient(135deg,#FEF2F2,#fff);margin-top:8px">
+  <div class="sh">
+    <div class="si" style="background:#FEF2F2;color:#B91C1C">⚙️</div>
+    Manage Approved Reports
+    <span style="margin-left:auto;font-size:10px;font-weight:800;color:#B91C1C;
+      background:#FEF2F2;padding:3px 10px;border-radius:10px;border:1px solid #FCA5A5">
+      Requires PIN verification
+    </span>
+  </div>
+
+  <!-- PIN lock wall for this section -->
+  <div id="manage-locked-wall" style="text-align:center;padding:20px 14px;
+    background:#FFF1F2;border:1.5px dashed #FCA5A5;border-radius:14px;margin-bottom:0">
+    <div style="font-size:36px;margin-bottom:10px">🔒</div>
+    <div style="font-size:14px;font-weight:900;color:#B91C1C;margin-bottom:6px">PIN Required to Manage Reports</div>
+    <div style="font-size:12px;color:#EF4444;font-weight:700;margin-bottom:14px;line-height:1.6">
+      Deleting or editing approved reports affects your child's points bank.<br>Enter your PIN to proceed.
+    </div>
+    <button onclick="openManagePinModal()"
+      style="background:linear-gradient(135deg,#EF4444,#B91C1C);color:#fff;border:none;
+        border-radius:12px;padding:12px 28px;font-size:14px;font-weight:900;cursor:pointer;
+        font-family:'Nunito',sans-serif;box-shadow:0 4px 14px rgba(239,68,68,.35)">
+      🔐 Enter PIN to Continue
+    </button>
+  </div>
+
+  <!-- Manage content — shown after PIN -->
+  <div id="manage-content" style="display:none">
+
+  <!-- Warning banner -->
+  <div style="background:#FFF7ED;border:1.5px solid #FCD34D;border-radius:12px;
+    padding:11px 14px;display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;margin-top:14px">
+    <div style="font-size:18px;flex-shrink:0">⚠️</div>
+    <div style="font-size:12px;color:#92400E;line-height:1.65;font-weight:700">
+      <b>These actions affect your child's points bank.</b><br>
+      Deleting a report permanently removes those points and clears the entry from history.
+      Reopening moves the report to "Under Review" and pauses the points until re-approved.
+    </div>
+  </div>
+
+  <!-- Date selector — only approved dates -->
+  <div style="margin-bottom:14px">
+    <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;
+      color:#B91C1C;margin-bottom:7px">Select an approved date to manage</div>
+    <select id="reset-date-sel" onchange="loadResetReport(this.value)"
+      style="width:100%;padding:11px 14px;font-size:13px;font-weight:700;
+        border:1.5px solid #FCA5A5;border-radius:12px;background:#fff;color:#374151;
+        font-family:'Nunito',sans-serif;cursor:pointer">
+      <option value="">— Choose a date —</option>
+    </select>
+  </div>
+
+  <!-- No report selected placeholder -->
+  <div id="reset-no-report" style="text-align:center;padding:24px 16px;
+    color:#9CA3AF;font-size:13px;font-weight:700;
+    background:#F9FAFB;border-radius:12px;border:1.5px dashed #E5E7EB">
+    📅 Select a date above to view the approved report
+  </div>
+
+  <!-- Report card view -->
+  <div id="reset-report-view" style="display:none">
+
+    <!-- Summary card -->
+    <div style="background:#fff;border:1.5px solid #E5E7EB;border-radius:16px;
+      padding:16px 18px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div>
+          <div style="font-size:15px;font-weight:900;color:#1F2937" id="rrv-date">—</div>
+          <div id="rrv-status-badge" style="margin-top:5px">
+            <span style="background:#ECFDF5;color:#065F46;border:1px solid #6EE7B7;
+              border-radius:10px;padding:3px 10px;font-size:11px;font-weight:800">✅ Approved</span>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:38px;font-weight:900;color:#10B981;line-height:1" id="rrv-pts">0</div>
+          <div style="font-size:10px;color:#6B7280;font-weight:700;margin-top:2px">pts earned</div>
+        </div>
+      </div>
+
+      <!-- Task summary row -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px" id="rrv-tasks"></div>
+
+      <!-- Parent comment -->
+      <div id="rrv-comment-wrap" style="display:none">
+        <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;
+          color:#6B7280;margin-bottom:5px">Parent's note</div>
+        <div id="rrv-comment" style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:10px;
+          padding:10px 14px;font-size:12px;color:#374151;font-style:italic;line-height:1.65"></div>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px">
+
+      <!-- Delete -->
+      <button onclick="showResetConfirm('delete')"
+        style="background:#FEF2F2;border:2px solid #FCA5A5;border-radius:14px;
+          padding:14px 12px;cursor:pointer;font-family:'Nunito',sans-serif;
+          text-align:center;transition:all .2s"
+        onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='#FEF2F2'">
+        <div style="font-size:22px;margin-bottom:5px">🗑️</div>
+        <div style="font-size:13px;font-weight:900;color:#B91C1C">Delete Permanently</div>
+        <div style="font-size:10px;color:#EF4444;margin-top:4px;line-height:1.5">
+          Removes from history · Points deducted · Day unlocks for fresh entry
+        </div>
+      </button>
+
+      <!-- Reopen -->
+      <button onclick="showResetConfirm('edit')"
+        style="background:#FFF7ED;border:2px solid #FCD34D;border-radius:14px;
+          padding:14px 12px;cursor:pointer;font-family:'Nunito',sans-serif;
+          text-align:center;transition:all .2s"
+        onmouseover="this.style.background='#FEF3C7'" onmouseout="this.style.background='#FFF7ED'">
+        <div style="font-size:22px;margin-bottom:5px">✏️</div>
+        <div style="font-size:13px;font-weight:900;color:#92400E">Reopen for Editing</div>
+        <div style="font-size:10px;color:#D97706;margin-top:4px;line-height:1.5">
+          Moves to Under Review · Your child can edit · Points paused until re-approved
+        </div>
+      </button>
+    </div>
+
+    <!-- Confirm: Delete -->
+    <div id="reset-confirm-delete" style="display:none;background:#FEF2F2;border:2px solid #FCA5A5;
+      border-radius:14px;padding:14px 16px;margin-bottom:8px">
+      <div style="font-size:13px;font-weight:800;color:#B91C1C;margin-bottom:4px">⚠️ Confirm permanent deletion</div>
+      <div style="font-size:12px;color:#EF4444;line-height:1.65;margin-bottom:12px">
+        This will permanently remove this report and deduct
+        <b id="confirm-delete-pts">0</b> pts from your child's bank.
+        The date will be unlocked so she can fill a fresh report. <b>This cannot be undone.</b>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="doResetDelete()"
+          style="flex:1;background:#EF4444;border:none;border-radius:10px;color:#fff;
+            padding:10px;font-size:13px;font-weight:900;cursor:pointer;font-family:'Nunito',sans-serif">
+          Yes, delete permanently
+        </button>
+        <button onclick="closeResetConfirm()"
+          style="flex:1;background:#fff;border:1.5px solid #FCA5A5;border-radius:10px;color:#B91C1C;
+            padding:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif">
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    <!-- Confirm: Reopen -->
+    <div id="reset-confirm-edit" style="display:none;background:#FFF7ED;border:2px solid #FCD34D;
+      border-radius:14px;padding:14px 16px;margin-bottom:8px">
+      <div style="font-size:13px;font-weight:800;color:#92400E;margin-bottom:4px">✏️ Confirm reopen for editing</div>
+      <div style="font-size:12px;color:#D97706;line-height:1.65;margin-bottom:12px">
+        This will move the report to "Under Review". Your child will be able to edit the entry.
+        The <b id="confirm-edit-pts">0</b> pts will be paused until you re-approve the updated report.
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="doResetEdit()"
+          style="flex:1;background:#D97706;border:none;border-radius:10px;color:#fff;
+            padding:10px;font-size:13px;font-weight:900;cursor:pointer;font-family:'Nunito',sans-serif">
+          Yes, reopen for editing
+        </button>
+        <button onclick="closeResetConfirm()"
+          style="flex:1;background:#fff;border:1.5px solid #FCD34D;border-radius:10px;color:#92400E;
+            padding:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif">
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    <!-- Result messages -->
+    <div id="reset-msg-deleted" style="display:none;background:#ECFDF5;border:1.5px solid #6EE7B7;
+      border-radius:12px;padding:13px 16px;font-size:13px;font-weight:800;color:#065F46;
+      display:none;align-items:center;gap:10px">
+      <span style="font-size:20px">✅</span>
+      <span id="reset-msg-deleted-txt"></span>
+    </div>
+    <div id="reset-msg-edited" style="display:none;background:#FFFBEB;border:1.5px solid #FCD34D;
+      border-radius:12px;padding:13px 16px;font-size:13px;font-weight:800;color:#92400E;
+      display:none;align-items:center;gap:10px">
+      <span style="font-size:20px">✏️</span>
+      <span id="reset-msg-edited-txt"></span>
+    </div>
+  </div>
+  </div><!-- end manage-content -->
+</div><!-- end manage sec -->
+
+</div><!-- end parent-content -->
+</div><!-- end tab-parent -->
+
+<!-- ═══════ WORDBOOK TAB ═══════ -->
+<div class="tab" id="tab-wordbook">
+<div id="wb-wrap" style="background:#F0F4FF;border-radius:16px;padding:10px 14px 20px;font-family:'Nunito',sans-serif;border:2px solid #E5E7EB;">
+
+  <!-- ══ AWARD STRIP HEADER ══ -->
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-top:4px">
+    <span style="font-size:9px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#7C3AED;white-space:nowrap">Word Expert Journey</span>
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,#8B5CF6,#F59E0B,transparent)"></div>
+    <span id="wb-lv-badge" style="font-size:9px;font-weight:900;color:#F59E0B;white-space:nowrap">Lv 1 of 5</span>
+  </div>
+
+  <!-- ══ BADGE JOURNEY ROW — coins + arrows ══ -->
+  <div style="display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:12px;padding:4px 0">
+    <div id="wb-levels-row" style="display:contents"></div>
+  </div>
+
+  <!-- ══ INFO BAR — full purple gradient, all text bright ══ -->
+  <div style="display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#6D28D9,#7C3AED);border-radius:10px;padding:8px 14px;margin-bottom:10px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:1px">
+      <div id="wb-level-title" style="font-size:13px;font-weight:900;color:#fff;line-height:1">The Initiate</div>
+      <div id="wb-level-subtitle" style="font-size:10px;color:#DDD6FE;font-weight:700">Level 1 · 1–100 words</div>
+    </div>
+    <div style="width:1px;height:28px;background:rgba(255,255,255,.25);margin:0 4px;flex-shrink:0"></div>
+    <div id="wb-word-count">
+      <span style="background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.4);border-radius:20px;padding:3px 11px;font-size:11px;font-weight:900;color:#fff">0 archived</span>
+    </div>
+    <div style="margin-left:auto;background:#F59E0B;border-radius:8px;padding:5px 14px;display:flex;align-items:center;gap:6px;flex-shrink:0">
+      <div style="display:flex;flex-direction:column;gap:0px">
+        <span id="wb-next-label" style="font-size:8px;font-weight:900;color:#78350F;text-transform:uppercase;letter-spacing:.06em;line-height:1">Next rank in</span>
+        <div style="display:flex;align-items:baseline;gap:3px">
+          <span id="wb-next-count" style="font-size:20px;font-weight:900;color:#1E1B4B;line-height:1">100</span>
+          <span style="font-size:10px;color:#78350F;font-weight:800">words →</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="wb-badge-svg" style="display:none"></div>
+  <div id="wb-master-bar" style="display:none"></div>
+  <div id="wb-total-pct" style="display:none"></div>
+
+  <!-- ══ SEARCH + FILTER ══ -->
+  <div style="background:#fff;border:1.5px solid #EDE9FE;border-radius:10px;padding:9px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
+    <span style="font-size:16px;flex-shrink:0">🔍</span>
+    <input type="text" id="wb-search" placeholder="Search words..."
+      oninput="wbSearch()"
+      style="flex:1;border:none;outline:none;background:transparent;font-size:13px;font-weight:700;
+      font-family:'Nunito',sans-serif;color:#1E1B4B">
+  </div>
+  <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px" id="wb-filters">
+    <button onclick="wbFilter('all',this)" class="wb-fpill wb-active">All</button>
+    <button onclick="wbFilter('today',this)" class="wb-fpill">Today</button>
+    <button onclick="wbFilter('A',this)" class="wb-fpill">A–E</button>
+    <button onclick="wbFilter('F',this)" class="wb-fpill">F–J</button>
+    <button onclick="wbFilter('K',this)" class="wb-fpill">K–O</button>
+    <button onclick="wbFilter('P',this)" class="wb-fpill">P–T</button>
+    <button onclick="wbFilter('U',this)" class="wb-fpill">U–Z</button>
+  </div>
+
+  <!-- ══ WORDS TABLE ══ -->
+  <div id="wb-list">
+    <div style="text-align:center;padding:40px 20px;color:#A78BFA;font-size:13px;font-weight:700">
+      📚 No words yet — start archiving from the Daily Report!
+    </div>
+  </div>
+
+  <!-- ══ ADD NEW WORD (at bottom) ══ -->
+  <div style="margin-top:18px">
+    <button onclick="wbToggleAdd(this)" id="wb-add-btn"
+      style="width:100%;background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#fff;border:2px solid #8B5CF6;
+      border-radius:12px;padding:13px 16px;font-size:13px;font-weight:900;cursor:pointer;
+      font-family:'Nunito',sans-serif;box-shadow:0 4px 14px rgba(109,40,217,.25);
+      display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:.04em">
+      <span>📜</span><span>Archive a New Word</span><span id="wb-add-arrow" style="font-size:11px;margin-left:4px">▼</span>
+    </button>
+    <div id="wb-add-panel" style="display:none;background:#fff;border:1.5px solid #E5E7EB;border-radius:0 0 12px 12px;padding:16px;border-top:none;box-shadow:0 4px 12px rgba(109,40,217,.1)">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <input type="text" id="wb-new-word" placeholder="Word (e.g. serendipity)"
+          style="border:1.5px solid #C4B5FD;border-radius:9px;padding:10px 13px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:#1E1B4B;background:#FAFBFF;width:100%;box-sizing:border-box">
+        <input type="text" id="wb-new-meaning" placeholder="Meaning"
+          style="border:1.5px solid #C4B5FD;border-radius:9px;padding:10px 13px;font-family:'Nunito',sans-serif;font-size:12px;color:#1E1B4B;background:#FAFBFF;width:100%;box-sizing:border-box">
+        <textarea id="wb-new-example" placeholder="Example sentence (required)" rows="2"
+          style="border:1.5px solid #C4B5FD;border-radius:9px;padding:10px 13px;font-family:'Nunito',sans-serif;font-size:12px;color:#1E1B4B;background:#FAFBFF;resize:none;width:100%;box-sizing:border-box"></textarea>
+        <button onclick="wbAddWord()"
+          style="background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#fff;border:none;border-radius:10px;padding:12px;font-size:13px;font-weight:900;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 4px 10px rgba(109,40,217,.3)">
+          💾 Save to WordBook
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- end wordbook tab -->
+
+<div class="tab" id="tab-history" style="display:none"><!-- merged into Progress --></div>
+
+<!-- ═══════════════════════════════════════
+     TAB: PROGRESS / GRAPHS
+═══════════════════════════════════════ -->
+<!-- RANK OVERLAY (full screen blast) -->
+<div class="rank-overlay" id="rank-overlay" onclick="closeRankOverlay()">
+  <div class="rank-overlay-box" id="rank-overlay-box"></div>
+</div>
+
+<div class="tab" id="tab-graphs">
+<!-- HEADER -->
+<div style="background:linear-gradient(135deg,#065F46,#0F766E,#1D4ED8);border-radius:14px;
+  padding:10px 16px;margin-bottom:12px;color:#fff;display:flex;align-items:center;gap:10px">
+  <div style="font-size:24px">📈</div>
+  <div style="flex:1">
+    <div style="font-size:15px;font-weight:900">My Progress</div>
+    <div style="font-size:10px;color:#A7F3D0">Last 30 approved days · Keep going! 🔥</div>
+  </div>
+  <div style="font-size:10px;color:#A7F3D0;font-weight:700;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:8px">Tap rank 🎬</div>
+</div>
+
+<!-- RANK CARD (stays here after overlay closes) -->
+<div id="perf-card" style="margin-bottom:8px"></div>
+
+<!-- VICTORY CUPS -->
+<!-- NO CUP BANNER -->
+<div id="no-cup-banner" style="display:none;background:linear-gradient(135deg,#7C3AED,#DB2777);
+  border-radius:12px;padding:10px 14px;color:#fff;margin-bottom:10px;
+  cursor:pointer;align-items:center;gap:10px"
+  onclick="cupSoundAndOverlay('none')">
+  <div style="font-size:22px">😤</div>
+  <div style="flex:1;font-size:11px;color:rgba(255,255,255,.9)">
+    Need <b id="no-cup-pts-needed">80</b> more pts for 🥉 Bronze — come on!
+  </div>
+  <div style="text-align:center;flex-shrink:0">
+    <div style="font-size:18px;font-weight:900;color:#FCD34D" id="no-cup-pts-today">0</div>
+    <div style="font-size:8px;color:rgba(255,255,255,.6)">pts today</div>
+  </div>
+</div>
+
+<div style="font-size:12px;font-weight:900;color:#065F46;margin-bottom:8px;display:flex;align-items:center;gap:6px">
+  🏆 Today's Achievement
+  <span style="font-size:9px;color:#0F766E;opacity:.8">· tap cup for sound</span>
+</div>
+<div id="cups-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px"></div>
+
+<!-- CUMULATIVE PERFORMANCE CHART -->
+<div class="prog-cumulative-wrap">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+    <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#10B981,#1D4ED8);display:flex;align-items:center;justify-content:center;font-size:13px">📊</div>
+    <div style="font-size:13px;font-weight:900;color:#065F46">Overall Performance</div>
+    <div id="prog-avg-badge" style="margin-left:auto;background:linear-gradient(135deg,#10B981,#3B82F6);color:#fff;border-radius:10px;padding:4px 12px;font-size:11px;font-weight:900"></div>
+  </div>
+  <canvas id="ch-cumulative" height="100"></canvas>
+  <!-- Cup threshold legend -->
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+    <span style="font-size:10px;font-weight:800;color:#D97706;display:flex;align-items:center;gap:4px"><span style="width:14px;height:2px;background:#D97706;display:inline-block;border-radius:1px"></span>Bronze 200</span>
+    <span style="font-size:10px;font-weight:800;color:#9CA3AF;display:flex;align-items:center;gap:4px"><span style="width:14px;height:2px;background:#9CA3AF;display:inline-block;border-radius:1px"></span>Silver 320</span>
+    <span style="font-size:10px;font-weight:800;color:#F59E0B;display:flex;align-items:center;gap:4px"><span style="width:14px;height:2px;background:#F59E0B;display:inline-block;border-radius:1px"></span>Gold 420</span>
+    <span style="font-size:10px;font-weight:800;color:#06B6D4;display:flex;align-items:center;gap:4px"><span style="width:14px;height:2px;background:#06B6D4;display:inline-block;border-radius:1px"></span>Diamond 490</span>
+  </div>
+</div>
+
+<!-- STREAK STAT -->
+<div id="prog-strip" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"></div>
+
+<!-- MAMMA & PAPA COMMENTS -->
+<div id="parent-comments-section" style="margin-bottom:12px">
+  <div style="font-size:14px;font-weight:900;color:#065F46;margin-bottom:10px;display:flex;align-items:center;gap:8px">
+    💬 Notes from your parents
+    <span style="font-size:10px;font-weight:700;color:#0F766E;background:#ECFDF5;padding:3px 10px;border-radius:10px;border:1px solid #6EE7B7">From approved reports</span>
+  </div>
+  <div id="parent-comments-list"></div>
+</div>
+
+<!-- HISTORY SECTION — merged into Progress -->
+<div style="margin-top:20px;padding-top:16px;border-top:2px solid #E5E7EB">
+  <div style="font-size:15px;font-weight:900;color:#065F46;margin-bottom:4px;display:flex;align-items:center;gap:8px">
+    📅 My Daily History
+  </div>
+  <div style="font-size:11px;color:var(--muted);margin-bottom:12px">✅ Approved entries are added to your bank · ⏳ Pending entries are waiting for parent approval</div>
+  <div id="hist-detail-box"></div>
+  <div id="day-list"></div>
+  <div id="no-hist" style="text-align:center;padding:30px;color:var(--muted);font-size:13px">No approved reports yet!</div>
+</div>
+
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB: CREATIVE GALLERY
+═══════════════════════════════════════ -->
+<div class="tab" id="tab-gallery">
+
+<!-- HEADER BANNER -->
+<div class="cg-header">
+  <div class="cg-header-sparkles"></div>
+  <div style="display:flex;align-items:center;gap:16px;position:relative;z-index:1;flex-wrap:wrap;width:100%">
+    <div style="width:56px;height:56px;background:rgba(255,255,255,.25);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;border:2px solid rgba(255,255,255,.4)">🌸</div>
+    <div style="flex:1">
+      <div style="font-size:21px;font-weight:900;margin-bottom:4px;letter-spacing:.01em">My Creative Gallery</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.88);font-weight:700;line-height:1.6">Every poem · story · drawing · journal — saved forever 💕</div>
+    </div>
+    <div id="cg-total-badge" style="background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.4);border-radius:14px;padding:10px 18px;text-align:center;flex-shrink:0">
+      <div style="font-size:26px;font-weight:900;line-height:1">0</div>
+      <div style="font-size:9px;opacity:.85;text-transform:uppercase;letter-spacing:.08em;margin-top:2px">works 🎨</div>
+    </div>
+  </div>
+</div>
+
+<!-- FILTERS — no big stat tiles, just the 7 activity filters beautifully styled -->
+<div class="cg-filters" id="cg-filters">
+  <button class="cg-filter on" onclick="cgSetFilter('all',this)">🌟 All</button>
+  <button class="cg-filter" onclick="cgSetFilter('poem',this)">✍️ Poems</button>
+  <button class="cg-filter" onclick="cgSetFilter('story',this)">📖 Stories</button>
+  <button class="cg-filter" onclick="cgSetFilter('draw',this)">🎨 Drawing</button>
+  <button class="cg-filter" onclick="cgSetFilter('craft',this)">✂️ Craft</button>
+  <button class="cg-filter" onclick="cgSetFilter('mandala',this)">🌸 Mandala</button>
+  <button class="cg-filter" onclick="cgSetFilter('journal',this)">📔 Journal</button>
+  <button class="cg-filter" onclick="cgSetFilter('moral_values',this)">📿 Moral Values</button>
+  <button class="cg-filter" onclick="cgSetFilter('proverb',this)">💬 Proverbs</button>
+  <button class="cg-filter" onclick="cgSetFilter('ai_notes',this)">🤖 AI Notes</button>
+  <button class="cg-filter" onclick="cgSetFilter('ayurvedic_notes',this)">🌿 Ayurvedic</button>
+  <button class="cg-filter" onclick="cgSetFilter('vedas_notes',this)">🕉️ Vedas</button>
+  <button class="cg-filter" onclick="cgSetFilter('interesting_facts',this)">🏛️ Interesting Facts</button>
+</div>
+
+<!-- DETAIL VIEW -->
+<div class="cg-detail" id="cg-detail-view" style="display:none">
+  <div class="cg-detail-hdr">
+    <div id="cg-detail-icon" style="font-size:30px;line-height:1;flex-shrink:0"></div>
+    <div style="flex:1;margin-left:4px">
+      <div id="cg-detail-type" style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--pk5)"></div>
+      <div id="cg-detail-date" style="font-size:13px;font-weight:800;color:var(--pk-ink);margin-top:2px"></div>
+    </div>
+    <button onclick="cgCloseDetail()" style="background:linear-gradient(135deg,#E91E8C,#FF69B4);border:none;border-radius:12px;padding:8px 16px;font-size:12px;font-weight:900;color:#fff;cursor:pointer;font-family:'Nunito',sans-serif">✕ Close</button>
+  </div>
+  <div class="cg-detail-body">
+    <div id="cg-detail-content"></div>
+    <div class="cg-nav-btns">
+      <button class="cg-nav-btn" id="cg-prev-btn" onclick="cgNavigate(-1)">← Previous</button>
+      <button class="cg-nav-btn" id="cg-next-btn" onclick="cgNavigate(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- GRID -->
+<div id="cg-loading" class="cg-loading">🌸 Loading your creative works...</div>
+<div class="cg-grid" id="cg-grid" style="display:none"></div>
+<div id="cg-empty" class="cg-empty" style="display:none">
+  <div style="font-size:52px;margin-bottom:14px">🌸</div>
+  <div style="font-size:16px;font-weight:900;color:var(--pk5);margin-bottom:8px">Your gallery is waiting!</div>
+  <div style="font-size:12px;color:var(--pk6);line-height:1.6">Go to Creative Moments, create something beautiful,<br>and it will bloom here forever 💕</div>
+</div>
+<button class="cg-load-more" id="cg-load-more" style="display:none" onclick="cgLoadMore()">🌸 Load more works</button>
+<div id="cg-stats" style="display:none"><div class="cg-stat"><div class="cg-stat-num" id="cg-sn-1">0</div></div><div class="cg-stat"><div class="cg-stat-num" id="cg-sn-2">0</div></div><div class="cg-stat"><div class="cg-stat-num" id="cg-sn-3">0</div></div></div>
+
+</div><!-- end tab-gallery -->
+
+</div><!-- .page -->
+
+</div>
+<script src="js/00-shell.js"></script>
+<script src="js/01-core.js"></script>
+<script src="js/02-report.js"></script>
+<script src="js/03-brainlab.js"></script>
+<script src="js/04-wordbook.js"></script>
+<script src="js/05-timetable-boot.js"></script>
+<script src="js/06-timetable-admin.js"></script>
+<script src="js/07-tomorrows-plan.js"></script>
+  <script src="js/08-rewards-admin.js"></script>
+  <script src="js/09-parent-review.js"></script>
+  <script src="js/10-brain-lab.js"></script>
+  <script src="js/11-dictionary.js"></script>
+<script src="js/12-star-bank.js"></script>
+<script src="js/13-kindness.js"></script>
+  <script src="js/14-today.js"></script>
+  <script src="js/15-parent-zone.js"></script>
+  <script src="js/16-progress.js"></script>
+  <script src="js/17-geeta.js"></script>
+  <script src="js/18-big-ideas.js"></script>
+     <script src="js/19-my-year.js"></script>
+     <script src="js/20-gurbani.js"></script>
+  
+<!-- MOBILE FLOATING PILL -->
+<div id="mob-pts-pill" onclick="toggleMobPtsPanel()" style="display:none;position:fixed;bottom:20px;right:16px;z-index:9999;background:linear-gradient(135deg,#7C3AED,#EC4899);color:#fff;border-radius:50px;padding:10px 18px;font-size:15px;font-weight:900;box-shadow:0 4px 20px rgba(124,58,237,.5);cursor:pointer;align-items:center;gap:8px;min-width:80px;justify-content:center;user-select:none">
+  <span id="mob-pill-num">0</span><span style="font-size:11px;opacity:.85">pts ▲</span>
+</div>
+
+<!-- MOBILE EXPANDED PANEL OVERLAY -->
+<div id="mob-pts-overlay" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9998;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.18);padding:20px 20px 32px">
+  <div style="text-align:center;margin-bottom:4px">
+    <div style="width:36px;height:4px;background:#E5E7EB;border-radius:4px;margin:0 auto 14px;cursor:pointer" onclick="toggleMobPtsPanel()"></div>
+    <div style="font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#7C3AED;margin-bottom:6px">TODAY'S SCORE</div>
+    <div id="mob-total" style="font-size:52px;font-weight:900;color:#1E1B4B;line-height:1">0</div>
+    <div style="font-size:11px;color:#9CA3AF;font-weight:700;margin-top:2px">/ <span id="mob-max">0</span> possible · <span id="mob-pct">0%</span></div>
+  </div>
+  <div style="background:#F3F4F6;border-radius:8px;height:8px;overflow:hidden;margin:12px 0">
+    <div id="mob-bar" style="height:100%;border-radius:8px;background:linear-gradient(90deg,#7C3AED,#EC4899);width:0%;transition:width .4s ease"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+    <div onclick="toggleMobPtsPanel();lppScroll('sec-daily')" style="background:#F5F3FF;border-radius:12px;padding:10px 12px;cursor:pointer">
+      <div style="font-size:11px;color:#6B7280;font-weight:700">📋 Daily Report</div>
+      <div style="font-size:20px;font-weight:900;color:#7C3AED"><span id="mob-daily">0</span><span style="font-size:10px;color:#9CA3AF">/<span id="mob-daily-max">0</span></span></div>
+    </div>
+    <div onclick="toggleMobPtsPanel();lppScroll('sec-brain')" style="background:#EFF6FF;border-radius:12px;padding:10px 12px;cursor:pointer">
+      <div style="font-size:11px;color:#6B7280;font-weight:700">🧠 Brain Lab</div>
+      <div style="font-size:20px;font-weight:900;color:#2563EB"><span id="mob-brain">0</span><span style="font-size:10px;color:#9CA3AF">/<span id="mob-brain-max">0</span></span></div>
+    </div>
+    <div onclick="toggleMobPtsPanel();lppScroll('sec-geeta')" style="background:#F0FDF4;border-radius:12px;padding:10px 12px;cursor:pointer">
+      <div style="font-size:11px;color:#6B7280;font-weight:700">🕉️ Geeta & Creative</div>
+      <div style="font-size:20px;font-weight:900;color:#059669"><span id="mob-geeta">0</span><span style="font-size:10px;color:#9CA3AF">/<span id="mob-geeta-max">0</span></span></div>
+    </div>
+    <div onclick="toggleMobPtsPanel();lppScroll('sec-parent')" style="background:#FFFBEB;border-radius:12px;padding:10px 12px;cursor:pointer">
+      <div style="font-size:11px;color:#6B7280;font-weight:700">⭐ Parent Rating</div>
+      <div style="font-size:20px;font-weight:900;color:#D97706"><span id="mob-parent">0</span><span style="font-size:10px;color:#9CA3AF">/<span id="mob-parent-max">0</span></span></div>
+    </div>
+  </div>
+  <div id="mob-grade" style="text-align:center;margin-top:12px;font-size:12px;font-weight:800;color:#7C3AED">Keep going! 💪</div>
+</div>
+
+</body>
+</html>
