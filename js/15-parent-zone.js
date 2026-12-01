@@ -29,7 +29,7 @@
 // ============================================================================
 (function(){
   'use strict';
-  try{ console.log('%cNIYAM parent zone: 2026-12-01 · Timetable v4.4', 'color:#e8a838;font-weight:bold'); }catch(e){}
+  try{ console.log('%cNIYAM parent zone: 2026-12-01 · Timetable v4.5', 'color:#e8a838;font-weight:bold'); }catch(e){}
 
   var PZ = { page:'today', open:{}, exp:{}, apOpen:{}, apw:0, kind:{}, carry:{}, busy:false, month:null, sel:null, shl:null, tt:null, rw:null, rwNew:false, pin:null, del:null };
   var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -548,11 +548,15 @@
   function render(){
     var root = $('pz2'); if(!root) return;
     var y = $('ns-parent-zone') ? $('ns-parent-zone').scrollTop : 0;
+    // keep the block form where it was (it scrolls by itself), unless a different block was opened
+    var fc = root.querySelector('.ted .card'), fy = fc ? fc.scrollTop : 0, fid = PZ._formId, wy = window.scrollY;
+    PZ._formId = PZ.tdraft ? PZ.tdraft.id : null;
     root.innerHTML = shell();
     var page = { today:pageToday, progress:pageProgress, timetable:pageTimetable, rewards:pageRewards, settings:pageSettings }[PZ.page] || pageToday;
     try{ $('pz2-page').innerHTML = page(); }
     catch(e){ console.error('[parent zone] ' + PZ.page + ':', e); $('pz2-page').innerHTML = '<div class="card">Something went wrong drawing this page. Please go back and open the Parent Zone again.</div>'; }
     if($('ns-parent-zone')) $('ns-parent-zone').scrollTop = y;
+    if(PZ._formId && PZ._formId === fid){ var fc2 = root.querySelector('.ted .card'); if(fc2) fc2.scrollTop = fy; if(window.scrollY !== wy) window.scrollTo(0, wy); }
   }
   function go(p){ PZ.page = p; try{ sessionStorage.setItem('pz2-page', p); }catch(e){} render(); if($('ns-parent-zone')) $('ns-parent-zone').scrollTop = 0; }
 
