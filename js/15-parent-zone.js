@@ -29,7 +29,7 @@
 // ============================================================================
 (function(){
   'use strict';
-  try{ console.log('%cNIYAM parent zone: 2026-12-01 · Timetable v4.2', 'color:#e8a838;font-weight:bold'); }catch(e){}
+  try{ console.log('%cNIYAM parent zone: 2026-12-01 · Timetable v4.3', 'color:#e8a838;font-weight:bold'); }catch(e){}
 
   var PZ = { page:'today', open:{}, exp:{}, apOpen:{}, apw:0, kind:{}, carry:{}, busy:false, month:null, sel:null, shl:null, tt:null, rw:null, rwNew:false, pin:null, del:null };
   var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -447,6 +447,7 @@
   + '#pz2 .sn{margin-top:7px;border-radius:10px;background:#FFF8E8;color:#6E4F1E;font-size:12px;line-height:1.45;padding:7px 10px}#pz2 .sn.br{background:#F1EEFB;color:#4B3F7A}#pz2 .sn button{display:inline-block;margin:5px 0 0;border:1px solid currentColor;background:#fff;color:inherit;border-radius:99px;padding:4px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}#pz2 .sn.br button{margin-left:0;display:block}'
   + '#pz2 .schmiss{display:flex;align-items:center;gap:12px;border:1.5px dashed #D9D3C5;background:repeating-linear-gradient(135deg,#FAF8F2 0 8px,#F4F1E8 8px 16px);border-radius:14px;padding:12px 14px;margin:0 0 10px}#pz2 .schmiss .si{font-size:22px}#pz2 .schmiss>span:nth-child(2){flex:1;min-width:0}#pz2 .schmiss b{display:block;font-size:14px}#pz2 .schmiss small{display:block;color:var(--mute);font-size:12.5px;line-height:1.4;margin-top:2px}#pz2 .ttempty .schmiss{margin-bottom:16px}#pz2 .schmiss.early{border-color:#E7B8A8;background:#FDF3EF}'
   + '@media (max-width:599px){#pz2 .schmiss{flex-wrap:wrap}#pz2 .schmiss .btn{width:100%}}'
+  + '#pz2 .tplh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:12px 2px 6px}#pz2 .tplh:first-child{margin-top:2px}#pz2 .tpl button small{display:block;font-size:10px;font-weight:600;color:var(--brass);margin-top:1px}'
   + '#pz2 .chips i.blc{background:#F1EEFB;border-color:#D9D1EC;color:#4B3F7A}'
   + '#pz2 .tadd{display:flex!important;flex-wrap:wrap}#pz2 .tadd .btn{flex:1 1 140px}#pz2 .tadd .blb{color:#4B3F7A;border-color:#D9D1EC;background:#F8F6FD}'
   + '@media (max-width:1199px){#pz2 .ttgrid.edon{grid-template-columns:minmax(0,1fr) 380px}#pz2 .ttgrid.edon .tl{display:none}}'
@@ -1376,7 +1377,48 @@
     render();
     setTimeout(function(){ var c = document.querySelector('#pz2 .ted'); if(c && window.innerWidth < 900) c.scrollIntoView({ behavior:'smooth', block:'start' }); }, 30);
   }
+  // Blocks the app itself offers (Brain Lab, Geeta, values, reading…): read from the timetable
+  // NIYAM suggests for this child's class, so anything new added there shows up here by itself.
+  // Switched-off parts of the app are left out.
+  function appKey(n){ return 'app:' + String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
+  function appBlocks(){
+    var src = [], seen = {}, out = [];
+    try{ if(typeof TT_WEEKDAY !== 'undefined') src = src.concat(TT_WEEKDAY || []); }catch(e){}
+    try{ if(typeof TT_WEEKEND !== 'undefined') src = src.concat(TT_WEEKEND || []); }catch(e){}
+    try{ if(typeof window.niyamFilterSchedule === 'function') src = window.niyamFilterSchedule(src, window.niyamFeatures || {}); }catch(e){}
+    src.forEach(function(b){
+      if(!b || b.type === 'break' || b.type === 'locked-until-3pm' || !(b.activities || []).length) return;
+      var k = appKey(b.name); if(!String(b.name || '').trim() || seen[k]) return; seen[k] = 1;
+      var t = times(b); out.push({ key:k, icon:b.icon || '⭐', name:b.name, min:(t.s !== null && t.e !== null && t.e > t.s) ? mins(t.e - t.s) : 30, b:b });
+    });
+    return out;
+  }
+  // the "What is it?" grid: the app's own blocks first, then everyday ones not already covered
+  function tplGrid(big, act, sel){
+    var A = appBlocks(), inDay = {};
+    (PZ.T[which()] || []).forEach(function(b){ inDay[appKey(b.name)] = 1; });
+    var E = TPL.filter(function(T){ return T[0] === 'blank' || T[0] === 'school' || !A.some(function(x){ return alike(x.name, T[3]); }); });
+    var btn = function(k, ic, lb, sub){ return '<button class="' + (sel === k ? 'on' : '') + '" data-pz="' + act + '" data-v="' + esc(k) + '"><span>' + ic + '</span>' + esc(lb) + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; };
+    var h = '';
+    if(A.length) h += '<div class="tplh">From ' + esc(first()) + '’s app</div><div class="tpl' + (big ? ' big' : '') + '">' + A.map(function(x){ return btn(x.key, x.icon, x.name, inDay[x.key] ? 'already in the day' : ''); }).join('') + '</div><div class="tplh">Everyday blocks</div>';
+    return h + '<div class="tpl' + (big ? ' big' : '') + '">' + E.map(function(T){ return btn(T[0], T[1], T[2]); }).join('') + '</div>';
+  }
   function applyTpl(d, key){
+    if(String(key).indexOf('app:') === 0){
+      var X = appBlocks().filter(function(x){ return x.key === key; })[0]; if(!X) return;
+      var own = wbOwner(d.id), used = gamesUsed(null), keep = { id:d.id, _s:d._s, _e:d._e, _gap:d._gap };
+      Object.keys(d).forEach(function(k){ delete d[k]; });
+      var c = clone(X.b); delete c.time; delete c.unlockHour; delete c.maxPts;
+      Object.keys(c).forEach(function(k){ d[k] = c[k]; }); Object.keys(keep).forEach(function(k){ d[k] = keep[k]; });
+      d._tpl = key;
+      d.activities = (c.activities || []).filter(function(a){
+        if(a.type === 'wordbook' && own) return false;
+        if(a.type === 'link'){ var g = gameOf(a.name); if(g && used[g[0]]) return false; }
+        return true;
+      }).map(function(a){ var x = clone(a); x.id = uid('cact'); return x; });
+      if(d._s !== null && d._s !== undefined) d._e = Math.min(d._s + X.min / 60, LAST);
+      return;
+    }
     var T = TPL.filter(function(x){ return x[0] === key; })[0]; if(!T) return;
     var owner = wbOwner(d.id);
     d._tpl = key; d.name = T[3]; d.icon = T[1];
@@ -1708,7 +1750,7 @@
     var b = PZ.tdraft, kind = b.type === 'break' || b.type === 'locked-until-3pm' ? b.type : 'normal', tt = { s:b._s, e:b._e };
     var step = function(n, t){ return PZ.tnew ? '<i class="stp">' + n + '</i>' + t : t; };
     var h = '<div class="card"><div class="ch"><div><div class="eyebrow">' + (PZ.tnew ? 'New block' : 'Editing') + ' · ' + (which() === 'weekend' ? 'holiday' : 'school day') + '</div><h2 style="margin-top:2px">' + esc((b.icon ? b.icon + ' ' : '') + (b.name || 'A new block')) + '</h2></div><button class="btn sm" data-pz="tclose" title="Close">' + I('x', 'width:14px;height:14px') + '</button></div>';
-    if(PZ.tnew) h += '<label class="fl" style="margin-top:0">' + step(1, 'What is it?') + '</label><div class="tpl">' + TPL.map(function(T){ return '<button class="' + (b._tpl === T[0] ? 'on' : '') + '" data-pz="ttpl" data-v="' + T[0] + '"><span>' + T[1] + '</span>' + esc(T[2]) + '</button>'; }).join('') + '</div>';
+    if(PZ.tnew) h += '<label class="fl" style="margin-top:0">' + step(1, 'What is it?') + '</label>' + tplGrid(false, 'ttpl', b._tpl);
     h += '<label class="fl"' + (PZ.tnew ? '' : ' style="margin-top:0"') + '>' + step(2, 'When') + '</label>'
       + '<div class="when"><span>Starts</span>' + pickT('pz2-tb-s', tt.s, tt.s === null) + '<span>Ends</span>' + pickT('pz2-tb-e', tt.e, true) + '</div>'
       + durChips(tt) + fitBox();
@@ -1781,7 +1823,7 @@
     var main = list.length ? '<div class="card tt">' + rows + '</div>'
       : '<div class="card ttempty">' + schoolRow + '<div class="eyebrow">Start here</div><h2>Let’s build ' + esc(first()) + '’s ' + (which() === 'weekend' ? 'holiday' : 'school day') + '</h2>'
         + '<p>Pick the first block. Each new block starts where the last one ends, so you never have to work out the times. You can also tap a time on the left.</p>'
-        + '<div class="tpl big">' + TPL.map(function(T){ return '<button data-pz="tnewtpl" data-v="' + T[0] + '"><span>' + T[1] + '</span>' + esc(T[2]) + '</button>'; }).join('') + '</div>'
+        + tplGrid(true, 'tnewtpl', '')
         + '<button class="lnk b" data-pz="tdefault" style="margin-top:14px">Or start from the suggested timetable for ' + esc(window.niyamChildClass || 'this class') + '</button></div>';
     h += '<div class="ttgrid' + (PZ.tdraft ? ' edon' : '') + '">' + timeline(R) + '<div>' + main
       + '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 4px 0;color:var(--mute);font-size:12.5px"><span>Tap a block to change it.' + (nHid ? ' Blocks of switched-off parts of the app are kept aside and come back if you switch them on.' : '') + '</span>'
