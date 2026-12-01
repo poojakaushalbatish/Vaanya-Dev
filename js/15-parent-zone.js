@@ -29,7 +29,7 @@
 // ============================================================================
 (function(){
   'use strict';
-  try{ console.log('%cNIYAM parent zone: 2026-12-01 · Timetable v4.3', 'color:#e8a838;font-weight:bold'); }catch(e){}
+  try{ console.log('%cNIYAM parent zone: 2026-12-01 · Timetable v4.4', 'color:#e8a838;font-weight:bold'); }catch(e){}
 
   var PZ = { page:'today', open:{}, exp:{}, apOpen:{}, apw:0, kind:{}, carry:{}, busy:false, month:null, sel:null, shl:null, tt:null, rw:null, rwNew:false, pin:null, del:null };
   var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -444,7 +444,7 @@
   + '#pz2 .hows .ht{display:flex;flex-direction:column;min-width:0}#pz2 .hows .ht b{font-size:12.5px;color:var(--ink);font-weight:700}#pz2 .hows .ht span{font-size:11px;color:var(--mute);line-height:1.3;margin-top:1px}'
   + '#pz2 .tk.bl{border-color:#D9D1EC;background:#F8F6FD}#pz2 .tkn{flex:1;font-weight:700;font-size:14px;color:var(--ink);padding:4px 2px}'
   + '#pz2 .gms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}#pz2 .gms button{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:8px 3px;font:inherit;cursor:pointer;text-align:center}#pz2 .gms button span{font-size:17px}#pz2 .gms button b{font-size:11.5px;line-height:1.2;color:var(--ink)}#pz2 .gms button small{font-size:10px;color:var(--mute)}#pz2 .gms button.on{border-color:#7C6BB8;background:#EFEBFA;box-shadow:inset 0 0 0 1px #7C6BB8}#pz2 .gms button[disabled]{opacity:.45;cursor:not-allowed}'
-  + '#pz2 .sn{margin-top:7px;border-radius:10px;background:#FFF8E8;color:#6E4F1E;font-size:12px;line-height:1.45;padding:7px 10px}#pz2 .sn.br{background:#F1EEFB;color:#4B3F7A}#pz2 .sn button{display:inline-block;margin:5px 0 0;border:1px solid currentColor;background:#fff;color:inherit;border-radius:99px;padding:4px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}#pz2 .sn.br button{margin-left:0;display:block}'
+  + '#pz2 .sn{margin-top:7px;border-radius:10px;background:#FFF3D6;border:1px solid #F0D49A;color:#6E4F1E;font-size:12.5px;font-weight:600;line-height:1.45;padding:8px 10px;animation:pzsn .25s ease}@keyframes pzsn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}#pz2 .sn.br{background:#F1EEFB;color:#4B3F7A}#pz2 .sn button{display:inline-block;margin:5px 0 0;border:1px solid currentColor;background:#fff;color:inherit;border-radius:99px;padding:4px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}#pz2 .sn.br button{margin-left:0;display:block}'
   + '#pz2 .schmiss{display:flex;align-items:center;gap:12px;border:1.5px dashed #D9D3C5;background:repeating-linear-gradient(135deg,#FAF8F2 0 8px,#F4F1E8 8px 16px);border-radius:14px;padding:12px 14px;margin:0 0 10px}#pz2 .schmiss .si{font-size:22px}#pz2 .schmiss>span:nth-child(2){flex:1;min-width:0}#pz2 .schmiss b{display:block;font-size:14px}#pz2 .schmiss small{display:block;color:var(--mute);font-size:12.5px;line-height:1.4;margin-top:2px}#pz2 .ttempty .schmiss{margin-bottom:16px}#pz2 .schmiss.early{border-color:#E7B8A8;background:#FDF3EF}'
   + '@media (max-width:599px){#pz2 .schmiss{flex-wrap:wrap}#pz2 .schmiss .btn{width:100%}}'
   + '#pz2 .tplh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:12px 2px 6px}#pz2 .tplh:first-child{margin-top:2px}#pz2 .tpl button small{display:block;font-size:10px;font-weight:600;color:var(--brass);margin-top:1px}'
@@ -1277,8 +1277,12 @@
     var A = words(x), B = words(y); if(!A.length || !B.length) return false;
     var both = A.filter(function(w){ return B.indexOf(w) >= 0; }); if(!both.length) return false;
     var small = Math.min(A.length, B.length), all = A.length + B.length - both.length, len = both.join('').length;
-    return (both.length === small && len >= 5) || both.length / all >= .5;
+    if((both.length === small && len >= 5) || both.length / all >= .5) return true;
+    // sharing one real "thing" is enough for a soft note: "practice papers" ≈ "solve question paper"
+    return both.some(function(w){ return w.length >= 4 && LOOSEW.indexOf(' ' + w + ' ') < 0; });
   }
+  // words too general to call two tasks the same on their own
+  var LOOSEW = ' finish make done time class start complete show mommy mummy mumma mama papa daddy help learn study practice revise solve write read play sit attend take keep with after before minute today school ';
   // the first other task today that looks like this one, or null
   function twinOf(i, name){
     var d = PZ.tdraft, hit = null; if(!String(name || '').trim()) return null;
@@ -1560,20 +1564,44 @@
       else if(fol.length && nextS - ne > 4 / 60) note = dur(mins(nextS - ne)) + ' free after it';
       return { p:out, d:ne - me.e, note:note };
     }
+    // blocks after it, up to the next school time (school never moves; it is a wall below too)
+    var wallB = after.filter(function(x){ return isSchool(x.b) && x.s >= me.s; }).reduce(function(m, x){ return Math.min(m, x.s); }, 99);
+    var chain = after.filter(function(x){ return !isSchool(x.b) && x.s < wallB - EPS; });
     if(dh >= 0){
-      dh = Math.max(0, Math.min(dh, hi - maxEnd));
-      shift([me].concat(after), dh);
-      if(dh > EPS) note = dur(mins(dh)) + ' free before it' + (after.length ? ' · ' + plural(after.length, 'block', 'blocks') + ' after it move too' : '');
-      if(dh > EPS && maxEnd + dh >= DAY1 - EPS) note += ' · the day ends at 11 pm';
-      return { p:out, d:dh, note:note };
+      // Down: the block moves; a later block moves only if it is in the way (free time is used up first).
+      var lenOf = function(x){ return x.e === null ? 5 / 60 : x.e - x.s; };
+      var fol = chain.filter(function(x){ return x.s >= (me.e === null ? me.s : me.e) - EPS; });
+      var limit = wallB < 99 ? wallB : Math.max(DAY1, maxEnd);
+      function push(d, apply){
+        var cur = (me.e === null ? me.s + 5 / 60 : me.e) + d, n = 0;
+        if(apply) out[me.id] = { s:me.s + d, e:me.e === null ? null : me.e + d };
+        fol.forEach(function(x){ var sh = Math.max(0, cur - x.s); if(sh > EPS){ n++; if(apply) out[x.id] = { s:x.s + sh, e:x.e === null ? null : x.e + sh }; } cur = Math.max(cur, x.s + sh + lenOf(x)); });
+        return { end:cur, n:n };
+      }
+      var can = dh; while(can > EPS && push(can).end > limit + EPS) can = Math.round((can - 1 / 12) * 12) / 12;
+      can = Math.max(0, can);
+      // dragged past the middle of the next block but there is no room to push: swap with it
+      var wantEnd = (me.e === null ? me.s + 5 / 60 : me.e) + dh;
+      var jumpD = []; if(dh > can + EPS) fol.some(function(x){ if((x.s + x.s + lenOf(x)) / 2 < wantEnd){ jumpD.push(x); return false; } return true; });
+      if(jumpD.length){
+        var len0 = lenOf(me), back = jumpD[0].s - me.s;
+        jumpD.forEach(function(x){ out[x.id] = { s:x.s - back, e:x.e === null ? null : x.e - back }; });
+        var lastEnd = jumpD.reduce(function(m, x){ return Math.max(m, x.s + lenOf(x)); }, 0);
+        out[me.id] = { s:lastEnd - len0, e:me.e === null ? null : lastEnd };
+        return { p:out, d:lastEnd - len0 - me.s, note:'Goes after ' + (jumpD[jumpD.length - 1].b.name || 'the block below'), swap:true };
+      }
+      var r = push(can, true);
+      if(can > EPS) note = dur(mins(can)) + ' free before it' + (r.n ? ' · ' + plural(r.n, 'block', 'blocks') + ' after it move too' : '');
+      if(dh > can + EPS) note = (note ? note + ' · ' : '') + (wallB < 99 ? 'it must end before school starts' : 'the day ends at ' + at(limit)) + (fol.length ? ' — drag further to swap' : '');
+      return { p:out, d:can, note:note };
     }
     var prevEnd = before.reduce(function(m, x){ return Math.max(m, endOf(x)); }, lo), room = Math.max(0, me.s - prevEnd);
     var wall = before.reduce(function(m, x){ return isSchool(x.b) ? Math.max(m, endOf(x)) : m; }, -1);
     var want = me.s + dh, jump = before.filter(function(x){ return !isSchool(x.b) && x.s >= wall - EPS && (x.s + endOf(x)) / 2 > want && x.s < me.s - EPS; });
     if(!jump.length){
       dh = Math.max(dh, -room);
-      shift([me].concat(after), dh);
-      if(dh < -EPS) note = after.length ? plural(after.length, 'block', 'blocks') + ' after it move too' : '';
+      shift([me].concat(chain), dh);
+      if(dh < -EPS) note = chain.length ? plural(chain.length, 'block', 'blocks') + ' after it move too' : '';
       if(want < me.s + dh - 2 / 60) note = (note ? note + ' · ' : '') + 'it can’t start before ' + (wall > 0 && wall >= prevEnd - EPS ? 'school ends' : prevEnd <= DAY0 + EPS ? '5 am' : at(prevEnd));
       return { p:out, d:dh, note:note };
     }
