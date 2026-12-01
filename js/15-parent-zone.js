@@ -29,6 +29,7 @@
 // ============================================================================
 (function(){
   'use strict';
+  try{ console.log('%cNIYAM parent zone: 2026-12-01 · Timetable v3', 'color:#e8a838;font-weight:bold'); }catch(e){}
 
   var PZ = { page:'today', open:{}, exp:{}, apOpen:{}, apw:0, kind:{}, carry:{}, busy:false, month:null, sel:null, shl:null, tt:null, rw:null, rwNew:false, pin:null, del:null };
   var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -369,6 +370,64 @@
   + '#pz2 .ptabs{display:none}'
   + '#pz2 .mtop{display:none}'
   + '#pz2-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;z-index:100003;background:#151A2C;color:#fff;padding:12px 20px;border-radius:12px;font:600 14px Inter,system-ui,sans-serif;display:none;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center}'
+  // timetable v3: day timeline, free time, overlaps, templates
+  + '#pz2 .ttgrid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start}'
+  + '#pz2 .ttgrid.edon{grid-template-columns:200px minmax(0,1fr) 390px}'
+  + '#pz2 .tl{position:sticky;top:20px;padding:14px 10px 16px 12px;max-height:calc(100vh - 40px);overflow:auto}'
+  + '#pz2 .tlh b{display:block;font-family:Fraunces,serif;font-weight:500;font-size:17px}#pz2 .tlh span{display:block;color:var(--mute);font-size:11.5px;margin-top:1px}'
+  + '#pz2 .tlc{position:relative;margin-top:14px;cursor:copy}'
+  + '#pz2 .tlc .hr{position:absolute;left:0;right:0;border-top:1px solid var(--line2);pointer-events:none}'
+  + '#pz2 .tlc .hr span{position:absolute;left:0;top:-8px;font-size:10.5px;color:var(--mute);background:#fff;padding-right:4px;line-height:15px}'
+  + '#pz2 .tlc .cutm{position:absolute;left:0;width:40px;pointer-events:none;color:var(--mute);font-size:14px;text-align:center;line-height:26px}'
+  + '#pz2 .tlc .bk{position:absolute;border-radius:8px;padding:3px 7px;text-align:left;overflow:hidden;font:inherit;font-size:11.5px;line-height:1.25;border:1px solid #C9CEE0;background:#EEF0F7;color:var(--ink);box-sizing:border-box;z-index:2}'
+  + '#pz2 .tlc .bk:hover{filter:brightness(.97);z-index:4}'
+  + '#pz2 .tlc .bk b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+  + '#pz2 .tlc .bk small{display:block;color:var(--mute);font-size:10.5px;white-space:nowrap}'
+  + '#pz2 .tlc .bk.k{background:#F7F5EF;border:1px dashed #CFC9BB;color:var(--ink2)}'
+  + '#pz2 .tlc .bk.sc{background:repeating-linear-gradient(135deg,#F1EEE6 0 6px,#E9E5DA 6px 12px);border-color:#D9D3C5;color:var(--ink2)}'
+  + '#pz2 .tlc .bk.ovl{background:var(--rust-soft);border:1.5px solid var(--rust);color:#7A2E1E}#pz2 .tlc .bk.ovl small{color:#9A4A37}'
+  + '#pz2 .tlc .bk.sel{box-shadow:0 0 0 2.5px var(--brass2);z-index:3}'
+  + '#pz2 .tlc .gp{position:absolute;left:46px;right:4px;border:1.5px dashed #D8B878;border-radius:8px;background:repeating-linear-gradient(135deg,#FFFAEE 0 6px,#FDF3DC 6px 12px);color:#8A6326;font:inherit;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;z-index:1;white-space:nowrap;overflow:hidden}'
+  + '#pz2 .tlc .gp:hover{background:#FBEBC6;border-color:var(--brass)}'
+  + '#pz2 .tlc .gp.sm{border-width:0;background:#E8B84F;border-radius:4px;z-index:6}#pz2 .tlc .gpt{position:absolute;right:6px;z-index:7;font-size:9.5px;font-weight:800;color:#7A5720;background:#FFF3D6;border:1px solid #E8B84F;border-radius:99px;padding:0 5px;line-height:13px;pointer-events:none}'
+  + '#pz2 .tlc .gp.end{background:#fff;border-color:var(--line);color:var(--ink2)}#pz2 .tlc .gp.end:hover{border-color:var(--brass2);color:var(--ink)}'
+  + '#pz2 .tlc .gh{position:absolute;left:46px;right:4px;border:2px dashed var(--brass);border-radius:8px;background:rgba(199,154,78,.16);pointer-events:none;z-index:5;font-size:11px;font-weight:700;color:#7A5720;padding:3px 7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}'
+  + '#pz2 .tlc .tlempty{position:absolute;left:46px;right:4px;top:40%;text-align:center;color:var(--mute);font-size:12px;pointer-events:none}'
+  + '#pz2 .tth{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 16px}#pz2 .tth span{border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:600}'
+  + '#pz2 .tt .gaprow{display:flex;align-items:center;gap:10px;width:100%;border:1.5px dashed #E2C891;background:#FFFAEE;border-radius:12px;padding:9px 14px;margin:6px 0;font:inherit;color:#7A5720;font-size:13px;text-align:left}'
+  + '#pz2 .tt .gaprow:hover{background:#FDF1D6;border-color:var(--brass2)}#pz2 .tt .gaprow b{font-weight:700}#pz2 .tt .gaprow .go{margin-left:auto;font-weight:700;white-space:nowrap}'
+  + '#pz2 .tt .gaprow + .r{border-top:0}'
+  + '#pz2 .tt .r.ovl{background:#FDF3EF;border-radius:14px;box-shadow:inset 3px 0 0 var(--rust)}#pz2 .tt .r.ovl .tm{color:var(--rust)}#pz2 .tt .r.ovl .dt{border-color:var(--rust);background:var(--rust)}'
+  + '#pz2 .tt .ow{color:var(--rust);font-size:12.5px;font-weight:600;margin-top:6px}'
+  + '#pz2 .chips i.wbc{background:var(--sky-soft);border-color:#C9D9E7;color:var(--sky)}'
+  + '#pz2 .tt .addend{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;border:1.5px dashed var(--line);border-radius:12px;background:#FDFCF9;padding:11px;font:inherit;font-weight:600;color:var(--ink2)}'
+  + '#pz2 .tt .addend:hover{border-color:var(--brass2);color:var(--ink)}'
+  + '#pz2 .ttempty h2{margin:4px 0 6px}#pz2 .ttempty p{color:var(--ink2);margin:0 0 16px;max-width:560px}'
+  + '#pz2 .ted .card{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}'
+  + '#pz2 .stp{display:inline-flex;width:18px;height:18px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:10.5px;letter-spacing:0;align-items:center;justify-content:center;margin-right:7px;vertical-align:1px}'
+  + '#pz2 .fln{text-transform:none;letter-spacing:0;font-weight:500}'
+  + '#pz2 .tpl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}'
+  + '#pz2 .tpl button{font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line);border-radius:12px;background:#FDFCF9;padding:9px 4px;font-size:11.5px;font-weight:600;color:var(--ink2);line-height:1.2;text-align:center}'
+  + '#pz2 .tpl button span{font-size:20px}#pz2 .tpl button:hover{border-color:var(--brass2)}#pz2 .tpl button.on{border-color:var(--brass2);background:var(--brass-soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--brass2)}'
+  + '#pz2 .tpl.big{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}#pz2 .tpl.big button{padding:16px 8px;font-size:13px;background:#fff}#pz2 .tpl.big button span{font-size:28px}'
+  + '#pz2 .when{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px 10px;align-items:center}#pz2 .when>span{font-size:12.5px;color:var(--ink2);font-weight:600}'
+  + '#pz2 .when select{padding:9px 8px}'
+  + '#pz2 .durs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}#pz2 .durs>span{font-size:12.5px;color:var(--ink2);font-weight:600;width:48px}'
+  + '#pz2 .durs button{border:1px solid var(--line);border-radius:99px;background:#fff;padding:5px 10px;font-size:12px;font-weight:600;color:var(--ink2)}#pz2 .durs button:hover{border-color:#CFC9BB}#pz2 .durs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}'
+  + '#pz2 .fit{border-radius:12px;padding:10px 12px;font-size:13px;margin-top:12px;line-height:1.45}#pz2 .fit b{font-weight:700}'
+  + '#pz2 .fit.ok{background:var(--sage-soft);color:var(--sage)}#pz2 .fit.gap{background:var(--brass-soft);color:#6E4F1E}#pz2 .fit.bad{background:var(--rust-soft);color:#8A3523}'
+  + '#pz2 .fit .fx{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#pz2 .fit .fx button{border:1px solid currentColor;background:#fff;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;color:inherit;text-align:left}'
+  + '#pz2 .fit small{display:block;margin-top:7px;opacity:.85;font-size:12px}'
+  + '#pz2 .icos{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}#pz2 .icos button{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:16px;padding:0}#pz2 .icos button.on{border-color:var(--brass2);background:var(--brass-soft);box-shadow:inset 0 0 0 1px var(--brass2)}'
+  + '#pz2 .kseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}#pz2 .kseg button{border:1px solid var(--line);border-radius:11px;background:#fff;padding:9px 4px;font-size:12.5px;font-weight:600;color:var(--ink2)}#pz2 .kseg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}'
+  + '#pz2 .tk{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;background:#FDFCF9}#pz2 .tk.wb{border-color:#C9D9E7;background:#F3F8FC}'
+  + '#pz2 .tkr{display:flex;gap:8px;align-items:center}#pz2 .tk select{margin-top:6px;padding:9px 10px}'
+  + '#pz2 .pp{display:flex;align-items:center;gap:5px;flex:0 0 auto}#pz2 .pp input{width:60px!important;padding:10px 6px!important;text-align:center}#pz2 .pp span{font-size:11px;color:var(--mute);line-height:1.15;max-width:54px}'
+  + '#pz2 .tkh{color:var(--mute);font-size:12px;margin-top:6px;line-height:1.4}'
+  + '#pz2 .tadd{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pz2 .tadd .btn{border-style:dashed;padding:10px 8px}#pz2 .tadd .btn:only-child{grid-column:1 / -1}#pz2 .tadd .wbb{color:var(--sky);border-color:#BBD3E6;background:#F6FAFD}'
+  + '#pz2 .terr{color:var(--rust);font-weight:600;margin-top:12px}'
+  + '@media (max-width:1199px){#pz2 .ttgrid.edon{grid-template-columns:minmax(0,1fr) 380px}#pz2 .ttgrid.edon .tl{display:none}}'
+  + '@media (max-width:899px){#pz2 .ttgrid,#pz2 .ttgrid.edon{grid-template-columns:minmax(0,1fr)}#pz2 .ttgrid .tl{display:none}#pz2 .ttgrid .ted{order:-1}#pz2 .ted .card{position:static;max-height:none}#pz2 .tt .gaprow{flex-wrap:wrap}#pz2 .tt .gaprow .go{margin-left:26px}}'
   // phones and small tablets
   + '@media (max-width:899px){'
   +   '#pz2{grid-template-columns:minmax(0,1fr)}'
@@ -1053,8 +1112,8 @@
   // the same as the older editor (js/06-timetable-admin.js): every block has a
   // name and a start time, an end comes after its start, blocks never overlap,
   // and tasks of a switched-off feature are kept aside and put back on save.
-  var KINDS = [['normal', 'Earns points'], ['break', 'Break — no points'], ['locked-until-3pm', 'School time']];
-  var ACT_TYPES = [['self', 'Child ticks it'], ['parent', 'Parent scores it'], ['pct-calc', 'Score out of 100% → points'], ['text-entry', 'Child writes an answer']];
+  var KINDS = [['normal', '★ Earns points'], ['break', '☕ Break'], ['locked-until-3pm', '🏫 School time']];
+  var ACT_TYPES = [['self', '✔ Child ticks it'], ['parent', '👤 You score it'], ['pct-calc', '% Marks → points'], ['text-entry', '✎ Child writes an answer'], ['wordbook', '📖 3 new words → My Dictionary']];
   var BUILT_IN = { wordbook:'Points for every 3 words in My Dictionary', link:'Points come from Brain Lab', 'parent-select':'Parent scores it, up to the maximum', dropdown:'Child picks points for quality' };
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
   function uid(p){ return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -1118,9 +1177,9 @@
     if(d !== null && d !== undefined){ var H = Math.floor(d); mi = Math.round((d - H) * 60); if(mi === 60){ H++; mi = 0; } a = H % 24 >= 12 ? 'PM' : 'AM'; h12 = String(H % 12 || 12); }
     var hrs = (empty ? ['<option value="">—</option>'] : []).concat([12,1,2,3,4,5,6,7,8,9,10,11].map(function(x){ return '<option' + (String(x) === h12 ? ' selected' : '') + '>' + x + '</option>'; }));
     var ms = []; for(var m = 0; m < 60; m += 5) ms.push(m); if(ms.indexOf(mi) < 0){ ms.push(mi); ms.sort(function(p, q){ return p - q; }); }
-    return '<div style="display:flex;gap:6px;align-items:center"><select id="' + id + '-h" style="flex:1">' + hrs.join('') + '</select><b style="color:var(--mute)">:</b>'
-      + '<select id="' + id + '-m" style="flex:1">' + ms.map(function(x){ return '<option value="' + x + '"' + (x === mi ? ' selected' : '') + '>' + (x < 10 ? '0' : '') + x + '</option>'; }).join('') + '</select>'
-      + '<select id="' + id + '-a" style="flex:1"><option' + (a === 'AM' ? ' selected' : '') + '>AM</option><option' + (a === 'PM' ? ' selected' : '') + '>PM</option></select></div>';
+    return '<div style="display:flex;gap:6px;align-items:center"><select id="' + id + '-h" data-pz-ch="ttime" style="flex:1">' + hrs.join('') + '</select><b style="color:var(--mute)">:</b>'
+      + '<select id="' + id + '-m" data-pz-ch="ttime" style="flex:1">' + ms.map(function(x){ return '<option value="' + x + '"' + (x === mi ? ' selected' : '') + '>' + (x < 10 ? '0' : '') + x + '</option>'; }).join('') + '</select>'
+      + '<select id="' + id + '-a" data-pz-ch="ttime" style="flex:1"><option' + (a === 'AM' ? ' selected' : '') + '>AM</option><option' + (a === 'PM' ? ' selected' : '') + '>PM</option></select></div>';
   }
   function readT(id){
     var h = $(id + '-h'); if(!h || h.value === '') return null;
@@ -1131,80 +1190,319 @@
   function tRead(){
     var b = PZ.tdraft; if(!b) return;
     if($('pz2-tb-name')) b.name = $('pz2-tb-name').value;
-    if($('pz2-tb-kind')){ b.type = $('pz2-tb-kind').value === 'normal' ? undefined : $('pz2-tb-kind').value; if(!b.type) delete b.type; }
     if($('pz2-tb-s-h')){ b._s = readT('pz2-tb-s'); b._e = readT('pz2-tb-e'); }
     (b.activities || []).forEach(function(a, i){
       var n = $('pz2-ta-n-' + i), t = $('pz2-ta-t-' + i), pts = $('pz2-ta-p-' + i);
       if(n) a.name = n.value;
-      if(t) a.type = t.value;
       if(pts){ if(a.type === 'pct-calc' || a.type === 'parent-select') a.maxCalcPts = num(pts.value); else a.pts = num(pts.value); }
+      if(t && t.value !== (a.type || 'self')) setActType(a, t.value);
     });
   }
-  function ttEditor(){
-    var b = PZ.tdraft, kind = b.type === 'break' || b.type === 'locked-until-3pm' ? b.type : 'normal', tt = b._s !== undefined ? { s:b._s, e:b._e } : times(b);
-    var h = '<div class="card" style="position:sticky;top:20px"><div class="ch"><div><div class="eyebrow">' + (PZ.tnew ? 'New block' : 'Editing') + ' · ' + (which() === 'weekend' ? 'holiday timetable' : 'school day timetable') + '</div><h2 style="margin-top:2px">' + esc(b.name || 'A new block') + '</h2></div><button class="btn sm" data-pz="tclose">' + I('x', 'width:14px;height:14px') + '</button></div>'
-      + '<label class="fl" style="margin-top:0">Name</label><input type="text" id="pz2-tb-name" maxlength="60" value="' + esc(b.name || '') + '" placeholder="e.g. Homework">'
-      + '<label class="fl">Kind of block</label><select id="pz2-tb-kind" data-pz-ch="tkind">' + KINDS.map(function(k){ return '<option value="' + k[0] + '"' + (k[0] === kind ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select>'
-      + '<div style="display:grid;grid-template-columns:1fr;gap:4px"><label class="fl">Starts</label>' + pickT('pz2-tb-s', tt.s, tt.s === null) + '<label class="fl">Ends</label>' + pickT('pz2-tb-e', tt.e, true) + '</div>';
-    if(kind === 'normal'){
-      h += '<label class="fl">Tasks</label>';
-      (b.activities || []).forEach(function(a, i){
-        var t = a.type || 'self', pick = ACT_TYPES.some(function(x){ return x[0] === t; });
-        var ptsField = (t === 'link' || t === 'dropdown') ? '' : '<input type="number" id="pz2-ta-p-' + i + '" min="0" step="5" value="' + ((t === 'pct-calc' || t === 'parent-select') ? num(a.maxCalcPts) : num(a.pts)) + '" style="width:84px" title="' + (t === 'wordbook' ? 'Points for every 3 words' : 'Points') + '">';
-        h += '<div style="border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;background:#FDFCF9">'
-          + '<div style="display:flex;gap:8px"><input type="text" id="pz2-ta-n-' + i + '" value="' + esc(a.name || '') + '" placeholder="Task">' + ptsField
-          + '<button class="btn sm red" data-pz="tadel" data-i="' + i + '" title="Remove this task" style="padding:7px 10px">' + I('trash', 'width:15px;height:15px') + '</button></div>'
-          + (pick ? '<select id="pz2-ta-t-' + i + '" style="margin-top:6px">' + ACT_TYPES.map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === t ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>'
-                  : '<div style="color:var(--mute);font-size:12px;margin-top:6px">' + esc(BUILT_IN[t] || 'Built-in task') + '</div>') + '</div>';
-      });
-      h += '<button class="btn" style="width:100%;border-style:dashed" data-pz="taadd">' + I('plus') + 'Add a task</button>';
+
+  // ---- timetable v3 (1 Dec 2026): a day timeline, free time and overlaps found automatically ----
+  // Pooja: building a day from scratch was hard. Now every new block starts where the day has
+  // room, free time shows up by itself, and an overlap no longer blocks saving: it is marked in
+  // red so it can be fixed later. "3 new words" (My Dictionary) can be added to any block.
+  var EPS = 1 / 120, PPH = 60, LAST = 23 + 55 / 60;
+  var WB_NOTE = 'Write 3 new words and what they mean — they go into My Dictionary';
+  var ICONS = ['📖','✏️','📚','🧠','🧩','⚽','🏸','🎨','🎹','💃','🏠','🍽️','🍎','🧘','🕉️','☬','🌙','🏫','⭐','💡'];
+  // [key, icon, label, block name, minutes, kind, tasks: [name, type, points]]
+  var TPL = [
+    ['reading', '📖', 'Reading & new words', 'Reading & New Words', 30, 'normal', [['Read your book for 20 minutes', 'self', 10], ['Add 3 new words to My Dictionary', 'wordbook', 5]]],
+    ['homework', '✏️', 'Homework', 'Homework', 60, 'normal', [['Finish today’s school homework', 'self', 15], ['Pack the school bag for tomorrow', 'self', 5]]],
+    ['revise', '📚', 'Revise & practise', 'Revise & Practise', 30, 'normal', [['Read over today’s lessons', 'self', 10]]],
+    ['play', '⚽', 'Outdoor play', 'Outdoor Play', 45, 'normal', [['Play outside or a sport for 30 minutes', 'self', 10]]],
+    ['hobby', '🎨', 'Hobby or skill', 'Hobby & Skills', 30, 'normal', [['Practise your hobby', 'self', 10]]],
+    ['help', '🏠', 'Help at home', 'Help at Home', 15, 'normal', [['Help at home without being asked', 'self', 5]]],
+    ['meal', '🍽️', 'Meal or break', 'Meal & Rest', 30, 'break', []],
+    ['bed', '🌙', 'Bedtime', 'Bedtime', 20, 'normal', [['Screens away and get ready for bed', 'self', 5], ['Lay out clothes for tomorrow', 'self', 5]]],
+    ['blank', '✨', 'Something else', '', 30, 'normal', [['', 'self', 5]]]
+  ];
+  function mins(h){ return Math.round(h * 60); }
+  function dur(m){ m = Math.round(m); var H = Math.floor(m / 60), M = m % 60; return (H ? H + ' hr' + (M ? ' ' : '') : '') + (M ? M + ' min' : (H ? '' : '0 min')); }
+  function at(h){ return hm(h) + ' ' + ap(h); }
+  function span(b){
+    var t = (b._s !== undefined) ? { s:b._s, e:b._e } : times(b);
+    if(t.s === null || t.s === undefined) return null;
+    return { s:t.s, e:(t.e !== null && t.e !== undefined && t.e > t.s) ? t.e : null };
+  }
+  function range(sp){ return hm(sp.s) + (sp.e !== null ? '–' + hm(sp.e) + ' ' + ap(sp.e) : ' ' + ap(sp.s)); }
+  // minutes two blocks share (0 = none). A block with no end time only clashes if it starts inside another.
+  function ov(A, B){
+    if(B.s < A.s){ var x = A; A = B; B = x; }
+    if(A.e === null) return (B.s - A.s < EPS && B.e !== null) ? 1 : 0;
+    if(B.s >= A.e - EPS) return 0;
+    return Math.max(1, mins((B.e === null ? A.e : Math.min(A.e, B.e)) - B.s));
+  }
+  function check(list){
+    var items = [], R = { items:items, ovl:{}, gapAt:{}, gaps:[], free:0, nOvl:0, first:null, last:null };
+    list.forEach(function(b){ var sp = span(b); if(sp) items.push({ b:b, s:sp.s, e:sp.e }); });
+    items.sort(function(x, y){ return x.s - y.s; });
+    function add(id, it, m){ (R.ovl[id] = R.ovl[id] || []).push({ b:it.b, s:it.s, e:it.e, m:m }); }
+    for(var i = 0; i < items.length; i++) for(var j = i + 1; j < items.length; j++){
+      var m = ov(items[i], items[j]); if(m > 0){ add(items[i].b.id, items[j], m); add(items[j].b.id, items[i], m); R.nOvl++; }
     }
-    if(PZ.terr) h += '<div style="color:var(--rust);font-weight:600;margin-top:12px">' + esc(PZ.terr) + '</div>';
-    h += '<div style="display:flex;gap:10px;margin-top:14px"><button class="btn dark" style="flex:1" data-pz="tsave"' + (PZ.busy ? ' disabled' : '') + '>Save</button>'
-      + (PZ.tnew ? '' : '<button class="btn red" data-pz="tbdel">' + I('trash') + 'Delete block</button>') + '</div>'
+    var cur = null, open = false;
+    items.forEach(function(it){
+      if(cur !== null && !open && it.s > cur + 4 / 60){ var g = { s:cur, e:it.s }; R.gaps.push(g); R.gapAt[it.b.id] = g; R.free += mins(it.s - cur); }
+      var end = it.e === null ? it.s : it.e;
+      if(cur === null || end >= cur){ cur = end; open = it.e === null; }
+    });
+    if(items.length){ R.first = items[0].s; R.last = cur; }
+    return R;
+  }
+  // where a new block should go: the first free time, else straight after the last block
+  function defaultSlot(){
+    var R = check(PZ.T[which()]), d = which() === 'weekend' ? 8 : 15;
+    if(R.gaps.length) return [R.gaps[0].s, R.gaps[0].e, true];
+    if(R.items.length) return [Math.min(R.last, LAST - .25), Math.min(R.last + .5, LAST), false];
+    return [d, d + .5, false];
+  }
+  function wbOwner(exceptId){
+    var hit = null;
+    (PZ.T[which()] || []).forEach(function(b){ if(!hit && b.id !== exceptId && (b.activities || []).some(function(a){ return a.type === 'wordbook'; })) hit = b.name || 'another block'; });
+    return hit;
+  }
+  function wbTask(){ return { id:uid('cact'), name:'Add 3 new words to My Dictionary', type:'wordbook', pts:5, note:WB_NOTE }; }
+  function setActType(a, t){
+    a.type = t;
+    if(t === 'pct-calc' && !num(a.maxCalcPts)) a.maxCalcPts = num(a.pts) || 10;
+    if(t === 'wordbook'){ if(!num(a.pts) || num(a.pts) > 10) a.pts = 5; if(!a.note) a.note = WB_NOTE; if(!String(a.name || '').trim()) a.name = 'Add 3 new words to My Dictionary'; }
+  }
+  function newBlock(s, e, gap, tpl){
+    PZ.tdraft = { id:uid('cblk'), name:'', icon:'', activities:[{ id:uid('cact'), name:'', pts:5, type:'self', note:'' }], _s:s, _e:e, _gap:!!gap };
+    PZ.tnew = true; PZ.terr = '';
+    if(tpl) applyTpl(PZ.tdraft, tpl);
+    render();
+    setTimeout(function(){ var c = document.querySelector('#pz2 .ted'); if(c && window.innerWidth < 900) c.scrollIntoView({ behavior:'smooth', block:'start' }); }, 30);
+  }
+  function applyTpl(d, key){
+    var T = TPL.filter(function(x){ return x[0] === key; })[0]; if(!T) return;
+    var owner = wbOwner(d.id);
+    d._tpl = key; d.name = T[3]; d.icon = T[1];
+    if(T[5] === 'normal') delete d.type; else d.type = T[5];
+    d.activities = T[6].filter(function(a){ return !(a[1] === 'wordbook' && owner); }).map(function(a){
+      var x = { id:uid('cact'), name:a[0], type:a[1], pts:a[2], note:'' }; if(a[1] === 'wordbook') x.note = WB_NOTE; return x;
+    });
+    if(d._s !== null && d._s !== undefined) d._e = Math.min(d._s + T[4] / 60, LAST);
+  }
+
+  // ---- the day timeline on the left ----
+  function timeline(R){
+    var d = PZ.tdraft, ds = d ? span(d) : null, dflt = which() === 'weekend' ? 8 : 15;
+    var s0 = R.items.length ? R.first : dflt, s1 = R.items.length ? R.last : dflt + 5;
+    if(ds){ s0 = Math.min(s0, ds.s); s1 = Math.max(s1, ds.e === null ? ds.s + .5 : ds.e); }
+    var top = Math.max(0, Math.floor(s0)), bot = Math.min(24, Math.ceil(s1 + .5));
+    // long blocks (school) are drawn short, so the evening gets the room
+    var marks = []; R.items.forEach(function(it){ marks.push(it.s); if(it.e !== null) marks.push(it.e); });
+    if(ds){ marks.push(ds.s); if(ds.e !== null) marks.push(ds.e); }
+    var cuts = [];
+    R.items.forEach(function(it){
+      if(it.e === null || it.e - it.s <= 2.5) return;
+      var a = it.s + .75, z = it.e - .75;
+      if(marks.some(function(m){ return m > a - EPS && m < z + EPS; })) return;
+      cuts.push([a, z]);
+    });
+    cuts.sort(function(p, q){ return p[0] - q[0]; });
+    var seg = [], y = 0, t = top;
+    cuts.forEach(function(c){
+      if(c[0] < t) return;
+      if(c[0] > t){ seg.push({ t0:t, t1:c[0], y0:y, y1:y + (c[0] - t) * PPH }); y += (c[0] - t) * PPH; }
+      seg.push({ t0:c[0], t1:c[1], y0:y, y1:y + 26, cut:true }); y += 26; t = c[1];
+    });
+    if(bot > t){ seg.push({ t0:t, t1:bot, y0:y, y1:y + (bot - t) * PPH }); y += (bot - t) * PPH; }
+    PZ._seg = seg;
+    function Y(tm){
+      for(var k = 0; k < seg.length; k++){ var S = seg[k]; if(tm <= S.t1 + EPS || k === seg.length - 1) return S.y0 + (Math.min(Math.max(tm, S.t0), S.t1) - S.t0) / (S.t1 - S.t0) * (S.y1 - S.y0); }
+      return 0;
+    }
+    var h = '';
+    for(var H = Math.ceil(top); H <= bot; H++){
+      if(seg.some(function(S){ return S.cut && H > S.t0 && H < S.t1; })) continue;
+      h += '<div class="hr" style="top:' + Y(H).toFixed(1) + 'px"><span>' + (H % 12 || 12) + ' ' + (H % 24 >= 12 ? 'pm' : 'am') + '</span></div>';
+    }
+    seg.forEach(function(S){ if(S.cut) h += '<div class="cutm" style="top:' + S.y0 + 'px;height:26px"><span>⋮</span></div>'; });
+    // lanes: blocks that overlap sit side by side
+    var lanes = {}, grp = [], cEnd = 0;
+    function flush(){
+      var ends = [];
+      grp.forEach(function(it){ var l = 0; while(ends[l] !== undefined && ends[l] > it.s + EPS) l++; ends[l] = it.e === null ? it.s + .25 : it.e; lanes[it.b.id] = l; });
+      grp.forEach(function(it){ lanes[it.b.id] = [lanes[it.b.id], ends.length]; });
+      grp = [];
+    }
+    R.items.forEach(function(it){
+      var e = it.e === null ? it.s + .25 : it.e;
+      if(grp.length && it.s >= cEnd - EPS) flush();
+      cEnd = grp.length ? Math.max(cEnd, e) : e; grp.push(it);
+    });
+    flush();
+    R.gaps.forEach(function(g){
+      var y0 = Y(g.s), hh = Y(g.e) - y0 - 2, m = mins(g.e - g.s), small = hh < 15;
+      h += '<button class="gp' + (small ? ' sm' : '') + '" data-pz="tgap" data-s="' + g.s + '" data-e="' + g.e + '" style="top:' + (y0 + 1) + 'px;height:' + Math.max(small ? 6 : 15, hh) + 'px" title="' + dur(m) + ' not planned · ' + at(g.s) + ' to ' + at(g.e) + ' · tap to fill">' + (small ? '' : '+ ' + dur(m) + (hh >= 24 ? ' free' : '')) + '</button>' + (small ? '<span class="gpt" style="top:' + (y0 + hh / 2 - 7) + 'px">' + dur(m) + '</span>' : '');
+    });
+    R.items.forEach(function(it){
+      var b = it.b, e = it.e === null ? it.s + .25 : it.e, y0 = Y(it.s), hh = Math.max(15, Y(e) - y0 - 2), L = lanes[b.id] || [0, 1];
+      var k = b.type === 'break' ? 'k' : b.type === 'locked-until-3pm' ? 'sc' : 'n';
+      var cls = 'bk ' + k + (R.ovl[b.id] ? ' ovl' : '') + (d && !PZ.tnew && d.id === b.id ? ' sel' : '');
+      var pos = 'top:' + (y0 + 1) + 'px;height:' + hh + 'px;left:calc(46px + (100% - 50px) * ' + L[0] + ' / ' + L[1] + ');width:calc((100% - 50px) / ' + L[1] + ' - 2px)';
+      var nm = (b.icon ? b.icon + ' ' : '') + (b.name || 'New block');
+      h += '<button class="' + cls + '" data-pz="tsel" data-id="' + esc(b.id) + '" style="' + pos + '" title="' + esc(nm + ' · ' + range(it)) + (R.ovl[b.id] ? ' · overlaps' : '') + '"><b>' + esc(nm) + '</b>' + (hh >= 30 ? '<small>' + range(it) + '</small>' : '') + '</button>';
+    });
+    if(R.items.length && R.last < 24 - .25){
+      var ya = Y(R.last);
+      h += '<button class="gp end" data-pz="tgap" data-s="' + R.last + '" data-e="' + Math.min(R.last + .5, LAST) + '" style="top:' + (ya + 4) + 'px;height:24px">+ Add after</button>';
+    }
+    if(ds){
+      var saved = (!PZ.tnew && PZ.T[which()].filter(function(x){ return x.id === d.id; })[0]) || null, sp = saved ? span(saved) : null;
+      if(PZ.tnew || !sp || Math.abs(sp.s - ds.s) > EPS || (sp.e || 0) !== (ds.e || 0)){
+        var ge = ds.e === null ? ds.s + .5 : ds.e, gy = Y(ds.s);
+        h += '<div class="gh" style="top:' + (gy + 1) + 'px;height:' + Math.max(16, Y(ge) - gy - 2) + 'px">' + esc((d.icon ? d.icon + ' ' : '') + (d.name || (PZ.tnew ? 'New block' : ''))) + '</div>';
+      }
+    }
+    if(!R.items.length && !ds) h += '<div class="tlempty">Tap a time<br>to add the<br>first block</div>';
+    return '<div class="card tl"><div class="tlh"><b>The day</b><span>Tap free time to add a block</span></div><div class="tlc" data-pz="tline" style="height:' + Math.ceil(y) + 'px">' + h + '</div></div>';
+  }
+
+  // ---- the side form ----
+  function durChips(tt){
+    if(tt.s === null || tt.s === undefined) return '';
+    var cur = (tt.e !== null && tt.e !== undefined) ? mins(tt.e - tt.s) : -1;
+    return '<div class="durs"><span>Lasts</span>' + [15, 20, 30, 45, 60, 90, 120].map(function(m){ return '<button class="' + (m === cur ? 'on' : '') + '" data-pz="tdur" data-v="' + m + '">' + dur(m) + '</button>'; }).join('') + '</div>';
+  }
+  function fitBox(){
+    var d = PZ.tdraft, ds = span(d); if(!ds) return '';
+    var es = ds.e === null ? ds.s : ds.e, prev = null, next = null, hits = [];
+    PZ.T[which()].forEach(function(o){
+      if(o.id === d.id) return; var sp = span(o); if(!sp) return;
+      var m = ov(ds, sp), oe = sp.e === null ? sp.s : sp.e;
+      if(m > 0){ hits.push({ b:o, s:sp.s, e:sp.e, oe:oe, m:m }); return; }
+      if(oe <= ds.s + EPS && (!prev || oe > prev.oe)) prev = { b:o, oe:oe };
+      if(sp.s >= es - EPS && (!next || sp.s < next.s)) next = { b:o, s:sp.s };
+    });
+    function nm(b){ return '<b>' + esc(b.name || 'another block') + '</b>'; }
+    if(hits.length){
+      var h = '<div class="fit bad">', fx = [], pushed = false;
+      hits.sort(function(p, q){ return p.s - q.s; }).forEach(function(x){
+        h += '<div>⚠ Overlaps ' + nm(x.b) + ' (' + range(x) + ') by ' + dur(x.m) + '.</div>';
+        if(x.s <= ds.s + EPS){ if(x.e !== null) fx.push('<button data-pz="tfix" data-s="' + x.e + '">Start at ' + at(x.e) + '</button>'); }
+        else {
+          fx.push('<button data-pz="tfix" data-e="' + x.s + '">End at ' + at(x.s) + '</button>');
+          if(!pushed && ds.e !== null){ pushed = true; fx.push('<button data-pz="tpush" data-s="' + x.s + '" data-m="' + mins(es - x.s) + '">Save &amp; move the blocks after it ' + dur(mins(es - x.s)) + ' later</button>'); }
+        }
+      });
+      return h + (fx.length ? '<div class="fx">' + fx.join('') + '</div>' : '') + '<small>Or just save — the overlap is marked in red, so you can fix it later.</small></div>';
+    }
+    if(ds.e === null) return '<div class="fit gap">Pick how long it lasts, so the day has no gaps.' + (next ? '<div class="fx"><button data-pz="tfix" data-e="' + next.s + '">End at ' + at(next.s) + ' (when ' + esc(next.b.name || 'the next block') + ' starts)</button></div>' : '') + '</div>';
+    var gb = prev ? mins(ds.s - prev.oe) : 0, ga = next ? mins(next.s - es) : 0, out = '', fx2 = [];
+    if(gb > 4){ out += '<div>⏱ Leaves ' + dur(gb) + ' free after ' + nm(prev.b) + '.</div>'; fx2.push('<button data-pz="tfix" data-s="' + prev.oe + '">Start at ' + at(prev.oe) + '</button>'); }
+    if(ga > 4){ out += '<div>⏱ Leaves ' + dur(ga) + ' free before ' + nm(next.b) + '.</div>'; fx2.push('<button data-pz="tfix" data-e="' + next.s + '">End at ' + at(next.s) + '</button>'); }
+    if(out) return '<div class="fit gap">' + out + '<div class="fx">' + fx2.join('') + '</div><small>Free time is fine too — it just shows up on the timeline.</small></div>';
+    return '<div class="fit ok">✓ Fits perfectly' + (prev ? ' — right after ' + nm(prev.b) : '') + (next ? (prev ? ' and before ' : ' — right before ') + nm(next.b) : '') + '.</div>';
+  }
+  function typeHelp(a){
+    var t = a.type || 'self', nm = esc(first());
+    if(t === 'wordbook') return nm + ' writes 3 new words and their meanings right here — they’re saved in My Dictionary. Points for every 3 words, up to 9 words a day (up to ' + (num(a.pts) * 3) + ' points).';
+    if(t === 'self') return 'A tick box. ' + nm + ' ticks it when it’s done.';
+    if(t === 'parent') return 'You give the points when you check the day.';
+    if(t === 'pct-calc') return nm + ' enters marks (like 18 out of 20); points are worked out from the percentage.';
+    if(t === 'text-entry') return nm + ' writes a short answer.';
+    return esc(BUILT_IN[t] || 'Built-in task');
+  }
+  function ttEditor(){
+    var b = PZ.tdraft, kind = b.type === 'break' || b.type === 'locked-until-3pm' ? b.type : 'normal', tt = { s:b._s, e:b._e };
+    var step = function(n, t){ return PZ.tnew ? '<i class="stp">' + n + '</i>' + t : t; };
+    var h = '<div class="card"><div class="ch"><div><div class="eyebrow">' + (PZ.tnew ? 'New block' : 'Editing') + ' · ' + (which() === 'weekend' ? 'holiday' : 'school day') + '</div><h2 style="margin-top:2px">' + esc((b.icon ? b.icon + ' ' : '') + (b.name || 'A new block')) + '</h2></div><button class="btn sm" data-pz="tclose" title="Close">' + I('x', 'width:14px;height:14px') + '</button></div>';
+    if(PZ.tnew) h += '<label class="fl" style="margin-top:0">' + step(1, 'What is it?') + '</label><div class="tpl">' + TPL.map(function(T){ return '<button class="' + (b._tpl === T[0] ? 'on' : '') + '" data-pz="ttpl" data-v="' + T[0] + '"><span>' + T[1] + '</span>' + esc(T[2]) + '</button>'; }).join('') + '</div>';
+    h += '<label class="fl"' + (PZ.tnew ? '' : ' style="margin-top:0"') + '>' + step(2, 'When') + '</label>'
+      + '<div class="when"><span>Starts</span>' + pickT('pz2-tb-s', tt.s, tt.s === null) + '<span>Ends</span>' + pickT('pz2-tb-e', tt.e, true) + '</div>'
+      + durChips(tt) + fitBox();
+    h += '<label class="fl">' + step(3, 'Name & picture') + '</label><input type="text" id="pz2-tb-name" maxlength="60" value="' + esc(b.name || '') + '" placeholder="e.g. Homework">'
+      + '<div class="icos">' + ICONS.map(function(x){ return '<button class="' + (x === b.icon ? 'on' : '') + '" data-pz="ticon" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>'
+      + '<div class="kseg">' + KINDS.map(function(k){ return '<button class="' + (k[0] === kind ? 'on' : '') + '" data-pz="tkind" data-v="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
+    if(kind === 'normal'){
+      var owner = wbOwner(b.id), acts = b.activities || [], wbAt = -1;
+      acts.forEach(function(a, i){ if(wbAt < 0 && a.type === 'wordbook') wbAt = i; });
+      var tot = blockPts(b);
+      h += '<label class="fl">' + step(4, 'Tasks') + (tot ? ' <span class="fln">· up to ' + tot + ' points</span>' : '') + '</label>';
+      acts.forEach(function(a, i){
+        var t = a.type || 'self', pick = ACT_TYPES.some(function(x){ return x[0] === t; });
+        var pl = t === 'wordbook' ? 'pts per 3 words' : (t === 'pct-calc' || t === 'parent-select') ? 'max pts' : 'pts';
+        var ptsField = (t === 'link' || t === 'dropdown') ? '' : '<label class="pp"><input type="number" id="pz2-ta-p-' + i + '" min="0" step="1" value="' + ((t === 'pct-calc' || t === 'parent-select') ? num(a.maxCalcPts) : num(a.pts)) + '"><span>' + pl + '</span></label>';
+        var opts = ACT_TYPES.map(function(x){
+          var off = x[0] === 'wordbook' && t !== 'wordbook' && (owner || wbAt >= 0);
+          return '<option value="' + x[0] + '"' + (x[0] === t ? ' selected' : '') + (off ? ' disabled' : '') + '>' + x[1] + (off ? ' — already in ' + esc(owner || 'this block') : '') + '</option>';
+        }).join('');
+        h += '<div class="tk' + (t === 'wordbook' ? ' wb' : '') + '"><div class="tkr"><input type="text" id="pz2-ta-n-' + i + '" value="' + esc(a.name || '') + '" placeholder="What should ' + esc(first()) + ' do?">' + ptsField
+          + '<button class="btn sm red" data-pz="tadel" data-i="' + i + '" title="Remove this task" style="padding:7px 9px">' + I('trash', 'width:15px;height:15px') + '</button></div>'
+          + (pick ? '<select id="pz2-ta-t-' + i + '" data-pz-ch="ttype">' + opts + '</select>' : '')
+          + '<div class="tkh">' + typeHelp(a) + '</div></div>';
+      });
+      h += '<div class="tadd"><button class="btn" data-pz="taadd">' + I('plus') + 'Add a task</button>'
+        + (!owner && wbAt < 0 ? '<button class="btn wbb" data-pz="tawb">📖 Add “3 new words”</button>' : '') + '</div>';
+      if(owner && wbAt < 0) h += '<div class="tkh">“3 new words” is in ' + esc(owner) + '. A day can have it only once.</div>';
+    } else {
+      h += '<div class="tkh" style="margin-top:10px">' + (kind === 'break' ? 'A break has no tasks and no points — ' + esc(first()) + ' just rests.' : 'School time has no tasks. The tasks after it open when it ends.') + '</div>';
+    }
+    if(PZ.terr) h += '<div class="terr">' + esc(PZ.terr) + '</div>';
+    h += '<div style="display:flex;gap:10px;margin-top:16px"><button class="btn dark" style="flex:1" data-pz="tsave"' + (PZ.busy ? ' disabled' : '') + '>' + (PZ.tnew ? 'Add this block' : 'Save changes') + '</button>'
+      + (PZ.tnew ? '<button class="btn" data-pz="tclose">Cancel</button>' : '<button class="btn red" data-pz="tbdel">' + I('trash') + 'Delete</button>') + '</div>'
       + '<div style="color:var(--mute);font-size:12px;margin-top:8px">Changes start from the next day ' + esc(first()) + ' opens. Approved days never change.</div></div>';
     return h;
   }
   function pageTimetable(){
     if(PZ.tt === null){ var w = false; try{ w = ttIsWeekendSchedule(); }catch(e){} PZ.tt = w ? 'holiday' : 'school'; }
     ttLoad();
-    var list = PZ.T[which()], mx = list.reduce(function(a, b){ return a + (b.type === 'break' || b.type === 'locked-until-3pm' ? 0 : blockPts(b)); }, 0);
-    var rows = list.map(function(b){
-      var t = times(b), brk = b.type === 'break' || b.type === 'locked-until-3pm', pts = brk ? 0 : blockPts(b), sel = PZ.tdraft && !PZ.tnew && PZ.tdraft.id === b.id;
-      var tasks = (b.activities || []).map(function(a){ return '<i>' + esc(a.name || '') + ((a.type === 'parent' || a.type === 'parent-select') ? ' · you score' : '') + '</i>'; }).join('');
-      return '<button class="r' + (brk ? ' brk' : '') + (sel ? ' sel' : '') + '" data-pz="tsel" data-id="' + esc(b.id) + '"><div class="tm">' + (t.s !== null ? hm(t.s) + '<small>' + (t.e !== null ? 'to ' + hm(t.e) + ' ' + ap(t.e) : ap(t.s)) + '</small>' : '') + '</div><div class="dt"></div>'
-        + '<div class="nm"><b>' + esc((b.icon ? b.icon + ' ' : '') + (b.name || 'New block')) + '</b>' + (tasks ? '<div class="chips">' + tasks + '</div>' : (brk ? '<div style="color:var(--mute);font-size:12.5px">' + (b.type === 'break' ? 'Break' : 'School time') + '</div>' : '')) + '</div>'
+    var list = PZ.T[which()], R = check(list), mx = list.reduce(function(a, b){ return a + (b.type === 'break' || b.type === 'locked-until-3pm' ? 0 : blockPts(b)); }, 0);
+    var row = function(b){
+      var t = times(b), brk = b.type === 'break' || b.type === 'locked-until-3pm', pts = brk ? 0 : blockPts(b), sel = PZ.tdraft && !PZ.tnew && PZ.tdraft.id === b.id, O = R.ovl[b.id];
+      var tasks = (b.activities || []).map(function(a){ return '<i' + (a.type === 'wordbook' ? ' class="wbc"' : '') + '>' + (a.type === 'wordbook' ? '📖 ' : '') + esc(a.name || '') + ((a.type === 'parent' || a.type === 'parent-select') ? ' · you score' : '') + '</i>'; }).join('');
+      var warn = O ? '<div class="ow">⚠ Overlaps ' + O.map(function(x){ return esc(x.b.name || 'another block') + ' by ' + dur(x.m); }).join(', ') + ' — tap to fix</div>' : '';
+      return '<button class="r' + (brk ? ' brk' : '') + (sel ? ' sel' : '') + (O ? ' ovl' : '') + '" data-pz="tsel" data-id="' + esc(b.id) + '"><div class="tm">' + (t.s !== null ? hm(t.s) + '<small>' + (t.e !== null ? 'to ' + hm(t.e) + ' ' + ap(t.e) : ap(t.s) + ' · no end') + '</small>' : '<small>no time</small>') + '</div><div class="dt"></div>'
+        + '<div class="nm"><b>' + esc((b.icon ? b.icon + ' ' : '') + (b.name || 'New block')) + '</b>' + (tasks ? '<div class="chips">' + tasks + '</div>' : (brk ? '<div style="color:var(--mute);font-size:12.5px">' + (b.type === 'break' ? 'Break' : 'School time') + '</div>' : '')) + warn + '</div>'
         + '<div>' + (pts ? '<span class="num" style="font-size:17px">' + pts + '</span> <span style="color:var(--mute);font-size:12px">pts</span>' : '') + '</div></button>';
-    }).join('');
+    };
+    var rows = '';
+    list.forEach(function(b){
+      var g = R.gapAt[b.id];
+      if(g) rows += '<button class="gaprow" data-pz="tgap" data-s="' + g.s + '" data-e="' + g.e + '"><span>⏱</span><span><b>' + dur(mins(g.e - g.s)) + ' not planned</b> · ' + at(g.s) + ' to ' + at(g.e) + '</span><span class="go">+ Add a block here</span></button>';
+      rows += row(b);
+    });
+    if(list.length) rows += '<button class="addend" data-pz="tbadd">' + I('plus') + 'Add a block' + (R.last !== null ? ' after ' + at(R.last) : '') + '</button>';
     var custom = !!(window.TT_CUSTOM && ((window.TT_CUSTOM.weekday || []).length || (window.TT_CUSTOM.weekend || []).length));
     var hid = PZ.T.hidden[which()] || { blocks:[], acts:{} }, nHid = hid.blocks.length + Object.keys(hid.acts).length;
     var h = '<div class="head"><div><div class="eyebrow">Timetable</div><h1>' + esc(first()) + '’s <em>day</em>, block by block</h1><p>'
       + plural(list.filter(function(b){ return b.type !== 'break' && b.type !== 'locked-until-3pm'; }).length, 'block', 'blocks') + ' · up to ' + fmtN(mx) + ' points · ' + (custom && !ttPending() ? 'your own timetable' : 'the recommended timetable for ' + esc(window.niyamChildClass || 'this class')) + '</p></div>'
       + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg"><button class="' + (PZ.tt === 'school' ? 'on' : '') + '" data-pz="tt" data-v="school" style="padding:10px 16px">School day timetable</button><button class="' + (PZ.tt === 'holiday' ? 'on' : '') + '" data-pz="tt" data-v="holiday" style="padding:10px 16px">Holiday timetable</button></div>'
       + '<button class="btn dark" data-pz="tbadd">' + I('plus') + 'Add a block</button></div></div>';
+    if(R.items.length) h += '<div class="tth"><span class="t-mute">🕒 ' + at(R.first) + ' to ' + at(R.last) + '</span>'
+      + (R.gaps.length ? '<span class="t-brass">⏱ ' + plural(R.gaps.length, 'gap', 'gaps') + ' · ' + dur(R.free) + ' not planned</span>' : '<span class="t-sage">✓ No gaps</span>')
+      + (R.nOvl ? '<span class="t-rust">⚠ ' + plural(R.nOvl, 'overlap', 'overlaps') + ' — marked in red</span>' : '<span class="t-sage">✓ No overlaps</span>') + '</div>';
     var pd = {}; try{ pd = (window.niyamProfileData && window.niyamProfileData()) || {}; }catch(e){}
     if(pd.tt_review_pending === true)
       h += '<div class="card" style="margin-bottom:16px;background:#FFF8EC;border-color:#F1DDB5;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap">'
         + '<div style="flex:1;min-width:240px"><b style="font-size:15px">This is the recommended timetable' + (window.niyamChildClass ? ' for ' + esc(window.niyamChildClass) : '') + '.</b>'
         + '<div style="color:var(--mute);font-size:13.5px;margin-top:3px">Tap any block to change it, add or remove tasks, and check both the school day and holiday timetables. When it suits ' + esc(first()) + '’s routine, save your changes — or keep it as it is.</div></div>'
         + '<button class="btn dark" data-pz="ttkeep"' + (PZ.busy ? ' disabled' : '') + '>Keep the suggested timetable</button></div>';
-    h += '<div class="cols edcols" style="grid-template-columns:minmax(0,1fr) ' + (PZ.tdraft ? '380px' : '0') + '"><div><div class="card tt">' + (rows || '<p style="color:var(--mute)">No blocks yet.</p>') + '</div>'
+    var main = list.length ? '<div class="card tt">' + rows + '</div>'
+      : '<div class="card ttempty"><div class="eyebrow">Start here</div><h2>Let’s build ' + esc(first()) + '’s ' + (which() === 'weekend' ? 'holiday' : 'school day') + '</h2>'
+        + '<p>Pick the first block. Each new block starts where the last one ends, so you never have to work out the times. You can also tap a time on the left.</p>'
+        + '<div class="tpl big">' + TPL.map(function(T){ return '<button data-pz="tnewtpl" data-v="' + T[0] + '"><span>' + T[1] + '</span>' + esc(T[2]) + '</button>'; }).join('') + '</div>'
+        + '<button class="lnk b" data-pz="tdefault" style="margin-top:14px">Or start from the suggested timetable for ' + esc(window.niyamChildClass || 'this class') + '</button></div>';
+    h += '<div class="ttgrid' + (PZ.tdraft ? ' edon' : '') + '">' + timeline(R) + '<div>' + main
       + '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 4px 0;color:var(--mute);font-size:12.5px"><span>Tap a block to change it.' + (nHid ? ' Blocks of switched-off parts of the app are kept aside and come back if you switch them on.' : '') + '</span>'
-      + '<button class="lnk" data-pz="tdefault">Use the suggested timetable</button></div></div><div>' + (PZ.tdraft ? ttEditor() : '') + '</div></div>';
+      + (list.length ? '<button class="lnk" data-pz="tdefault">Use the suggested timetable</button>' : '') + '</div></div>'
+      + (PZ.tdraft ? '<div class="ted">' + ttEditor() + '</div>' : '') + '</div>';
     return h;
   }
+  // Overlaps are allowed now (they are marked in red); only real mistakes stop a save.
   function ttProblem(list, b){
     if(!String(b.name || '').trim()) return 'Please give the block a name.';
-    var s = b._s, e = b._e;
-    if(s === null || s === undefined) return 'Please set a start time.';
-    if(e !== null && e !== undefined && e <= s) return 'The block ends before it starts. Please check the end time.';
-    var ra = { s:s, e:(e === null || e === undefined) ? s : e };
-    for(var i = 0; i < list.length; i++){
-      var o = list[i]; if(o.id === b.id) continue;
-      var t = times(o); if(t.s === null) continue;
-      var rb = { s:t.s, e:t.e === null || t.e <= t.s ? t.s : t.e };
-      var hit = (ra.e > ra.s && rb.e > rb.s) ? (ra.s < rb.e - 1e-6 && rb.s < ra.e - 1e-6) : (ra.e > ra.s ? (ra.s < rb.s - 1e-6 && rb.s < ra.e - 1e-6) : (rb.e > rb.s ? (rb.s < ra.s - 1e-6 && ra.s < rb.e - 1e-6) : false));
-      if(hit) return 'This time overlaps with “' + (o.name || 'another block') + '” (' + (o.time || '') + '). Please change one of them.';
+    if(b._s === null || b._s === undefined) return 'Please set a start time.';
+    if(b._e !== null && b._e !== undefined && b._e <= b._s) return 'The block ends before it starts. Please check the end time.';
+    if(b.type !== 'break' && b.type !== 'locked-until-3pm'){
+      var n = (b.activities || []).filter(function(a){ return a.type === 'wordbook'; }).length, owner = wbOwner(b.id);
+      if(n > 1) return 'Only one “3 new words” task is allowed in a day.';
+      if(n && owner) return '“3 new words” is already in ' + owner + '. A day can have it only once — remove it there first.';
     }
     return '';
   }
@@ -1472,19 +1770,57 @@
       })();
       return;
     }
-    if(act === 'tsel'){ var tb = PZ.T[which()].find(function(x){ return x.id === id; }); if(tb){ PZ.tdraft = clone(tb); PZ.tnew = false; PZ.terr = ''; render(); } return; }
-    if(act === 'tbadd'){ PZ.tdraft = { id:uid('cblk'), name:'', icon:'', activities:[{ id:uid('cact'), name:'', pts:5, type:'self', note:'' }] }; PZ.tdraft._s = null; PZ.tdraft._e = null; PZ.tnew = true; PZ.terr = ''; render(); return; }
+    if(act === 'tsel'){ var tb = PZ.T[which()].find(function(x){ return x.id === id; }); if(tb){ PZ.tdraft = clone(tb); var t0 = times(tb); PZ.tdraft._s = t0.s; PZ.tdraft._e = t0.e; PZ.tnew = false; PZ.terr = ''; render(); setTimeout(function(){ var c = document.querySelector('#pz2 .ted'); if(c && window.innerWidth < 900) c.scrollIntoView({ behavior:'smooth', block:'start' }); }, 30); } return; }
+    if(act === 'tbadd'){ var sl = defaultSlot(); newBlock(sl[0], sl[1], sl[2]); return; }
+    if(act === 'tnewtpl'){ var sl2 = defaultSlot(); newBlock(sl2[0], sl2[1], sl2[2], v); return; }
+    if(act === 'tgap'){ newBlock(parseFloat(b.getAttribute('data-s')), parseFloat(b.getAttribute('data-e')), true); return; }
+    if(act === 'tline'){
+      var rc = b.getBoundingClientRect(), yy = e.clientY - rc.top, tm = null, sg = PZ._seg || [];
+      for(var k = 0; k < sg.length; k++){ if(yy <= sg[k].y1 || k === sg.length - 1){ tm = sg[k].t0 + Math.min(1, Math.max(0, yy - sg[k].y0) / (sg[k].y1 - sg[k].y0)) * (sg[k].t1 - sg[k].t0); break; } }
+      if(tm === null) return;
+      tm = Math.min(Math.floor(tm * 4) / 4, LAST - .25);
+      var RR = check(PZ.T[which()]);
+      if(RR.items.length && tm >= RR.last - EPS && tm - RR.last < .25) tm = RR.last;
+      var nx = RR.items.filter(function(it){ return it.s > tm + EPS; })[0];
+      newBlock(tm, nx && nx.s - tm <= 1.5 ? nx.s : Math.min(tm + .5, LAST), !!(nx && nx.s - tm <= 1.5));
+      return;
+    }
+    if(act === 'ttpl'){ tRead(); applyTpl(PZ.tdraft, v); PZ.terr = ''; render(); return; }
+    if(act === 'ticon'){ tRead(); PZ.tdraft.icon = PZ.tdraft.icon === v ? '' : v; render(); return; }
+    if(act === 'tkind'){ tRead(); if(v === 'normal'){ delete PZ.tdraft.type; if(!(PZ.tdraft.activities || []).length) PZ.tdraft.activities = [{ id:uid('cact'), name:'', pts:5, type:'self', note:'' }]; } else PZ.tdraft.type = v; render(); return; }
+    if(act === 'tdur'){ tRead(); if(PZ.tdraft._s !== null && PZ.tdraft._s !== undefined){ PZ.tdraft._e = Math.min(PZ.tdraft._s + num(v) / 60, LAST); PZ.tdraft._gap = false; } render(); return; }
+    if(act === 'tfix'){
+      tRead(); var dr0 = PZ.tdraft, fs = b.getAttribute('data-s'), fe = b.getAttribute('data-e');
+      if(fs !== null){ var dd = (dr0._e !== null && dr0._e !== undefined && dr0._s !== null && dr0._s !== undefined) ? dr0._e - dr0._s : .5; dr0._s = parseFloat(fs); dr0._e = Math.min(dr0._s + dd, LAST); }
+      if(fe !== null) dr0._e = parseFloat(fe);
+      render(); return;
+    }
     if(act === 'tclose'){ PZ.tdraft = null; PZ.terr = ''; render(); return; }
     if(act === 'taadd'){ tRead(); PZ.tdraft.activities = PZ.tdraft.activities || []; PZ.tdraft.activities.push({ id:uid('cact'), name:'', pts:5, type:'self', note:'' }); render(); return; }
+    if(act === 'tawb'){ tRead(); PZ.tdraft.activities = PZ.tdraft.activities || []; PZ.tdraft.activities.push(wbTask()); render(); return; }
+    if(act === 'tpush'){
+      tRead(); var Lp = PZ.T[which()], dp = PZ.tdraft, ep = ttProblem(Lp, dp);
+      if(ep){ PZ.terr = ep; render(); return; }
+      var from = parseFloat(b.getAttribute('data-s')), sh = num(b.getAttribute('data-m')) / 60, moved = 0, late = false;
+      Lp.forEach(function(o){ if(o.id === dp.id) return; var to = times(o); if(to.s === null || to.s < from - EPS) return; if((to.e === null ? to.s : to.e) + sh > 24 - EPS) late = true; });
+      if(late){ PZ.terr = 'That would push the day past midnight. Please shorten a block instead.'; render(); return; }
+      Lp.forEach(function(o){ if(o.id === dp.id) return; var to = times(o); if(to.s === null || to.s < from - EPS) return; setTimes(o, to.s + sh, to.e === null ? null : to.e + sh); moved++; });
+      var bp = clone(dp); delete bp._s; delete bp._e; delete bp._tpl; delete bp._gap; setTimes(bp, dp._s, dp._e === undefined ? null : dp._e);
+      if(bp.type === 'break' || bp.type === 'locked-until-3pm') bp.activities = [];
+      var ip = Lp.findIndex(function(x){ return x.id === bp.id; }); if(ip >= 0) Lp[ip] = bp; else Lp.push(bp);
+      PZ.T[which()] = byTime(Lp);
+      ttSaveAll('Saved — ' + plural(moved, 'block', 'blocks') + ' after it moved ' + dur(mins(sh)) + ' later'); return;
+    }
     if(act === 'tadel'){ tRead(); PZ.tdraft.activities.splice(num(b.getAttribute('data-i')), 1); render(); return; }
     if(act === 'tsave'){
       tRead(); var L = PZ.T[which()], dr = PZ.tdraft, err = ttProblem(L, dr);
       if(err){ PZ.terr = err; render(); return; }
-      var blk = clone(dr); delete blk._s; delete blk._e; setTimes(blk, dr._s, dr._e === undefined ? null : dr._e);
+      var blk = clone(dr); delete blk._s; delete blk._e; delete blk._tpl; delete blk._gap; setTimes(blk, dr._s, dr._e === undefined ? null : dr._e);
       if(blk.type === 'break' || blk.type === 'locked-until-3pm') blk.activities = [];
       var ix = L.findIndex(function(x){ return x.id === blk.id; }); if(ix >= 0) L[ix] = blk; else L.push(blk);
       PZ.T[which()] = byTime(L);
-      ttSaveAll(PZ.tnew ? 'Block added' : 'Block saved'); return;
+      var Ov = check(PZ.T[which()]).ovl[blk.id];
+      ttSaveAll((PZ.tnew ? 'Block added' : 'Block saved') + (Ov ? ' — it overlaps ' + (Ov[0].b.name || 'another block') + ', marked in red so you can fix it later' : '')); return;
     }
     if(act === 'tbdel'){
       if(!confirm('Delete “' + (PZ.tdraft.name || 'this block') + '” from the ' + (which() === 'weekend' ? 'holiday' : 'school day') + ' timetable?')) return;
@@ -1538,7 +1874,8 @@
   }
   function onChange(e){
     var t = e.target; if(!t || !t.getAttribute) return;
-    if(t.getAttribute('data-pz-ch') === 'tkind'){ tRead(); if(PZ.tdraft._s === undefined){ var tt = times(PZ.tdraft); PZ.tdraft._s = tt.s; PZ.tdraft._e = tt.e; } render(); }
+    var ch = t.getAttribute('data-pz-ch');
+    if((ch === 'ttime' || ch === 'ttype') && PZ.tdraft){ tRead(); if(ch === 'ttime') PZ.tdraft._gap = false; render(); }
   }
   function onInput(e){
     var t = e.target; if(!t || !t.getAttribute) return;
