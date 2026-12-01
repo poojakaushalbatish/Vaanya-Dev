@@ -29,7 +29,7 @@
 // ============================================================================
 (function(){
   'use strict';
-  try{ console.log('%cNIYAM parent zone: 2026-12-01 · Timetable v4', 'color:#e8a838;font-weight:bold'); }catch(e){}
+  try{ console.log('%cNIYAM parent zone: 2026-12-01 · Timetable v4.2', 'color:#e8a838;font-weight:bold'); }catch(e){}
 
   var PZ = { page:'today', open:{}, exp:{}, apOpen:{}, apw:0, kind:{}, carry:{}, busy:false, month:null, sel:null, shl:null, tt:null, rw:null, rwNew:false, pin:null, del:null };
   var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -445,6 +445,8 @@
   + '#pz2 .tk.bl{border-color:#D9D1EC;background:#F8F6FD}#pz2 .tkn{flex:1;font-weight:700;font-size:14px;color:var(--ink);padding:4px 2px}'
   + '#pz2 .gms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}#pz2 .gms button{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:8px 3px;font:inherit;cursor:pointer;text-align:center}#pz2 .gms button span{font-size:17px}#pz2 .gms button b{font-size:11.5px;line-height:1.2;color:var(--ink)}#pz2 .gms button small{font-size:10px;color:var(--mute)}#pz2 .gms button.on{border-color:#7C6BB8;background:#EFEBFA;box-shadow:inset 0 0 0 1px #7C6BB8}#pz2 .gms button[disabled]{opacity:.45;cursor:not-allowed}'
   + '#pz2 .sn{margin-top:7px;border-radius:10px;background:#FFF8E8;color:#6E4F1E;font-size:12px;line-height:1.45;padding:7px 10px}#pz2 .sn.br{background:#F1EEFB;color:#4B3F7A}#pz2 .sn button{display:inline-block;margin:5px 0 0;border:1px solid currentColor;background:#fff;color:inherit;border-radius:99px;padding:4px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}#pz2 .sn.br button{margin-left:0;display:block}'
+  + '#pz2 .schmiss{display:flex;align-items:center;gap:12px;border:1.5px dashed #D9D3C5;background:repeating-linear-gradient(135deg,#FAF8F2 0 8px,#F4F1E8 8px 16px);border-radius:14px;padding:12px 14px;margin:0 0 10px}#pz2 .schmiss .si{font-size:22px}#pz2 .schmiss>span:nth-child(2){flex:1;min-width:0}#pz2 .schmiss b{display:block;font-size:14px}#pz2 .schmiss small{display:block;color:var(--mute);font-size:12.5px;line-height:1.4;margin-top:2px}#pz2 .ttempty .schmiss{margin-bottom:16px}#pz2 .schmiss.early{border-color:#E7B8A8;background:#FDF3EF}'
+  + '@media (max-width:599px){#pz2 .schmiss{flex-wrap:wrap}#pz2 .schmiss .btn{width:100%}}'
   + '#pz2 .chips i.blc{background:#F1EEFB;border-color:#D9D1EC;color:#4B3F7A}'
   + '#pz2 .tadd{display:flex!important;flex-wrap:wrap}#pz2 .tadd .btn{flex:1 1 140px}#pz2 .tadd .blb{color:#4B3F7A;border-color:#D9D1EC;background:#F8F6FD}'
   + '@media (max-width:1199px){#pz2 .ttgrid.edon{grid-template-columns:minmax(0,1fr) 380px}#pz2 .ttgrid.edon .tl{display:none}}'
@@ -1306,6 +1308,7 @@
     ['help', '🏠', 'Help at home', 'Help at Home', 15, 'normal', [['Help at home without being asked', 'self', 5]]],
     ['meal', '🍽️', 'Meal or break', 'Meal & Rest', 30, 'break', []],
     ['bed', '🌙', 'Bedtime', 'Bedtime', 20, 'normal', [['Screens away and get ready for bed', 'self', 5], ['Lay out clothes for tomorrow', 'self', 5]]],
+    ['school', '🏫', 'School time', 'School Time', 390, 'locked-until-3pm', []],
     ['blank', '✨', 'Something else', '', 30, 'normal', [['', 'self', 5]]]
   ];
   function mins(h){ return Math.round(h * 60); }
@@ -1440,7 +1443,8 @@
       var cls = 'bk ' + k + (R.ovl[b.id] ? ' ovl' : '') + (d && !PZ.tnew && d.id === b.id ? ' sel' : '');
       var pos = 'top:' + (y0 + 1) + 'px;height:' + hh + 'px;left:calc(46px + (100% - 50px) * ' + L[0] + ' / ' + L[1] + ');width:calc((100% - 50px) / ' + L[1] + ' - 2px)';
       var nm = (b.icon ? b.icon + ' ' : '') + (b.name || 'New block');
-      h += '<button class="' + cls + '" data-pz="tsel" data-id="' + esc(b.id) + '" data-drag="move" style="' + pos + '" title="' + esc(nm + ' · ' + range(it)) + (R.ovl[b.id] ? ' · overlaps' : '') + ' · drag to move"><b>' + esc(nm) + '</b>' + (hh >= 30 ? '<small>' + range(it) + '</small>' : '') + (it.e !== null && hh >= 18 ? '<span class="rz" data-drag="size" title="Drag to make it longer or shorter"></span>' : '') + '</button>';
+      var sch = isSchool(b);
+      h += '<button class="' + cls + '" data-pz="tsel" data-id="' + esc(b.id) + '"' + (sch ? '' : ' data-drag="move"') + ' style="' + pos + '" title="' + esc(nm + ' · ' + range(it)) + (R.ovl[b.id] ? ' · overlaps' : '') + (sch ? ' · tap to change school times' : ' · drag to move') + '"><b>' + esc(nm) + '</b>' + (hh >= 30 ? '<small>' + range(it) + '</small>' : '') + (!sch && it.e !== null && hh >= 18 ? '<span class="rz" data-drag="size" title="Drag to make it longer or shorter"></span>' : '') + '</button>';
     });
     var lastV = R.items.reduce(function(m, it){ return Math.max(m, it.e === null ? it.s + .25 : it.e); }, 0);
     if(R.items.length && R.last < 24 - .25){
@@ -1477,43 +1481,64 @@
     return 0;
   }
 
+  // School time to add back: the one from the suggested timetable for this class, else 8 am to 2:30 pm
+  function schoolBlock(){
+    var D = []; try{ D = (typeof TT_WEEKDAY !== 'undefined' && TT_WEEKDAY) || []; }catch(e){}
+    var S = D.filter(function(b){ return b.type === 'locked-until-3pm'; })[0];
+    var b = S ? clone(S) : { name:'School Time', icon:'🏫', type:'locked-until-3pm', time:'8:00 AM – 2:30 PM' };
+    b.id = uid('cblk'); b.activities = []; return b;
+  }
+
   // ---- drag a block on the timeline ----
   // Move: the block and every block after it move together, so dragging down opens free
   // room before it, and dragging up closes it. Drag it above an earlier block to swap them.
   // The handle at the bottom makes it longer or shorter; the blocks after it follow.
   var DR = null;
+  // Dragging stays inside a normal day (5 am to 11 pm). Anything earlier or later — late-night
+  // study, say — is set by hand in the form. School time never moves by dragging: it is a wall.
+  var DAY0 = 5, DAY1 = 23;
+  function isSchool(b){ return b && b.type === 'locked-until-3pm'; }
   function dragPlan(dh){
     var B = DR.base, i = DR.i, me = B[i], out = {}, note = '', endOf = function(x){ return x.e === null ? x.s : x.e; };
     B.forEach(function(x){ out[x.id] = { s:x.s, e:x.e }; });
-    var after = B.filter(function(x, j){ return j > i; });
+    var after = B.filter(function(x, j){ return j > i; }), before = B.filter(function(x, j){ return j < i; });
     var maxEnd = after.concat([me]).reduce(function(m, x){ return Math.max(m, x.e === null ? x.s + 5 / 60 : x.e); }, 0);
+    var hi = Math.max(DAY1, maxEnd), lo = Math.min(DAY0, me.s);
     function shift(list, d){ list.forEach(function(x){ out[x.id] = { s:x.s + d, e:x.e === null ? null : x.e + d }; }); }
     if(DR.mode === 'size'){
-      dh = Math.max(dh, 5 / 60 - (me.e - me.s)); dh = Math.min(dh, 24 - maxEnd);
+      // longer: only pushes the next blocks as far as needed. shorter: leaves free time after it.
       var fol = after.filter(function(x){ return x.s >= me.e - EPS; });
-      out[me.id] = { s:me.s, e:me.e + dh }; shift(fol, dh);
-      if(Math.abs(dh) > EPS && fol.length) note = plural(fol.length, 'block', 'blocks') + ' after it move ' + (dh > 0 ? 'later' : 'earlier');
-      return { p:out, d:dh, note:note };
+      var folEnd = fol.reduce(function(m, x){ return Math.max(m, x.e === null ? x.s + 5 / 60 : x.e); }, 0);
+      var nextS = fol.reduce(function(m, x){ return Math.min(m, x.s); }, 99);
+      var ne = Math.min(Math.max(me.e + dh, me.s + 5 / 60), hi);
+      var push = fol.length ? Math.max(0, ne - nextS) : 0;
+      if(fol.length && folEnd + push > hi){ push = Math.max(0, hi - folEnd); ne = Math.min(ne, nextS + push); }
+      out[me.id] = { s:me.s, e:ne }; if(push > EPS) shift(fol, push);
+      if(push > EPS) note = plural(fol.length, 'block', 'blocks') + ' after it move ' + dur(mins(push)) + ' later';
+      else if(fol.length && nextS - ne > 4 / 60) note = dur(mins(nextS - ne)) + ' free after it';
+      return { p:out, d:ne - me.e, note:note };
     }
     if(dh >= 0){
-      dh = Math.min(dh, 24 - maxEnd);
+      dh = Math.max(0, Math.min(dh, hi - maxEnd));
       shift([me].concat(after), dh);
-      if(dh > EPS) note = mins(dh) ? dur(mins(dh)) + ' free before it' + (after.length ? ' · ' + plural(after.length, 'block', 'blocks') + ' after it move too' : '') : '';
+      if(dh > EPS) note = dur(mins(dh)) + ' free before it' + (after.length ? ' · ' + plural(after.length, 'block', 'blocks') + ' after it move too' : '');
+      if(dh > EPS && maxEnd + dh >= DAY1 - EPS) note += ' · the day ends at 11 pm';
       return { p:out, d:dh, note:note };
     }
-    var before = B.filter(function(x, j){ return j < i; });
-    var prevEnd = before.reduce(function(m, x){ return Math.max(m, endOf(x)); }, 0), room = Math.max(0, me.s - prevEnd);
-    var want = me.s + dh, jump = before.filter(function(x){ return (x.s + endOf(x)) / 2 > want && x.s < me.s - EPS; });
+    var prevEnd = before.reduce(function(m, x){ return Math.max(m, endOf(x)); }, lo), room = Math.max(0, me.s - prevEnd);
+    var wall = before.reduce(function(m, x){ return isSchool(x.b) ? Math.max(m, endOf(x)) : m; }, -1);
+    var want = me.s + dh, jump = before.filter(function(x){ return !isSchool(x.b) && x.s >= wall - EPS && (x.s + endOf(x)) / 2 > want && x.s < me.s - EPS; });
     if(!jump.length){
-      dh = Math.max(dh, -room, -me.s);
+      dh = Math.max(dh, -room);
       shift([me].concat(after), dh);
       if(dh < -EPS) note = after.length ? plural(after.length, 'block', 'blocks') + ' after it move too' : '';
+      if(want < me.s + dh - 2 / 60) note = (note ? note + ' · ' : '') + 'it can’t start before ' + (wall > 0 && wall >= prevEnd - EPS ? 'school ends' : prevEnd <= DAY0 + EPS ? '5 am' : at(prevEnd));
       return { p:out, d:dh, note:note };
     }
     // swap: it goes where the first jumped block started; those blocks follow straight after it
     var at0 = jump.reduce(function(m, x){ return Math.min(m, x.s); }, 99), len = me.e === null ? .25 : me.e - me.s;
     out[me.id] = { s:at0, e:me.e === null ? null : at0 + len };
-    shift(jump, at0 + len - jump.reduce(function(m, x){ return Math.min(m, x.s); }, 99));
+    shift(jump, len);
     note = 'Goes before ' + (jump[0].b.name || 'the block above');
     return { p:out, d:at0 - me.s, note:note, swap:true };
   }
@@ -1545,7 +1570,7 @@
       DR.room = document.createElement('div'); DR.room.className = 'room'; DR.box.appendChild(DR.room);
     }
     e.preventDefault();
-    var t = Ty(e.clientY - DR.box.getBoundingClientRect().top), dh = Math.round((t - DR.t0) * 12) / 12;
+    var dh = Math.round(dy / PPH * 12) / 12;
     if(DR.mode === 'ghost'){
       var g = DR.base[0], len = g.e === null ? 0 : g.e - g.s, ns = Math.max(0, Math.min(g.s + dh, (g.e === null ? LAST : 24 - len)));
       DR.plan = { p:{ _ghost:{ s:ns, e:g.e === null ? null : ns + len } }, note:'' };
@@ -1721,7 +1746,16 @@
         + '<div class="nm"><b>' + esc((b.icon ? b.icon + ' ' : '') + (b.name || 'New block')) + '</b>' + (tasks ? '<div class="chips">' + tasks + '</div>' : (brk ? '<div style="color:var(--mute);font-size:12.5px">' + (b.type === 'break' ? 'Break' : 'School time') + '</div>' : '')) + warn + '</div>'
         + '<div>' + (pts ? '<span class="num" style="font-size:17px">' + pts + '</span> <span style="color:var(--mute);font-size:12px">pts</span>' : '') + '</div></button>';
     };
-    var rows = '';
+    var noSchool = which() === 'weekday' && !list.some(isSchool), named = noSchool ? list.filter(function(b){ return /school/i.test(b.name || '') && b.type !== 'break'; })[0] : null;
+    var schoolRow = !noSchool ? '' : named
+      ? '<div class="schmiss"><span class="si">🏫</span><span><b>“' + esc(named.name) + '” is a normal block</b><small>Make it school time, so the tasks after it open only when school ends and ' + esc(first()) + ' can’t tick them during school.</small></span><button class="btn dark sm" data-pz="tmkschool" data-id="' + esc(named.id) + '">Make it school time</button></div>'
+      : '<div class="schmiss"><span class="si">🏫</span><span><b>School time is missing</b><small>Every school day has it. Tasks after it open when school ends, so ' + esc(first()) + ' can’t tick them during school.</small></span><button class="btn dark sm" data-pz="tschool">Add school time</button></div>';
+    // a day that starts in the middle of the night is almost always a slip — offer to move it all back
+    if(R.items.length && R.first < DAY0 - EPS){
+      var to = which() === 'weekend' ? 7 : 6;
+      schoolRow = '<div class="schmiss early"><span class="si">⏰</span><span><b>The day starts at ' + at(R.first) + '</b><small>That’s probably a slip. Move every block later together, keeping the same order and lengths, so the day starts at ' + at(to) + '.</small></span><button class="btn dark sm" data-pz="tshiftday" data-v="' + to + '">Start the day at ' + at(to) + '</button></div>' + schoolRow;
+    }
+    var rows = schoolRow;
     list.forEach(function(b){
       var g = R.gapAt[b.id];
       if(g) rows += '<button class="gaprow" data-pz="tgap" data-s="' + g.s + '" data-e="' + g.e + '"><span>⏱</span><span><b>' + dur(mins(g.e - g.s)) + ' not planned</b> · ' + at(g.s) + ' to ' + at(g.e) + '</span><span class="go">+ Add a block here</span></button>';
@@ -1745,7 +1779,7 @@
         + '<div style="color:var(--mute);font-size:13.5px;margin-top:3px">Tap any block to change it, add or remove tasks, and check both the school day and holiday timetables. When it suits ' + esc(first()) + '’s routine, save your changes — or keep it as it is.</div></div>'
         + '<button class="btn dark" data-pz="ttkeep"' + (PZ.busy ? ' disabled' : '') + '>Keep the suggested timetable</button></div>';
     var main = list.length ? '<div class="card tt">' + rows + '</div>'
-      : '<div class="card ttempty"><div class="eyebrow">Start here</div><h2>Let’s build ' + esc(first()) + '’s ' + (which() === 'weekend' ? 'holiday' : 'school day') + '</h2>'
+      : '<div class="card ttempty">' + schoolRow + '<div class="eyebrow">Start here</div><h2>Let’s build ' + esc(first()) + '’s ' + (which() === 'weekend' ? 'holiday' : 'school day') + '</h2>'
         + '<p>Pick the first block. Each new block starts where the last one ends, so you never have to work out the times. You can also tap a time on the left.</p>'
         + '<div class="tpl big">' + TPL.map(function(T){ return '<button data-pz="tnewtpl" data-v="' + T[0] + '"><span>' + T[1] + '</span>' + esc(T[2]) + '</button>'; }).join('') + '</div>'
         + '<button class="lnk b" data-pz="tdefault" style="margin-top:14px">Or start from the suggested timetable for ' + esc(window.niyamChildClass || 'this class') + '</button></div>';
@@ -2036,6 +2070,18 @@
     if(act === 'tbadd'){ var sl = defaultSlot(); newBlock(sl[0], sl[1], sl[2]); return; }
     if(act === 'tnewtpl'){ var sl2 = defaultSlot(); newBlock(sl2[0], sl2[1], sl2[2], v); return; }
     if(act === 'tgap'){ newBlock(parseFloat(b.getAttribute('data-s')), parseFloat(b.getAttribute('data-e')), true); return; }
+    if(act === 'tschool'){ var sb = schoolBlock(), st = times(sb); PZ.tdraft = sb; sb._s = st.s; sb._e = st.e; PZ.tnew = true; PZ.terr = ''; PZ.topen = -1; render(); return; }
+    if(act === 'tmkschool'){ var mk = PZ.T.weekday.filter(function(x){ return x.id === id; })[0]; if(mk){ PZ._undo = null; mk.type = 'locked-until-3pm'; mk.activities = []; if(!mk.icon) mk.icon = '🏫'; ttSaveAll('“' + (mk.name || 'School Time') + '” is now school time'); } return; }
+    if(act === 'tshiftday'){
+      var SL = PZ.T[which()], R0 = check(SL), sh2 = num(v) - R0.first, endMax = 0;
+      SL.forEach(function(o){ var to2 = times(o); if(to2.s !== null) endMax = Math.max(endMax, (to2.e === null ? to2.s : to2.e) + sh2); });
+      if(endMax > 24){ toast('That would push the day past midnight — please fix the times by hand.'); return; }
+      var before2 = clone(SL);
+      SL.forEach(function(o){ var to2 = times(o); if(to2.s === null) return; setTimes(o, to2.s + sh2, to2.e === null ? null : to2.e + sh2); });
+      PZ.T[which()] = byTime(SL); PZ.tdraft = null;
+      PZ._undo = { w:which(), list:before2, name:'the day' };
+      ttSaveKeep('The whole day moved ' + dur(mins(sh2)) + ' later — it now starts at ' + at(num(v))); return;
+    }
     if(act === 'thow'){ tRead(); var hi = num(b.getAttribute('data-i')); PZ.topen = PZ.topen === hi ? -1 : hi; render(); return; }
     if(act === 'ttyp'){ tRead(); var ta = PZ.tdraft.activities[num(b.getAttribute('data-i'))]; if(ta){ setActType(ta, v); PZ.topen = -1; } render(); return; }
     if(act === 'tlink'){ tRead(); var tl2 = PZ.tdraft.activities[num(b.getAttribute('data-i'))]; if(tl2) setActType(tl2, 'link'); render(); return; }
@@ -2095,7 +2141,7 @@
       ttSaveAll((PZ.tnew ? 'Block added' : 'Block saved') + (Ov ? ' — it overlaps ' + (Ov[0].b.name || 'another block') + ', marked in red so you can fix it later' : '')); return;
     }
     if(act === 'tbdel'){
-      if(!confirm('Delete “' + (PZ.tdraft.name || 'this block') + '” from the ' + (which() === 'weekend' ? 'holiday' : 'school day') + ' timetable?')) return;
+      if(!confirm(PZ.tdraft.type === 'locked-until-3pm' && which() === 'weekday' ? 'Delete school time?\n\nWithout it, the app doesn’t know when school ends, so the afternoon tasks are open during school. You can add it back any time.' : 'Delete “' + (PZ.tdraft.name || 'this block') + '” from the ' + (which() === 'weekend' ? 'holiday' : 'school day') + ' timetable?')) return;
       var did = PZ.tdraft.id; PZ.T[which()] = PZ.T[which()].filter(function(x){ return x.id !== did; });
       ttSaveAll('Block deleted'); return;
     }
