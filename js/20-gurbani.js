@@ -25,12 +25,55 @@
     document.head.appendChild(l);
     var s = document.createElement('style'); s.id = 'gb-css';
     s.textContent = ''
-    + '#tab-geeta.sw-gb>*:not(#sw-doors):not(#gb-root):not(#gb-modal){display:none!important}#tab-geeta:not(.sw-gb)>#gb-root{display:none}'
-    + '#sw-doors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}'
-    + '#sw-doors button{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid #E7DDC8;background:#FFFDF8;border-radius:18px;padding:12px 14px;cursor:pointer;font:inherit;color:#1D2333;transition:all .2s}'
-    + '#sw-doors button i{font-style:normal;font-size:26px;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#F6EEDC;flex:none}'
-    + '#sw-doors button b{display:block;font-size:15px;font-weight:900}#sw-doors button small{display:block;font-size:12px;font-weight:700;color:#7A7466;margin-top:1px}'
-    + '#sw-doors button.on{border-color:#C8922E;background:linear-gradient(135deg,#FFF6E0,#FFFDF6);box-shadow:0 0 0 3px rgba(242,201,100,.25)}'
+    + '#tab-geeta.sw-home>*:not(#sw-home){display:none!important}#tab-geeta:not(.sw-home)>#sw-home{display:none!important}#tab-geeta.sw-gita>#gb-root{display:none!important}'
+    + '#tab-geeta.sw-gb>*:not(#sw-bar):not(#gb-root){display:none!important}#tab-geeta.sw-in>*{animation:swIn .6s ease both}'
+    + '@keyframes swIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes swUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}'
+    + '@keyframes swRise{0%{transform:translate(0,0) scale(var(--s));opacity:0}12%{opacity:.95}85%{opacity:.6}100%{transform:translate(26px,-380px) scale(var(--s));opacity:0}}'
+    + '@keyframes swGlow{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.08);opacity:1}}@keyframes swFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-7px)}}'
+    + '@keyframes swShine{from{transform:translateX(-120%)}to{transform:translateX(120%)}}@keyframes swBurst{to{transform:translate(-50%,-50%) scale(70);opacity:0}}@keyframes swEq{0%,100%{height:4px}50%{height:13px}}'
+    + '#tab-geeta #sw-home,#tab-geeta #sw-home *,#tab-geeta #sw-bar,#tab-geeta #sw-bar *{font-family:Nunito,system-ui,sans-serif;box-sizing:border-box}'
+    + '#tab-geeta #sw-home .ser,#tab-geeta #sw-bar .ser{font-family:Fraunces,Georgia,serif;font-weight:600}#tab-geeta #sw-home .gm,#tab-geeta #sw-bar .gm{font-family:"Noto Serif Gurmukhi",serif}#tab-geeta #sw-home .hi,#tab-geeta #sw-bar .hi{font-family:"Tiro Devanagari Hindi",serif}'
+    + '#sw-home{max-width:1180px;margin:0 auto;color:#1D2333}'
+    + '#sw-home .sw-sky{position:relative;overflow:hidden;border-radius:32px;padding:48px 46px 104px;color:#fff;background:linear-gradient(172deg,#0C1236 0%,#262062 36%,#6E3A79 62%,#D9745E 84%,#F4B55E 100%);box-shadow:0 20px 50px rgba(30,20,80,.28)}'
+    + '#sw-home .sun{position:absolute;right:9%;bottom:-120px;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle,#FFF0C2 0%,#FFD27A 30%,rgba(255,180,90,.35) 55%,transparent 70%);animation:swGlow 7s ease-in-out infinite}'
+    + '#sw-home .sparks i{position:absolute;bottom:-8px;width:5px;height:5px;border-radius:50%;background:#FFE7A8;box-shadow:0 0 10px 2px rgba(255,214,130,.8);animation:swRise linear infinite}'
+    + '#sw-home .sw-head{position:relative;z-index:2;max-width:580px}#sw-home .sw-head>*{animation:swUp .9s both}#sw-home .sw-head>*:nth-child(2){animation-delay:.08s}#sw-home .sw-head>*:nth-child(3){animation-delay:.16s}#sw-home .sw-head>*:nth-child(4){animation-delay:.24s}'
+    + '#sw-home .ey{font-size:12px;font-weight:900;letter-spacing:.24em;text-transform:uppercase;color:#F7D27A}'
+    + '#sw-home h1{font-size:56px;line-height:1.02;margin:8px 0 8px;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.25)}'
+    + '#sw-home .sub{display:flex;gap:10px;align-items:center;font-size:19px;color:#FFE7B8}#sw-home .sub b{opacity:.6}'
+    + '#sw-home .sw-head p{font-size:16px;line-height:1.6;font-weight:600;color:rgba(255,255,255,.88);margin:14px 0 0}'
+    + '#sw-home .lotus{position:absolute;left:auto;right:calc(9% + 45px);bottom:84px;width:120px;transform:translateX(-50%);animation:swFloat 6s ease-in-out infinite;filter:drop-shadow(0 6px 18px rgba(255,150,180,.45));z-index:1}'
+    + '#sw-home .sw-paths{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:-62px 24px 0;position:relative;z-index:3}'
+    + '#sw-home .sw-card{position:relative;overflow:hidden;border:0;padding:0;margin:0;text-align:left;border-radius:28px;cursor:pointer;color:#fff;font:inherit;display:flex;flex-direction:column;box-shadow:0 20px 44px rgba(16,20,60,.24);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s;animation:swUp .9s var(--d) both;-webkit-tap-highlight-color:transparent}'
+    + '#sw-home .sw-card.gita{background:linear-gradient(180deg,#0E4A5A,#0A2440)}#sw-home .sw-card.gb{background:linear-gradient(180deg,#1C2A62,#0E1534)}'
+    + '#sw-home .sw-card:hover{transform:translateY(-8px);box-shadow:0 30px 64px rgba(16,20,60,.34)}#sw-home .sw-card.gita:hover{box-shadow:0 30px 64px rgba(14,74,90,.45),0 0 0 2px #F2C964}#sw-home .sw-card.gb:hover{box-shadow:0 30px 64px rgba(28,42,98,.45),0 0 0 2px #F2C964}'
+    + '#sw-home .sw-card.chosen{transform:scale(.97)}'
+    + '#sw-home .pic{height:230px;overflow:hidden;position:relative;background:#0E1634}#sw-home .pic img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.03);transition:transform 7s ease}#sw-home .sw-card:hover .pic img{transform:scale(1.14)}'
+    + '#sw-home .gita .pic img{object-position:62% 30%}#sw-home .gb .pic img{object-position:28% 58%}'
+    + '#sw-home .pic:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 45%,var(--c) 100%)}#sw-home .gita{--c:#0E4A5A}#sw-home .gb{--c:#1C2A62}'
+    + '#sw-home .shine{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.22) 46%,transparent 60%);transform:translateX(-120%);animation:swShine 1.6s calc(var(--d) + 1s) ease both}#sw-home .sw-card:hover .shine{animation:swShine 1.1s ease}'
+    + '#sw-home .body{position:relative;z-index:2;padding:4px 24px 24px;margin-top:-34px;display:flex;flex-direction:column;flex:1}'
+    + '#sw-home .tag{align-self:flex-start;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:4px 11px;backdrop-filter:blur(6px);margin-bottom:10px}'
+    + '#sw-home .sc{font-size:24px;color:#F7D27A;line-height:1.3}#sw-home .sw-card h2{font-size:34px;margin:0;color:#fff;line-height:1.1}'
+    + '#sw-home .sw-card p{font-size:14.5px;line-height:1.55;font-weight:600;color:rgba(255,255,255,.84);margin:8px 0 0}'
+    + '#sw-home blockquote{margin:16px 0 0;padding:12px 14px;border-left:3px solid #F2C964;background:rgba(255,255,255,.07);border-radius:0 14px 14px 0}#sw-home blockquote span{display:block;font-size:19px;color:#FFE7A8}#sw-home blockquote small{display:block;font-size:13px;font-weight:700;color:rgba(255,255,255,.8);margin-top:2px}'
+    + '#sw-home .pr{margin:auto 0 18px;padding-top:16px}#sw-home .pr .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}#sw-home .pr .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F7D27A,#E9A23B);min-width:7px}#sw-home .pr span{display:block;font-size:12.5px;font-weight:800;color:rgba(255,255,255,.78);margin-top:6px}'
+    + '#sw-home .go{align-self:flex-start;margin-top:auto;display:inline-flex;gap:8px;align-items:center;background:linear-gradient(135deg,#F9DA8B,#E9A23B);color:#2A1A00;font-weight:900;border-radius:99px;padding:12px 20px;font-size:15px;box-shadow:0 8px 20px rgba(233,162,59,.35)}#sw-home .go b{transition:transform .3s}#sw-home .sw-card:hover .go b{transform:translateX(5px)}'
+    + '#sw-home .burst{position:absolute;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#FFF8E0,rgba(255,214,120,.7) 40%,transparent 70%);transform:translate(-50%,-50%) scale(0);animation:swBurst .6s ease-out forwards;z-index:6;pointer-events:none}'
+    + '#sw-home .sw-values{margin:34px 24px 8px}#sw-home .vh{text-align:center}#sw-home .vh .ey{color:#C8922E}#sw-home .vh h3{font-size:26px;margin:4px 0 16px;color:#1D2333}'
+    + '#sw-home .vg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#sw-home .v{background:#FFFDF8;border:1px solid #ECE3D2;border-radius:20px;padding:16px;animation:swUp .8s var(--d) both;transition:transform .3s,box-shadow .3s}#sw-home .v:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(60,40,10,.1)}'
+    + '#sw-home .v i{font-style:normal;font-size:28px;display:block}#sw-home .v b{display:block;font-size:16px;font-weight:900;margin-top:6px}#sw-home .v span{display:block;font-size:13.5px;font-weight:700;color:#6A6F80;margin-top:2px;line-height:1.4}'
+    + '#sw-home .tip{margin:16px auto 0;text-align:center;background:linear-gradient(90deg,#FFF4DC,#FFEFD6);border:1px solid #F0DDB2;color:#6B4A12;border-radius:18px;padding:12px 16px;font-weight:800;font-size:14px;max-width:640px}'
+    + '#sw-bar{display:flex;align-items:center;gap:10px;margin:0 auto 14px;padding:10px 12px;border-radius:22px;color:#fff;max-width:1180px;box-shadow:0 10px 26px rgba(16,20,60,.18)}#sw-bar.gita{background:linear-gradient(120deg,#0E4A5A,#0A2440)}#sw-bar.gb{background:linear-gradient(120deg,#1C2A62,#0E1534);max-width:900px}'
+    + '#sw-bar button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;border-radius:99px;padding:8px 14px;font-weight:900;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background .2s}#sw-bar button:hover{background:rgba(255,255,255,.22)}'
+    + '#sw-bar .nm{flex:1;text-align:center;font-weight:900;font-size:16px;line-height:1.2}#sw-bar .nm .gm,#sw-bar .nm .hi{color:#F7D27A;margin-right:4px}#sw-bar .nm small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.7;font-weight:800}'
+    + '#sw-bar .mu.on{background:linear-gradient(135deg,#F9DA8B,#E9A23B);color:#2A1A00;border-color:transparent}#sw-bar .eq{display:inline-flex;gap:2px;align-items:flex-end;height:13px}#sw-bar .eq i{width:3px;height:4px;background:#2A1A00;border-radius:2px;animation:swEq .9s ease-in-out infinite}#sw-bar .eq i:nth-child(2){animation-delay:.2s}#sw-bar .eq i:nth-child(3){animation-delay:.4s}#sw-bar .eq i:nth-child(4){animation-delay:.1s}'
+    + '@media(max-width:1000px){#sw-home .lotus{display:none}}'
+    + '@media(max-width:760px){#sw-home .sw-sky{padding:32px 22px 92px;border-radius:26px}#sw-home h1{font-size:40px}#sw-home .sub{font-size:16px}#sw-home .sw-head p{font-size:14.5px}#sw-home .sun{width:240px;height:240px;bottom:-100px;right:-30px}#sw-home .lotus{display:none}'
+    +   '#sw-home .sw-paths{grid-template-columns:1fr;gap:18px;margin:-58px 10px 0}#sw-home .pic{height:170px}#sw-home .sw-card p{display:none}#sw-home .sw-card h2{font-size:30px}#sw-home .body{padding:4px 20px 20px}'
+    +   '#sw-home .sw-values{margin:28px 6px 6px}#sw-home .vg{grid-template-columns:1fr 1fr;gap:10px}#sw-home .v{padding:13px}#sw-home .vh h3{font-size:22px}'
+    +   '#sw-bar{border-radius:18px;padding:8px}#sw-bar button{padding:7px 10px;font-size:12.5px}#sw-bar .nm{font-size:14px}#sw-bar .nm small{display:none}}'
+    + '@media(prefers-reduced-motion:reduce){#sw-home *,#tab-geeta.sw-in>*{animation:none!important;transition:none!important}}'
     + '#tab-geeta #gb-root,#tab-geeta #gb-root *,#gb-modal,#gb-modal *{font-family:Nunito,system-ui,sans-serif;box-sizing:border-box}'
     + '#tab-geeta #gb-root .gm,#gb-modal .gm{font-family:"Noto Serif Gurmukhi",serif}#tab-geeta #gb-root .hi{font-family:"Tiro Devanagari Hindi",serif}'
     + '#tab-geeta #gb-root .ser,#gb-modal .ser{font-family:Fraunces,Georgia,serif;font-weight:600}'
@@ -86,7 +129,7 @@
     + '#gb-modal .row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E5DFD2;border-radius:14px;padding:10px 12px;margin-top:8px}#gb-modal .row .t{flex:1;font-weight:800;font-size:13.5px}#gb-modal .row .t small{display:block;font-weight:700;color:#7A7466;font-size:12px}'
     + '#gb-modal .row button{border:0;border-radius:11px;padding:8px 11px;font-weight:900;font-size:12.5px;cursor:pointer}#gb-modal .row .yes{background:#1F7A3A;color:#fff}#gb-modal .row .no{background:#F0ECE3;color:#4A4535}'
     + '#gb-modal .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#gb-modal .chips button{border:1.5px solid #E5DFD2;background:#fff;border-radius:10px;padding:6px 9px;font-size:12px;font-weight:800;color:#8A8576;cursor:pointer}#gb-modal .chips button.ok{background:#E6F4EA;border-color:#BFE3C9;color:#1F7A3A}'
-    + '@media(max-width:640px){#gb-root .hero{height:300px}#gb-root .hero img{object-position:16% 55%}#gb-root .hero .tx .gm{font-size:26px}#sw-doors{gap:8px}#sw-doors button{padding:9px 10px;gap:9px;border-radius:16px}#sw-doors button i{width:36px;height:36px;font-size:21px;border-radius:12px}#sw-doors button b{font-size:13.5px;line-height:1.2}#sw-doors button small{font-size:11px;line-height:1.25}}@media(max-width:400px){#sw-doors button small{display:none}}';
+    + '@media(max-width:640px){#gb-root .hero{height:300px}#gb-root .hero img{object-position:16% 55%}#gb-root .hero .tx .gm{font-size:26px}}';
     document.head.appendChild(s);
   }
 
@@ -159,7 +202,7 @@
       });
       var dt = d.date && d.date.gregorian ? d.date.gregorian : null;
       V.hk = { date:dt ? (dt.year + '-' + String(dt.month).padStart(2, '0') + '-' + String(dt.date).padStart(2, '0')) : today(), shabads:S };
-      try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('niyam_hukam_') === 0 && k !== key) localStorage.removeItem(k); }); localStorage.setItem(key, JSON.stringify(V.hk)); }catch(e){}
+      try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('niyam_hukam_') === 0 && k !== key) localStorage.removeItem(k); }); if(V.hk.date === today()) localStorage.setItem(key, JSON.stringify(V.hk)); }catch(e){}
     }).catch(function(){ V.hkErr = true; });
   }
   // the Rahao lines: the line with ਰਹਾਉ and the lines just before it, back to the last verse number
@@ -318,17 +361,207 @@
   async function onChange(e){
     if(e.target && e.target.id === 'gb-from' && V.parent){ var L = lv(); ST.from[L.key] = +e.target.value || 1; await changed(); }
   }
-  function scrollTop(){ var r = $('sw-doors'); if(r){ var y = r.getBoundingClientRect().top + window.scrollY - 70; if(window.scrollY > y) window.scrollTo(0, Math.max(0, y)); } }
+  function scrollTop(){ var r = $('sw-bar'); if(r){ var y = r.getBoundingClientRect().top + window.scrollY - 70; if(window.scrollY > y) window.scrollTo(0, Math.max(0, y)); } }
 
-  // ---------- the two doors on the Soul Work tab ----------
-  function door(){ try{ return localStorage.getItem('niyam_sw_door') || 'geeta'; }catch(e){ return 'geeta'; } }
-  function setDoor(d){
-    try{ localStorage.setItem('niyam_sw_door', d); }catch(e){}
-    var tab = $('tab-geeta'); if(!tab) return;
-    tab.classList.toggle('sw-gb', d === 'gurbani');
-    Array.prototype.forEach.call(document.querySelectorAll('#sw-doors button'), function(b){ b.classList.toggle('on', b.getAttribute('data-door') === d); });
-    if(d === 'gurbani') openGurbani();
+  // ======================================================================
+  // SOUL WORK — THE WAY OF LIFE
+  // Every time the child opens Soul Work they land here and choose a path:
+  // Bhagavad Gita or Gurbani. Each path plays its own soft music (made in
+  // the browser, so no recording and no licence): a flute over a tanpura in
+  // Raag Bhupali for the Gita, a harmonium over a tanpura for Gurbani.
+  // ======================================================================
+
+  // ---------- music ----------
+  var M = { ctx:null, out:null, on:false, kind:'', timer:null, stopAt:0, t:0 };
+  function musicPref(){ try{ return localStorage.getItem('niyam_sw_music') !== 'off'; }catch(e){ return true; } }
+  function setPref(on){ try{ localStorage.setItem('niyam_sw_music', on ? 'on' : 'off'); }catch(e){} }
+  function audio(){
+    if(M.ctx) return M.ctx;
+    var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null;
+    var c = M.ctx = new AC();
+    // a soft room: reverb made from fading noise
+    var len = Math.floor(c.sampleRate * 3.2), ir = c.createBuffer(2, len, c.sampleRate);
+    for(var ch = 0; ch < 2; ch++){ var d = ir.getChannelData(ch); for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    var rev = c.createConvolver(); rev.buffer = ir;
+    var comp = c.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3;
+    M.master = c.createGain(); M.master.gain.value = 0;
+    M.dry = c.createGain(); M.dry.gain.value = .8; M.wet = c.createGain(); M.wet.gain.value = .45;
+    M.bus = c.createGain();
+    M.bus.connect(M.dry); M.bus.connect(rev); rev.connect(M.wet);
+    M.dry.connect(M.master); M.wet.connect(M.master); M.master.connect(comp); comp.connect(c.destination);
+    return c;
   }
+  var hz = function(base, semi){ return base * Math.pow(2, semi / 12); };
+  // tanpura: four plucked strings, rich and slowly fading
+  function tanpura(t, f, vol){
+    var c = M.ctx, g = c.createGain(); g.connect(M.bus);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .04); g.gain.exponentialRampToValueAtTime(.0008, t + 4.6);
+    for(var n = 1; n <= 9; n++){
+      var o = c.createOscillator(), pg = c.createGain();
+      o.frequency.value = f * n * (1 + (Math.random() - .5) * .0016); o.type = 'sine';
+      pg.gain.setValueAtTime(1 / (n * 1.15), t); pg.gain.exponentialRampToValueAtTime(.0005, t + 4.6 / (1 + n * .22));
+      o.connect(pg); pg.connect(g); o.start(t); o.stop(t + 4.8);
+    }
+  }
+  // bansuri (flute): soft tone, a little breath, gentle vibrato and glides
+  function flute(t, f, dur, prev){
+    var c = M.ctx, g = c.createGain(), o = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain();
+    var vib = c.createOscillator(), vg = c.createGain();
+    o.type = 'sine'; o2.type = 'sine'; g2.gain.value = .12;
+    if(prev){ o.frequency.setValueAtTime(prev, t); o.frequency.exponentialRampToValueAtTime(f, t + .12); o2.frequency.setValueAtTime(prev * 2, t); o2.frequency.exponentialRampToValueAtTime(f * 2, t + .12); }
+    else { o.frequency.value = f; o2.frequency.value = f * 2; }
+    vib.frequency.value = 5.2; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * .006, t + Math.min(dur * .6, .8));
+    vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .09); g.gain.setValueAtTime(.15, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur + .25);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(M.bus);
+    // breath
+    var nb = c.createBuffer(1, c.sampleRate * .6, c.sampleRate), nd = nb.getChannelData(0); for(var i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    var ns = c.createBufferSource(), bp = c.createBiquadFilter(), ng = c.createGain(); ns.buffer = nb; bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = 2;
+    ng.gain.setValueAtTime(.025, t); ng.gain.exponentialRampToValueAtTime(.0005, t + .5); ns.connect(bp); bp.connect(ng); ng.connect(M.bus);
+    [o, o2, vib].forEach(function(x){ x.start(t); x.stop(t + dur + .4); }); ns.start(t); ns.stop(t + .6);
+  }
+  // harmonium: warm reeds, slightly detuned, through a soft filter
+  function reed(t, f, dur, vol){
+    var c = M.ctx, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500; lp.Q.value = .4;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .14); g.gain.setValueAtTime(vol, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + .35);
+    [-4, 0, 4].forEach(function(ct){ var o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f * Math.pow(2, ct / 1200); o.connect(lp); o.start(t); o.stop(t + dur + .4); });
+    var sq = c.createOscillator(), sg = c.createGain(); sq.type = 'square'; sq.frequency.value = f / 2; sg.gain.value = .25; sq.connect(sg); sg.connect(lp); sq.start(t); sq.stop(t + dur + .4);
+    lp.connect(g); g.connect(M.bus);
+  }
+  // a small temple bell for the Gita door
+  function bell(t){
+    var c = M.ctx; [[1, .5], [2.76, .22], [5.4, .12], [8.93, .06]].forEach(function(p){
+      var o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880 * p[0]; o.type = 'sine';
+      g.gain.setValueAtTime(p[1] * .35, t); g.gain.exponentialRampToValueAtTime(.0004, t + 3.5 / p[0] + .6); o.connect(g); g.connect(M.bus); o.start(t); o.stop(t + 4.2);
+    });
+  }
+  // the melodies: phrases of [semitones from Sa, beats]
+  var GITA = [ // Raag Bhupali: Sa Re Ga Pa Dha
+    [[4,1],[2,.5],[0,1.5],[-3,1],[0,2.5]], [[0,.5],[2,.5],[4,1],[7,1.5],[4,.5],[2,2.5]], [[7,1],[9,1],[12,2],[9,.5],[7,2]],
+    [[4,.5],[7,.5],[9,1],[7,.5],[4,.5],[2,1],[0,2.5]], [[12,1.5],[9,.5],[7,1],[4,1],[2,.5],[4,2.5]], [[-3,1],[0,1],[2,1],[4,3]],
+    [[9,.5],[12,.5],[14,1.5],[12,.5],[9,1],[7,2.5]], [[2,1],[4,.5],[2,.5],[0,1],[-3,.5],[-5,1],[-3,.5],[0,3]] ];
+  var GURBANI = [ // a calm Bilaval-like melody, as a harmonium would play a shabad tune
+    [[0,1],[2,1],[4,1],[5,1],[4,2],[2,2]], [[4,1],[5,1],[7,2],[9,1],[7,1],[5,1],[4,3]], [[7,1],[9,1],[11,1],[12,3],[11,1],[9,1],[7,2]],
+    [[5,1],[4,1],[2,1],[0,2],[-1,1],[0,3]], [[0,1],[4,1],[7,2],[5,1],[4,1],[2,1],[0,3]], [[7,2],[5,1],[4,1],[5,1],[4,1],[2,1],[0,3]] ];
+  function schedule(){
+    if(!M.on || !M.ctx) return;
+    var c = M.ctx, now = c.currentTime;
+    if(Date.now() > M.stopAt){ musicStop(true); return; }   // rests itself after a few minutes
+    while(M.t < now + 3){
+      var gita = M.kind === 'gita', base = gita ? 146.83 : 130.81, ph = (gita ? GITA : GURBANI)[Math.floor(Math.random() * (gita ? GITA : GURBANI).length)];
+      var beat = gita ? .78 : .62, t = M.t, prev = null, len = 0;
+      ph.forEach(function(n){ len += n[1] * beat; });
+      // tanpura under the whole phrase: Pa Sa' Sa' Sa
+      for(var k = 0, tt = t; tt < t + len + beat * 2; k++, tt += 1.15) tanpura(tt, hz(base, [7, 12, 12, 0][k % 4]) / 2, gita ? .05 : .04);
+      if(!gita) reed(t, base, len + beat * 2, .018), reed(t, hz(base, 7), len + beat * 2, .012);   // the harmonium's held Sa and Pa
+      ph.forEach(function(n){
+        var f = hz(base * (gita ? 4 : 2), n[0]), d = n[1] * beat;
+        if(gita) flute(t, f, d, prev); else reed(t, f, d * .95, .05);
+        prev = f; t += d;
+      });
+      M.t = t + beat * (1.5 + Math.random() * 2);   // a breath between phrases
+    }
+  }
+  function musicStart(kind){
+    M.kind = kind; if(!musicPref()) { bar(); return; }
+    var c = audio(); if(!c) return;
+    if(c.state === 'suspended') c.resume();
+    clearInterval(M.timer); M.on = true; M.stopAt = Date.now() + 4 * 60 * 1000;
+    var now = c.currentTime;
+    M.master.gain.cancelScheduledValues(now); M.master.gain.setValueAtTime(M.master.gain.value, now); M.master.gain.linearRampToValueAtTime(.9, now + 2.5);
+    M.t = now + .3;
+    if(kind === 'gita') bell(now + .05);
+    schedule(); M.timer = setInterval(schedule, 700);
+    bar();
+  }
+  function musicStop(rest){
+    clearInterval(M.timer); M.on = false;
+    if(M.ctx){ var now = M.ctx.currentTime; M.master.gain.cancelScheduledValues(now); M.master.gain.setValueAtTime(M.master.gain.value, now); M.master.gain.linearRampToValueAtTime(0, now + (rest ? 3 : 1)); M.t = now + (rest ? 3.2 : 1.2); }
+    bar();
+  }
+  document.addEventListener('visibilitychange', function(){ if(document.hidden && M.on) musicStop(); });
+
+  // ---------- the landing page ----------
+  function geetaCount(){ var m = String(($('geeta-master-lbl') || {}).textContent || '').match(/(\d+)\s*\/\s*(\d+)/); return m ? [+m[1], +m[2]] : [0, 30]; }
+  function sparks(n){ var h = ''; for(var i = 0; i < n; i++) h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;animation-delay:-' + (Math.random() * 14).toFixed(1) + 's;animation-duration:' + (10 + Math.random() * 10).toFixed(1) + 's;--s:' + (.5 + Math.random()).toFixed(2) + '"></i>'; return h; }
+  function lotus(){
+    return '<svg viewBox="0 0 120 70" aria-hidden="true"><defs><linearGradient id="swl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3EC"/><stop offset="1" stop-color="#F59AB8"/></linearGradient></defs>'
+      + '<path d="M60 64 C40 60 18 50 6 36 C26 34 46 44 60 64Z" fill="url(#swl)" opacity=".75"/><path d="M60 64 C80 60 102 50 114 36 C94 34 74 44 60 64Z" fill="url(#swl)" opacity=".75"/>'
+      + '<path d="M60 64 C44 54 34 36 36 16 C50 26 58 44 60 64Z" fill="url(#swl)"/><path d="M60 64 C76 54 86 36 84 16 C70 26 62 44 60 64Z" fill="url(#swl)"/>'
+      + '<path d="M60 64 C52 48 52 26 60 6 C68 26 68 48 60 64Z" fill="#FFF1F5"/></svg>';
+  }
+  function home(){
+    var el = $('sw-home'); if(!el) return;
+    if(!ST) load(); var g = geetaCount(), nm = first();
+    var L = LEVELS ? lv() : null, gd = L ? countDone(L) : 0;
+    el.innerHTML = ''
+      + '<div class="sw-sky"><div class="sun"></div><div class="sparks">' + sparks(26) + '</div>'
+      + '<div class="sw-head"><div class="ey">Soul Work</div><h1 class="ser">The Way of Life</h1>'
+      + '<div class="sub"><span class="hi">जीवन का मार्ग</span><b>·</b><span class="gm">ਜੀਵਨ ਦਾ ਰਾਹ</span></div>'
+      + '<p>Some lessons are not for exams. They are for life — how to be truthful, brave, kind and calm. '
+      + 'These words are hundreds and thousands of years old, and they still show the way.' + (nm ? ' Choose your path today, ' + esc(nm) + '.' : ' Choose your path today.') + '</p></div>'
+      + '<div class="lotus">' + lotus() + '</div></div>'
+      + '<div class="sw-paths">'
+      +   '<button class="sw-card gita" data-sw="gita" style="--d:.15s"><div class="pic"><img src="Krishna_2.PNG" alt="Sri Krishna and Arjuna at Kurukshetra" onerror="this.remove()"></div><span class="shine"></span>'
+      +     '<div class="body"><div class="tag">🪈 Plays soft flute</div><div class="sc hi">श्रीमद्भगवद्गीता</div><h2 class="ser">Bhagavad Gita</h2>'
+      +     '<p>Sri Krishna’s words to Arjuna at Kurukshetra — how to stay brave and do your duty, even when life is hard.</p>'
+      +     '<blockquote><span class="hi">कर्मण्येवाधिकारस्ते</span><small>Do your best — and let go of worrying about the result.</small></blockquote>'
+      +     '<div class="pr"><div class="bar"><i style="width:' + Math.round(g[0] / (g[1] || 30) * 100) + '%"></i></div><span>' + g[0] + ' of ' + g[1] + ' shlokas mastered</span></div>'
+      +     '<span class="go">Walk with Sri Krishna <b>→</b></span></div></button>'
+      +   '<button class="sw-card gb" data-sw="gurbani" style="--d:.3s"><div class="pic"><img src="harmandir-sahib.jpg" alt="Sri Harmandir Sahib, Amritsar" onerror="this.remove()"></div><span class="shine"></span>'
+      +     '<div class="body"><div class="tag">🎵 Plays soft harmonium</div><div class="sc gm">ਗੁਰਬਾਣੀ</div><h2 class="ser">Gurbani</h2>'
+      +     '<p>The Guru’s words in Sri Guru Granth Sahib Ji — one Creator, truth, seva, and the courage to stand up for what is right.</p>'
+      +     '<blockquote><span class="gm">ਸਰਬੱਤ ਦਾ ਭਲਾ</span><small>May everyone, everywhere, be well.</small></blockquote>'
+      +     '<div class="pr"><div class="bar"><i style="width:' + (L ? Math.round(gd / L.parts.length * 100) : 0) + '%"></i></div><span>' + (L ? esc(L.name) + ' · ' + gd + ' of ' + L.parts.length + ' learned' : 'Three levels · from the first step to Gutka Sahib') + '</span></div>'
+      +     '<span class="go">Walk with the Guru’s words <b>→</b></span></div></button>'
+      + '</div>'
+      + '<div class="sw-values"><div class="vh"><div class="ey">What these paths teach</div><h3 class="ser">How to live, every single day</h3></div><div class="vg">'
+      + [['🕯️','Truth','Say what is true, even when it is hard.'],['🦁','Courage','Fear less. Do what is right.'],['💛','Kindness','No one is a stranger.'],
+         ['🤲','Seva','Help without wanting anything back.'],['🌊','A calm mind','Breathe, remember God, then act.'],['🌍','Good for all','Wish well for the whole world.']]
+        .map(function(v, i){ return '<div class="v" style="--d:' + (.45 + i * .07).toFixed(2) + 's"><i>' + v[0] + '</i><b>' + v[1] + '</b><span>' + v[2] + '</span></div>'; }).join('')
+      + '</div><div class="tip">🌅 Ten quiet minutes in the morning are enough. Learn a little, then try it out in your day.</div></div>';
+  }
+  // the bar at the top of each path: back to Soul Work, the path's name, music on/off
+  function bar(){
+    var b = $('sw-bar'); if(!b) return;
+    var gita = MODE === 'gita', on = M.on && M.kind === (gita ? 'gita' : 'gurbani');
+    b.className = gita ? 'gita' : 'gb';
+    b.innerHTML = '<button class="bk" data-sw="home">← Soul Work</button>'
+      + '<span class="nm">' + (gita ? '<span class="hi">गीता</span> Bhagavad Gita' : '<span class="gm">ਗੁਰਬਾਣੀ</span> Gurbani') + '<small>The way of life</small></span>'
+      + '<button class="mu' + (on ? ' on' : '') + '" data-sw="music" aria-label="Music on or off">' + (on ? '<span class="eq"><i></i><i></i><i></i><i></i></span> Music on' : '♪ Music off') + '</button>';
+  }
+
+  // ---------- which page is showing: home, gita or gurbani ----------
+  var MODE = 'home';
+  function setMode(m, fromClick){
+    var tab = $('tab-geeta'); if(!tab) return;
+    MODE = m;
+    tab.classList.remove('sw-home', 'sw-gita', 'sw-gb', 'sw-in');
+    tab.classList.add(m === 'home' ? 'sw-home' : m === 'gita' ? 'sw-gita' : 'sw-gb');
+    if(m === 'home'){ musicStop(); home(); if(!LEVELS) content().then(function(ok){ if(ok && !LEVELS){ LEVELS = window.NIYAM_GURBANI.levels; } if(MODE === 'home') home(); }); }
+    else {
+      void tab.offsetWidth; tab.classList.add('sw-in');
+      if(fromClick) musicStart(m === 'gita' ? 'gita' : 'gurbani'); else bar();
+      if(m === 'gurbani'){ V.view = 'home'; openGurbani(); }
+    }
+    bar();
+    var top = tab.getBoundingClientRect().top + window.scrollY - 80; if(window.scrollY > top) window.scrollTo({ top:Math.max(0, top), behavior:'smooth' });
+  }
+  function onSw(e){
+    var t = e.target.closest && e.target.closest('[data-sw]'); if(!t) return;
+    var a = t.getAttribute('data-sw');
+    if(a === 'home'){ setMode('home'); return; }
+    if(a === 'music'){ if(M.on){ setPref(false); musicStop(); } else { setPref(true); musicStart(MODE === 'gita' ? 'gita' : 'gurbani'); } return; }
+    if(a === 'gita' || a === 'gurbani'){
+      // a burst of light from where the child tapped, then the path opens
+      var r = t.getBoundingClientRect(), x = (e.clientX || r.left + r.width / 2) - r.left, y = (e.clientY || r.top + r.height / 2) - r.top;
+      var s = document.createElement('span'); s.className = 'burst'; s.style.left = x + 'px'; s.style.top = y + 'px'; t.appendChild(s);
+      t.classList.add('chosen'); if(M.ctx || true) audio();      // wake the audio inside the tap (phones need this)
+      if(M.ctx && M.ctx.state === 'suspended') M.ctx.resume();
+      setTimeout(function(){ t.classList.remove('chosen'); s.remove(); setMode(a, true); }, 520);
+    }
+  }
+
   async function openGurbani(){
     if(!ST) load();
     paint();
@@ -340,24 +573,28 @@
     if(!V.hk && !V.hkErr){ await hukam(); if(V.view !== 'step') { V.keep = true; paint(); } }
   }
   function mount(){
-    var tab = $('tab-geeta'); if(!tab || $('sw-doors')) return !!tab;
+    var tab = $('tab-geeta'); if(!tab || $('sw-home')) return !!tab;
     css();
-    var d = document.createElement('div'); d.id = 'sw-doors';
-    d.innerHTML = '<button data-door="geeta"><i>🪷</i><span><b>Bhagavad Gita</b><small>Sri Krishna’s words</small></span></button>'
-      + '<button data-door="gurbani"><i class="gm" style="font-family:\'Noto Serif Gurmukhi\',serif;color:#7A5313">ੴ</i><span><b>Gurbani</b><small>Guru Granth Sahib Ji</small></span></button>';
-    tab.insertBefore(d, tab.firstChild);
-    var r = document.createElement('div'); r.id = 'gb-root'; d.parentNode.insertBefore(r, d.nextSibling);
-    d.addEventListener('click', function(e){ var b = e.target.closest('button[data-door]'); if(b) setDoor(b.getAttribute('data-door')); });
+    var h = document.createElement('div'); h.id = 'sw-home';
+    var b = document.createElement('div'); b.id = 'sw-bar';
+    var r = document.createElement('div'); r.id = 'gb-root';
+    tab.insertBefore(r, tab.firstChild); tab.insertBefore(b, r); tab.insertBefore(h, b);
+    h.addEventListener('click', onSw); b.addEventListener('click', onSw);
     r.addEventListener('click', onClick);
     // the menu button and its label: "Soul Work"
-    Array.prototype.forEach.call(document.querySelectorAll('.nb[onclick*="geeta"]'), function(b){ b.setAttribute('data-td', '1'); b.innerHTML = '<i>🪷</i><span class="l">Soul Work</span><span class="s">Soul Work</span>'; });
-    setDoor(door());
+    Array.prototype.forEach.call(document.querySelectorAll('.nb[onclick*="geeta"]'), function(x){ x.setAttribute('data-td', '1'); x.innerHTML = '<i>🪷</i><span class="l">Soul Work</span><span class="s">Soul Work</span>'; });
+    setMode('home');
     return true;
   }
   function boot(){ if(!mount()) setTimeout(boot, 400); }
-  // progress may change from another device: reload it each time the tab opens
+  // every time Soul Work is opened, the child starts at the Way of Life and chooses a path;
+  // leaving Soul Work stops the music
   var _show = window.showTab;
-  if(typeof _show === 'function') window.showTab = function(id){ var r = _show.apply(this, arguments); if(id === 'geeta'){ load(); if(door() === 'gurbani') openGurbani(); } return r; };
+  if(typeof _show === 'function') window.showTab = function(id){
+    var r = _show.apply(this, arguments);
+    if(id === 'geeta'){ load(); setMode('home'); } else if(M.on) musicStop();
+    return r;
+  };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  window.niyamGurbani = { open:function(){ setDoor('gurbani'); }, state:function(){ return ST; } };
+  window.niyamGurbani = { open:function(){ setMode('gurbani', true); }, home:function(){ setMode('home'); }, state:function(){ return ST; } };
 })();
