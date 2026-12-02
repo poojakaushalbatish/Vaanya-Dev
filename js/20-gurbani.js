@@ -115,6 +115,32 @@
     + '#gb-root .how.sm{margin:0 0 12px}#gb-root .how.sm div{padding:8px 10px}#gb-root .how.sm i{width:24px;height:24px;font-size:12px}'
     + '#gb-root .all{margin-top:14px;background:#FFFDF8;border:1px solid #ECE3D2;border-radius:18px;padding:12px 16px}#gb-root .all summary{cursor:pointer;font-weight:900;font-size:14px;color:#26336B}'
     + '@media(max-width:700px){#gb-root .hero.home{height:230px}#gb-root .hero.home .tx{right:16px}#gb-root .hero.home .tx .gm{font-size:23px}#gb-root .lvb{left:12px;right:auto;top:12px;padding:8px 13px 9px}#gb-root .nw{flex-direction:column;align-items:stretch;gap:10px}#gb-root .nr{flex:none}#gb-root .how{grid-template-columns:1fr;gap:6px}#gb-root .how.sm{grid-template-columns:repeat(3,1fr)}#gb-root .how.sm span{display:none}}'
+    + '#gb-root.wide{max-width:1280px}#sw-bar.gb.wide{max-width:1280px}'
+    + '#gb-root .hero.home{height:150px}#gb-root .hero.home .tx{right:24px;bottom:16px}#gb-root .hero.home .tx .gm{font-size:30px}'
+    + '#gb-root .hkt{margin-top:14px;background:linear-gradient(160deg,#16224F,#0F1735);color:#fff;border-radius:22px;padding:18px 22px 20px;box-shadow:0 10px 26px rgba(14,22,52,.2);text-align:center}'
+    + '#gb-root .hkh .gm{display:block;font-size:22px;font-weight:700;color:#F2C964}#gb-root .hkh small{display:block;font-size:12px;font-weight:800;color:#B9C0DA;letter-spacing:.04em;margin-top:1px}'
+    + '#gb-root .hkb{margin:12px auto 0;max-width:1000px;font-size:20px;line-height:1.9;color:#FFF1CC;font-weight:600}#gb-root .hkb .hd{font-size:16px;color:#F2C964;line-height:1.6}'
+    + '#gb-root .hkgo{width:auto;display:inline-flex;margin:14px auto 0;padding:12px 22px}#gb-root .hkgo .gm{font-size:15px}'
+    + '#gb-root .g3{display:grid;grid-template-columns:250px minmax(0,1fr) 380px;gap:16px;margin-top:16px;align-items:start}'
+    + '#gb-root .lvcol{position:sticky;top:90px}#gb-root .lvc{background:#FFFDF8;border:1.5px solid #ECE3D2;border-radius:18px;padding:12px 12px 10px;margin-bottom:10px;cursor:pointer;transition:border-color .2s,box-shadow .2s}'
+    + '#gb-root .lvc:hover{border-color:#E2C88E;box-shadow:0 8px 20px rgba(60,40,10,.08)}#gb-root .lvc.on{border-color:#26336B;background:linear-gradient(160deg,#F3F5FF,#FFFDF8);box-shadow:0 0 0 3px rgba(38,51,107,.1)}'
+    + '#gb-root .lt{display:flex;align-items:center;gap:10px}#gb-root .lt>i{font-style:normal;flex:none;width:32px;height:32px;border-radius:50%;background:#F3EADA;color:#6B5530;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px}#gb-root .lvc.on .lt>i{background:#26336B;color:#fff}'
+    + '#gb-root .ln2{flex:1;min-width:0}#gb-root .ln2 b{display:block;font-size:17px;font-weight:700;color:#2A1D07;line-height:1.3}#gb-root .ln2 span{display:block;font-size:12.5px;font-weight:800;color:#6A6F80}'
+    + '#gb-root .ar{flex:none;width:28px;height:28px;border-radius:50%;background:#F3EADA;color:#6B5530;display:flex;align-items:center;justify-content:center;font-size:13px;transition:transform .25s}#gb-root .lvc:hover .ar,#gb-root .lvc.open .ar{transform:rotate(180deg)}'
+    + '#gb-root .lp .bar{height:6px;margin:9px 0 3px}#gb-root .lp small{font-size:11.5px;font-weight:800;color:#8A8576}'
+    + '#gb-root .more{max-height:0;overflow:hidden;transition:max-height .35s ease}#gb-root .lvc:hover .more,#gb-root .lvc.open .more{max-height:260px}'
+    + '#gb-root .more p{margin:8px 0 0;font-size:12.8px;font-weight:700;color:#3A4057;line-height:1.45}#gb-root .more .fr{font-size:12px;color:#8A8576}#gb-root .more .fr b{color:#1F7A3A}#gb-root .pick{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:900;color:#26336B}'
+    + '#gb-root .mid>.card{margin-top:12px}#gb-root .lvh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}#gb-root .lvh b{font-size:19px;color:#2A1D07}#gb-root .lvh span{font-weight:900;font-size:14px;color:#6A6F80}#gb-root .lvh .eb{font-size:11px}'
+    + '#gb-root .mid .now{margin-top:8px}#gb-root .mid .now .btn.big{margin-top:14px}#gb-root .mid .now .bar{margin-top:14px}'
+    + '#gb-root .flow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:12px}#gb-root .flow span{display:inline-flex;align-items:center;gap:6px;background:#F4F6FD;border:1px solid #DFE4F5;border-radius:99px;padding:5px 11px 5px 5px;font-size:12.5px;font-weight:900;color:#1D2333}#gb-root .flow i{font-style:normal;width:22px;height:22px;border-radius:50%;background:#26336B;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px}#gb-root .flow em{font-style:normal;color:#9AA0B8;font-weight:900}'
+    + '#gb-root .paath{position:sticky;top:90px;background:linear-gradient(180deg,#FFFBF1,#FFF4DC);border:1px solid #F0DDB2;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 110px)}'
+    + '#gb-root .pth{padding:14px 16px 10px;border-bottom:1px solid #F0DDB2;background:#FFF8E8}#gb-root .pth .tog{margin:8px 0 0}#gb-root .pth .tog button{padding:5px 10px;font-size:12px}'
+    + '#gb-root .pbody{overflow-y:auto;padding:6px 14px 18px;-webkit-overflow-scrolling:touch}#gb-root .pgt{text-align:center;font-size:20px;font-weight:700;color:#7A5313;margin-top:10px}#gb-root .pgn{text-align:center;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#B4782A;margin-bottom:4px}'
+    + '#gb-root .pp{position:relative;padding:6px 8px;border-radius:12px;margin:2px -4px}#gb-root .pp.tap{cursor:pointer}#gb-root .pp.tap:hover{background:#fff;box-shadow:0 0 0 1px #F0D49A}#gb-root .pp.cur{background:#fff;box-shadow:0 0 0 2px #F2C964}'
+    + '#gb-root .pl .gm{font-size:17.5px;font-weight:600;line-height:1.7;color:#2A1D07}#gb-root .pl .s{font-size:12px;color:#8A6A35;font-weight:700;font-style:italic;line-height:1.35;margin-bottom:3px}#gb-root .pl .s.hi{font-style:normal;font-size:13.5px}#gb-root .pl.hd{text-align:center}#gb-root .pl.hd .gm{font-size:15px;color:#8A6A35}'
+    + '#gb-root .pp .lk{display:none;font-size:11.5px;font-weight:900;color:#26336B;margin-top:2px}#gb-root .pp.tap:hover .lk,#gb-root .pp.cur .lk{display:block}'
+    + '@media(max-width:1180px){#gb-root .g3{grid-template-columns:240px minmax(0,1fr)}#gb-root .paath{grid-column:1 / -1;position:relative;top:0;max-height:620px}}'
+    + '@media(max-width:760px){#gb-root .hero.home{height:170px}#gb-root .hero.home .tx .gm{font-size:24px}#gb-root .hkt{padding:16px 14px}#gb-root .hkb{font-size:18px}#gb-root .hkgo{width:100%;flex-wrap:wrap}#gb-root .g3{grid-template-columns:1fr}#gb-root .lvcol{position:relative;top:0}#gb-root .paath{max-height:70vh}}'
     + '#gb-root .ln.cur{background:#fff;box-shadow:0 0 0 2px #F2C964}#gb-root .ln.hd{text-align:center}#gb-root .ln.hd .gm{font-size:16px;color:#8A6A35}#gb-root .ln.hd .s{font-size:12px}'
     + '#gb-root .tog{display:inline-flex;background:#F3EADA;border-radius:99px;padding:3px;margin:0 0 8px}#gb-root .tog button{border:0;background:none;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:99px;color:#7A6A4E;cursor:pointer}#gb-root .tog button.on{background:#fff;color:#1D2333;box-shadow:0 1px 3px rgba(0,0,0,.1)}'
     + '#gb-root .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}#gb-root .words div{background:#fff;border:1px solid #ECE3D2;border-radius:14px;padding:10px 12px}#gb-root .words b{display:block;font-size:13.5px}#gb-root .words span{font-size:12.5px;color:#6A6F80;font-weight:700;line-height:1.35;display:block}'
@@ -156,7 +182,7 @@
   }
   function cls(){ var c = String(window.niyamChildClass || '').match(/\d+/); return c ? +c[0] : 0; }
   function suggested(){ var c = cls(); return c >= 8 ? 'gutka' : c >= 6 ? 'japji' : 'pehla'; }
-  function lv(key){ return (LEVELS || []).filter(function(x){ return x.key === (key || ST.level || suggested()); })[0] || LEVELS[0]; }
+  function lv(key){ return (LEVELS || []).filter(function(x){ return x.key === (key || ST.level || 'pehla'); })[0] || LEVELS[0]; }
   function isDone(k, n){ return !!((ST.done[k] || {})[n]) || n < (ST.from[k] || 1); }
   function isReady(k, n){ return !!((ST.ready[k] || {})[n]) && !((ST.done[k] || {})[n]); }
   function nextStep(L){ var p = L.parts.filter(function(p){ return !isDone(L.key, p.n); })[0]; return p || null; }
@@ -246,47 +272,77 @@
   }
   // BaniDB marks the Mool Mantar as a heading; for a child it is the line to learn, not a heading
   function isHd(l){ return !!l.head && !/^ੴ ਸਤਿ ਨਾਮੁ/.test(l.g); }
-  function pageHome(){
-    var L = lv(), nx = nextStep(L), dn = countDone(L), pct = Math.round(dn / L.parts.length * 100), h = '', nm = first();
-    // the picture, the greeting, and the level button on top (Pooja, 2 Dec: choosing the level is its own clear button)
-    h += '<div class="hero home"><img src="harmandir-sahib.jpg" alt="Sri Harmandir Sahib, Amritsar" onerror="this.style.display=\'none\'">'
-      + '<button class="lvb" data-gb="levels" aria-label="Choose your level"><span class="lk">📚 Level ' + (LEVELS.indexOf(L) + 1) + ' of ' + LEVELS.length + '</span><b><span class="gm">' + L.gm + '</span> · ' + esc(L.name) + '</b><span class="ch">Choose level ▾</span></button>'
-      + '<div class="tx"><div class="gm">ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ' + (nm ? ', ' + esc(nm) : '') + '</div><small>Learn a little Gurbani every day. Amrit Vela is the sweetest time.</small></div></div>';
-    // today's step: one big, clear thing to do
+  // the Gurbani home (Pooja, 2 Dec): the greeting; today's Hukamnama in Gurmukhi; then three columns —
+  // the levels on the left, the chosen level's lessons in the middle, the whole Bani on the right to recite
+  function hukamTop(){
+    var h = '<div class="hkt"><div class="hkh"><span class="gm">ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ</span><small>' + (V.hk ? esc(fmtDate(V.hk.date)) + ' · ' : '') + 'Sri Darbar Sahib, Amritsar</small></div>';
+    if(V.hk && V.hk.shabads && V.hk.shabads.length){
+      h += V.hk.shabads.map(function(s){
+        return '<div class="hkb">' + s.lines.map(function(l, i){ return isHead(l, i) ? '<div class="gm hd">' + gk(l.g) + '</div>' : '<span class="gm">' + gk(l.g) + '</span> '; }).join('') + '</div>';
+      }).join('')
+        + '<button class="btn gold hkgo" data-gb="hukam"><span class="gm">ਅਰਥਾਂ ਸਹਿਤ ਪੜ੍ਹੋ</span> · Read with meaning, word by word →</button>';
+    } else if(V.hkErr){
+      h += '<div class="mu" style="margin-top:8px">Could not load today’s Hukamnama.</div><a class="btn gold hkgo" href="https://hs.sgpc.net/" target="_blank" rel="noopener" style="text-decoration:none">Open the SGPC website ↗</a>';
+    } else h += '<div class="mu" style="margin-top:8px">Loading today’s Hukamnama…</div>';
+    return h + '</div>';
+  }
+  function levelsCol(L){
+    return '<div class="lvcol"><div class="eb" style="margin:0 0 8px 4px">Choose your level</div>' + LEVELS.map(function(l, i){
+      var d = countDone(l), on = l.key === L.key;
+      return '<div class="lvc' + (on ? ' on' : '') + (V.lvOpen === l.key ? ' open' : '') + '" data-gb="lvl" data-k="' + l.key + '" role="button" tabindex="0">'
+        + '<div class="lt"><i>' + (i + 1) + '</i><div class="ln2"><b class="gm">' + l.gm + '</b><span>' + esc(l.name) + '</span></div><span class="ar" data-gb="lvx" data-k="' + l.key + '" role="button" aria-label="What is in this level">▾</span></div>'
+        + '<div class="lp"><div class="bar"><i style="width:' + Math.round(d / l.parts.length * 100) + '%"></i></div><small>' + d + ' of ' + l.parts.length + ' steps learned</small></div>'
+        + '<div class="more"><p>' + esc(l.what) + '</p><p class="fr">' + esc(l.for) + (l.key === suggested() && cls() ? ' · <b>Suggested for Class ' + cls() + '</b>' : '') + '</p>' + (on ? '' : '<span class="pick">Choose this level →</span>') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function centerCol(L){
+    var nx = nextStep(L), dn = countDone(L), pct = Math.round(dn / L.parts.length * 100), h = '<div class="mid">';
+    h += '<div class="lvh"><span class="eb">Level ' + (LEVELS.indexOf(L) + 1) + '</span> <b class="gm">' + L.gm + '</b> <span>' + esc(L.name) + '</span></div>';
     h += '<div class="card now">';
     if(nx){
       var l0 = nx.lines.filter(function(l){ return !isHd(l); })[0] || nx.lines[0], rd = isReady(L.key, nx.n);
-      h += '<div class="nw"><div class="nl"><div class="eb">' + (dn ? 'Today’s step' : 'Your first step') + ' · Step ' + nx.n + ' of ' + L.parts.length + '</div>'
+      h += '<div class="eb">' + (dn ? 'Today’s step' : 'Your first step') + ' · Step ' + nx.n + ' of ' + L.parts.length + '</div>'
         + '<h2 class="ser">' + esc(nx.title) + '</h2>' + (nx.value && nx.value !== nx.title ? '<div class="mu">' + esc(nx.value) + '</div>' : '')
-        + '<div class="gm l1">' + gk(l0.g) + '</div></div>'
-        + '<div class="nr"><button class="btn big" data-gb="step" data-n="' + nx.n + '">' + (rd ? 'Open step ' + nx.n : dn ? 'Continue step ' + nx.n + ' →' : 'Start step 1 →') + '</button>'
-        + '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="mu" style="text-align:center">' + dn + ' of ' + L.parts.length + ' steps learned</div></div></div>'
-        + (rd ? '<div class="ready w" style="margin-top:12px">⏳ You are ready to recite step ' + nx.n + '. Say it to Mummy or Papa — they mark it Mastered in the Parent Zone.</div>' : '');
-    } else h += '<div class="ready" style="margin-top:0">ਵਾਹਿਗੁਰੂ! You have learned every step of ' + esc(L.name) + '. Keep reciting it every day — or choose the next level at the top.</div>';
+        + '<div class="gm l1">' + gk(l0.g) + '</div>'
+        + '<button class="btn big" data-gb="step" data-n="' + nx.n + '">' + (rd ? 'Open step ' + nx.n : dn ? 'Continue step ' + nx.n + ' →' : 'Start step 1 →') + '</button>'
+        + '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="mu" style="text-align:center">' + dn + ' of ' + L.parts.length + ' steps learned</div>'
+        + (rd ? '<div class="ready w">⏳ You are ready to recite step ' + nx.n + '. Say it to Mummy or Papa — they mark it Mastered in the Parent Zone.</div>' : '');
+    } else h += '<div class="ready" style="margin-top:0">ਵਾਹਿਗੁਰੂ! You have learned every step of ' + esc(L.name) + '. Keep reciting it every day — or choose the next level.</div>';
     h += '</div>';
-    // how it works, in three steps
-    h += '<div class="how"><div><i>1</i><b>Read &amp; listen</b><span>Tap a line. See each word and what it means.</span></div>'
-      + '<div><i>2</i><b>Learn by heart</b><span>Two lines a day is plenty.</span></div>'
-      + '<div><i>3</i><b>Recite to Mummy or Papa</b><span>Tap “I’m ready”. They mark it Mastered.</span></div></div>';
-    // today's Hukamnama and the letter of the day
-    h += '<div class="grid two">';
-    h += '<div class="card hk"><div class="eb"><span class="gm" style="letter-spacing:0;text-transform:none;font-size:12px">ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ</span> · Today’s Hukamnama</div>';
-    if(V.hk && V.hk.shabads && V.hk.shabads.length){
-      var s = V.hk.shabads[0], R = rahao(s.lines), ri = Object.keys(R).map(Number).sort(function(a, b){ return a - b; })[0], ln = s.lines[ri != null ? ri : 1] || s.lines[0];
-      h += '<div class="gm" style="font-size:18px;font-weight:600;line-height:1.6;margin-top:8px">' + gk(ln.g) + '</div>'
-        + (ln.en ? '<div style="font-size:13px;font-weight:600;line-height:1.45;margin-top:3px;color:#E6E9F5">' + esc(ln.en) + '</div>' : '')
-        + '<button class="btn gold" data-gb="hukam">Read it word by word →</button>';
-    } else if(V.hkErr){
-      h += '<div class="mu" style="margin-top:8px">Could not load today’s Hukamnama.</div><a class="btn gold" href="https://hs.sgpc.net/" target="_blank" rel="noopener" style="text-decoration:none">Open the SGPC website ↗</a>';
-    } else h += '<div class="mu" style="margin-top:8px">Loading today’s Hukamnama…</div>';
-    h += '</div>';
+    h += '<div class="flow"><span><i>1</i>Read &amp; listen</span><em>→</em><span><i>2</i>Learn by heart</span><em>→</em><span><i>3</i>Recite to Mummy or Papa</span></div>';
+    h += '<div class="card"><div class="eb">All ' + L.parts.length + ' steps</div><div class="mu" style="margin-top:3px">Green = learned · Gold = ready to recite · Dark = your next step</div><div class="steps">'
+      + L.parts.map(function(p){ var c = isDone(L.key, p.n) ? 'ok' : isReady(L.key, p.n) ? 'rd' : (nx && nx.n === p.n ? 'nx' : ''); return '<button class="' + c + '" data-gb="step" data-n="' + p.n + '" title="' + esc(p.title) + '">' + p.n + '</button>'; }).join('')
+      + '</div></div>';
     var a = letter();
     h += '<div class="card"><div class="ak"><div class="big gm">' + a.l[0] + '</div><div><div class="eb">Gurmukhi letter of the day</div><h3 class="ser">' + esc(a.l[1]) + '</h3><div class="mu">Letter ' + (a.i + 1) + ' of 35 (Painti). Write it three times, saying its name.</div></div></div></div>';
-    h += '</div>';
-    // every step, folded away until wanted
-    h += '<details class="all"' + (V.allOpen ? ' open' : '') + '><summary data-gb="allsteps">See all ' + L.parts.length + ' steps of ' + esc(L.name) + '</summary><div class="mu" style="margin-top:6px">Green = learned · Gold = ready to recite · Dark = your next step</div><div class="steps">'
-      + L.parts.map(function(p){ var c = isDone(L.key, p.n) ? 'ok' : isReady(L.key, p.n) ? 'rd' : (nx && nx.n === p.n ? 'nx' : ''); return '<button class="' + c + '" data-gb="step" data-n="' + p.n + '" title="' + esc(p.title) + '">' + p.n + '</button>'; }).join('')
-      + '</div></details>';
+    return h + '</div>';
+  }
+  // the whole Bani, to recite: Japji Sahib for levels 1 and 2; the Banis of level 3 for level 3
+  function paathCol(L){
+    var src = L.key === 'gutka' ? L : (LEVELS.filter(function(x){ return x.key === 'japji'; })[0] || L), mine = src === L;
+    var groups = []; src.parts.forEach(function(p){ var w = String(p.where || '').split(' · ')[0]; var g = groups[groups.length - 1]; if(!g || g.w !== w){ g = { w:w, parts:[] }; groups.push(g); } g.parts.push(p); });
+    var sc = V.pscript || 'gm';
+    var h = '<div class="paath"><div class="pth"><div class="eb">ਪੂਰਾ ਪਾਠ · The full Paath</div>'
+      + '<div class="mu" style="margin-top:3px">Learn step by step in the middle. Here you can read and recite the whole Bani.</div>'
+      + '<div class="tog"><button class="' + (sc === 'gm' ? 'on' : '') + '" data-gb="pscript" data-s="gm">ਗੁਰਮੁਖੀ</button><button class="' + (sc === 'en' ? 'on' : '') + '" data-gb="pscript" data-s="en">+ English letters</button><button class="hi ' + (sc === 'hi' ? 'on' : '') + '" data-gb="pscript" data-s="hi">+ हिंदी</button></div></div><div class="pbody">';
+    groups.forEach(function(g){
+      h += '<div class="pg"><div class="pgt gm">' + (src.key === 'japji' ? src.gm : '') + '</div><div class="pgn">' + esc(g.w) + '</div>';
+      g.parts.forEach(function(p){
+        var cur = mine && nextStep(L) && nextStep(L).n === p.n;
+        h += '<div class="pp' + (mine ? ' tap' : '') + (cur ? ' cur' : '') + '"' + (mine ? ' data-gb="step" data-n="' + p.n + '" title="Step ' + p.n + ' · ' + esc(p.title) + '"' : '') + '>'
+          + p.lines.map(function(l){ return '<div class="pl' + (isHd(l) ? ' hd' : '') + '"><div class="gm">' + gk(l.g) + '</div>' + (sc === 'en' && l.say ? '<div class="s">' + esc(l.say) + '</div>' : sc === 'hi' && l.hi ? '<div class="s hi">' + esc(l.hi) + '</div>' : '') + '</div>'; }).join('')
+          + (mine ? '<span class="lk">Step ' + p.n + (cur ? ' · your next step' : '') + ' →</span>' : '') + '</div>';
+      });
+      h += '</div>';
+    });
+    return h + '</div></div>';
+  }
+  function pageHome(){
+    var L = lv(), nm = first(), h = '';
+    h += '<div class="hero home"><img src="harmandir-sahib.jpg" alt="Sri Harmandir Sahib, Amritsar" onerror="this.style.display=\'none\'">'
+      + '<div class="tx"><div class="gm">ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ' + (nm ? ', ' + esc(nm) : '') + '</div><small>Learn a little Gurbani every day. Amrit Vela is the sweetest time.</small></div></div>';
+    h += hukamTop();
+    h += '<div class="g3">' + levelsCol(L) + centerCol(L) + paathCol(L) + '</div>';
     h += '<div class="mu" style="text-align:center;font-size:11px;opacity:.6;margin:10px 0 8px">Lessons file: ' + esc((window.NIYAM_GURBANI && window.NIYAM_GURBANI.v) || '?') + '</div>';
     return h;
   }
@@ -397,6 +453,7 @@
     if(!LEVELS){ root.innerHTML = '<div class="card" style="margin-top:6px">' + (V.err ? 'The Gurbani lessons are not installed yet. Please ask the app owner to add <b>gurbani.js</b> to the content storage.' : 'Opening Gurbani…') + '</div>'; return; }
     var y = window.scrollY;
     root.innerHTML = V.view === 'step' ? pageStep() : V.view === 'hukam' ? pageHukam() : pageHome();
+    var wide = V.view !== 'step' && V.view !== 'hukam'; root.classList.toggle('wide', wide); var sb = $('sw-bar'); if(sb) sb.classList.toggle('wide', wide);
     if(V.keep) window.scrollTo(0, y); V.keep = false;
   }
 
@@ -425,8 +482,10 @@
     if(a === 'line'){ var L = lv(), k = 'l' + L.key + V.n, ix = +t.getAttribute('data-k'); V.open[k] = V.open[k] === ix ? -1 : ix; V.keep = true; paint(); return; }
     if(a === 'ready'){ var L2 = lv(); ST.ready[L2.key] = ST.ready[L2.key] || {}; ST.ready[L2.key][n] = today(); V.keep = true; await changed(); return; }
     if(a === 'levels'){ levelSheet(); return; }
+    if(a === 'lvx'){ var kx = t.getAttribute('data-k'); V.lvOpen = V.lvOpen === kx ? '' : kx; V.keep = true; paint(); return; }
+    if(a === 'pscript'){ V.pscript = t.getAttribute('data-s'); V.keep = true; var pb = document.querySelector('#gb-root .pbody'), py = pb ? pb.scrollTop : 0; paint(); var pb2 = document.querySelector('#gb-root .pbody'); if(pb2) pb2.scrollTop = py; return; }
     if(a === 'close'){ var m = $('gb-modal'); if(m) m.remove(); return; }
-    if(a === 'lvl'){ var k2 = t.getAttribute('data-k'), m2 = $('gb-modal'); if(m2) m2.remove(); if(k2 === ST.level) return; ST.level = k2; V.view = 'home'; await changed(); return; }
+    if(a === 'lvl'){ var k2 = t.getAttribute('data-k'), m2 = $('gb-modal'); if(m2) m2.remove(); if(k2 === lv().key) return; ST.level = k2; V.view = 'home'; V.keep = true; await changed(); return; }
   }
   function scrollTop(){ var r = $('sw-bar'); if(r){ var y = r.getBoundingClientRect().top + window.scrollY - 70; if(window.scrollY > y) window.scrollTo(0, Math.max(0, y)); } }
 
