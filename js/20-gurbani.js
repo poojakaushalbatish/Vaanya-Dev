@@ -104,6 +104,9 @@
     + '#gb-root .gb{background:linear-gradient(180deg,#FFFBF1,#FFF4DC);border:1px solid #F0DDB2;border-radius:24px;padding:16px;margin:10px 0 14px}'
     + '#gb-root .ln{padding:8px 10px;border-radius:14px;margin:0 -4px 6px;cursor:pointer;transition:background .2s}'
     + '#gb-root .ln .gm{font-size:22px;font-weight:600;line-height:1.65;color:#2A1D07}#gb-root .ln .s{font-size:13px;color:#8A6A35;font-weight:700;font-style:italic;line-height:1.4}#gb-root .ln .s.hi{font-style:normal;font-size:15px}'
+    + '#gb-root .wbw{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}#gb-root .wd{background:#fff;border:1px solid #F0DDB2;border-radius:12px;padding:6px 9px;min-width:72px;max-width:220px;text-align:left}'
+    + '#gb-root .wd b{display:block;font-size:17px;font-weight:700;color:#2A1D07;line-height:1.35}#gb-root .wd i{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:#B4782A;line-height:1.3}#gb-root .wd i.hi{font-size:13.5px;font-weight:400}'
+    + '#gb-root .wd span{display:block;font-size:12.5px;font-weight:700;color:#4A5064;line-height:1.3;margin-top:2px}#gb-root .ln.hd .wbw{justify-content:center}'
     + '#gb-root .ln.cur{background:#fff;box-shadow:0 0 0 2px #F2C964}#gb-root .ln.hd{text-align:center}#gb-root .ln.hd .gm{font-size:16px;color:#8A6A35}#gb-root .ln.hd .s{font-size:12px}'
     + '#gb-root .tog{display:inline-flex;background:#F3EADA;border-radius:99px;padding:3px;margin:0 0 8px}#gb-root .tog button{border:0;background:none;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:99px;color:#7A6A4E;cursor:pointer}#gb-root .tog button.on{background:#fff;color:#1D2333;box-shadow:0 1px 3px rgba(0,0,0,.1)}'
     + '#gb-root .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}#gb-root .words div{background:#fff;border:1px solid #ECE3D2;border-radius:14px;padding:10px 12px}#gb-root .words b{display:block;font-size:13.5px}#gb-root .words span{font-size:12.5px;color:#6A6F80;font-weight:700;line-height:1.35;display:block}'
@@ -260,6 +263,21 @@
     h += '<div class="pa"><button data-gb="parent">For parents: choose the level · mark Mastered</button></div>';
     return h;
   }
+  // word by word: the Gurmukhi words come from the line itself; the data only says how many words each meaning covers
+  function wbw(l){
+    if(!l.w || !l.w.length) return '';
+    var gw = String(l.g).split(/\s+/).filter(function(x){ return x.replace(/॥/g, '') && !/^॥?[੦-੯]+॥?$/.test(x); });
+    var sw = String(l.say || '').split(/\s+/), hw = String(l.hi || '').split(/\s+/).filter(function(x){ return x.replace(/॥/g, '') && !/^॥?[०-९]+॥?$/.test(x); });
+    if(l.w.reduce(function(a, x){ return a + x[0]; }, 0) !== gw.length) return '';
+    var si = 0, gi = 0, out = '';
+    l.w.forEach(function(x){
+      var g = [], s = [], hh = [];
+      for(var k = 0; k < x[0]; k++, gi++){ g.push(gw[gi]); hh.push(hw[gi] || ''); var n = gw[gi] === 'ੴ' ? 2 : 1; s.push(sw.slice(si, si + n).join(' ')); si += n; }
+      var sc = V.script === 'hi' ? hh.join(' ') : s.join(' ');
+      out += '<div class="wd"><b class="gm">' + esc(g.join(' ').replace(/॥/g, '')) + '</b><i class="' + (V.script === 'hi' ? 'hi' : '') + '">' + esc(sc.replace(/॥/g, '')) + '</i><span>' + esc(x[1]) + '</span></div>';
+    });
+    return '<div class="wbw">' + out + '</div>';
+  }
   function pageStep(){
     var L = lv(), p = L.parts.filter(function(x){ return x.n === V.n; })[0] || L.parts[0], i = L.parts.indexOf(p), h = '';
     var prev = L.parts[i - 1], next = L.parts[i + 1], cur = V.open['l' + L.key + p.n];
@@ -268,7 +286,7 @@
       + (p.value && p.value !== p.title ? '<div class="mu" style="margin-top:2px">' + esc(p.value) + '</div>' : '')
       + '<div class="mu" style="margin-top:3px">' + esc(p.by || '') + (p.ang ? ' · Ang ' + esc(p.ang) : '') + '</div>';
     h += '<div class="gb"><div class="tog"><button class="' + (V.script === 'en' ? 'on' : '') + '" data-gb="script" data-s="en">English letters</button><button class="hi ' + (V.script === 'hi' ? 'on' : '') + '" data-gb="script" data-s="hi">हिंदी</button></div>'
-      + p.lines.map(function(l, k){ var hd = isHd(l); return '<div class="ln' + (hd ? ' hd' : '') + (cur === k ? ' cur' : '') + '" data-gb="line" data-k="' + k + '"><div class="gm">' + gk(l.g) + '</div><div class="s' + (V.script === 'hi' ? ' hi' : '') + '">' + esc(V.script === 'hi' ? l.hi : l.say) + '</div></div>'; }).join('')
+      + p.lines.map(function(l, k){ var hd = isHd(l); return '<div class="ln' + (hd ? ' hd' : '') + (cur === k ? ' cur' : '') + '" data-gb="line" data-k="' + k + '"><div class="gm">' + gk(l.g) + '</div><div class="s' + (V.script === 'hi' ? ' hi' : '') + '">' + esc(V.script === 'hi' ? l.hi : l.say) + '</div>' + wbw(l) + '</div>'; }).join('')
       + (p.lines.length > 4 ? '<div class="mu" style="text-align:center;font-size:12px">Tap the line you are learning today. Two lines a day is plenty.</div>' : '')
       + '</div>';
     if(p.words && p.words.length) h += '<div class="eb">Words to know</div><div class="words">' + p.words.map(function(w){ return '<div><b>' + esc(w[0]) + '</b><span>' + esc(w[1]) + '</span></div>'; }).join('') + '</div>';
