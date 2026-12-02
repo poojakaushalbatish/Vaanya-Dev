@@ -34,7 +34,7 @@
     + '#tab-geeta #sw-home,#tab-geeta #sw-home *,#tab-geeta #sw-bar,#tab-geeta #sw-bar *{font-family:Nunito,system-ui,sans-serif;box-sizing:border-box}'
     + '#tab-geeta #sw-home .ser,#tab-geeta #sw-bar .ser{font-family:Fraunces,Georgia,serif;font-weight:600}#tab-geeta #sw-home .gm,#tab-geeta #sw-bar .gm{font-family:"Noto Serif Gurmukhi",serif}#tab-geeta #sw-home .hi,#tab-geeta #sw-bar .hi{font-family:"Tiro Devanagari Hindi",serif}'
     + '#sw-home{max-width:1180px;margin:0 auto;color:#1D2333}'
-    + '#sw-home .sw-sky{position:relative;overflow:hidden;border-radius:32px;padding:48px 46px 104px;color:#fff;background:linear-gradient(172deg,#0C1236 0%,#262062 36%,#6E3A79 62%,#D9745E 84%,#F4B55E 100%);box-shadow:0 20px 50px rgba(30,20,80,.28)}'
+    + '#sw-home .sw-sky{position:relative;overflow:hidden;border-radius:32px;padding:48px 46px 56px;color:#fff;background:linear-gradient(172deg,#0C1236 0%,#262062 36%,#6E3A79 62%,#D9745E 84%,#F4B55E 100%);box-shadow:0 20px 50px rgba(30,20,80,.28)}'
     + '#sw-home .sun{position:absolute;right:9%;bottom:-120px;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle,#FFF0C2 0%,#FFD27A 30%,rgba(255,180,90,.35) 55%,transparent 70%);animation:swGlow 7s ease-in-out infinite}'
     + '#sw-home .sparks i{position:absolute;bottom:-8px;width:5px;height:5px;border-radius:50%;background:#FFE7A8;box-shadow:0 0 10px 2px rgba(255,214,130,.8);animation:swRise linear infinite}'
     + '#sw-home .sw-head{position:relative;z-index:2;max-width:580px}#sw-home .sw-head>*{animation:swUp .9s both}#sw-home .sw-head>*:nth-child(2){animation-delay:.08s}#sw-home .sw-head>*:nth-child(3){animation-delay:.16s}#sw-home .sw-head>*:nth-child(4){animation-delay:.24s}'
@@ -42,16 +42,16 @@
     + '#sw-home h1{font-size:56px;line-height:1.02;margin:8px 0 8px;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.25)}'
     + '#sw-home .sub{display:flex;gap:10px;align-items:center;font-size:19px;color:#FFE7B8}#sw-home .sub b{opacity:.6}'
     + '#sw-home .sw-head p{font-size:16px;line-height:1.6;font-weight:600;color:rgba(255,255,255,.88);margin:14px 0 0}'
-    + '#sw-home .lotus{position:absolute;left:auto;right:calc(9% + 45px);bottom:84px;width:120px;transform:translateX(-50%);animation:swFloat 6s ease-in-out infinite;filter:drop-shadow(0 6px 18px rgba(255,150,180,.45));z-index:1}'
-    + '#sw-home .sw-paths{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:-62px 24px 0;position:relative;z-index:3}'
-    + '#sw-home .sw-card{position:relative;overflow:hidden;border:0;padding:0;margin:0;text-align:left;border-radius:28px;cursor:pointer;color:#fff;font:inherit;display:flex;flex-direction:column;box-shadow:0 20px 44px rgba(16,20,60,.24);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s;animation:swUp .9s var(--d) both;-webkit-tap-highlight-color:transparent}'
+    + '#sw-home .lotus{position:absolute;left:auto;right:calc(9% + 45px);bottom:30px;width:120px;transform:translateX(-50%);animation:swFloat 6s ease-in-out infinite;filter:drop-shadow(0 6px 18px rgba(255,150,180,.45));z-index:1}'
+    + '#sw-home .sw-paths{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:22px 0 0;position:relative;z-index:3}'
+    + '#sw-home .sw-card{position:relative;overflow:hidden;-webkit-mask-image:-webkit-radial-gradient(white,black);outline:none;border:0;padding:0;margin:0;text-align:left;border-radius:28px;cursor:pointer;color:#fff;font:inherit;display:flex;flex-direction:column;box-shadow:0 20px 44px rgba(16,20,60,.24);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s;animation:swUp .9s var(--d) both;-webkit-tap-highlight-color:transparent}'
     + '#sw-home .sw-card.gita{background:linear-gradient(180deg,#0E4A5A,#0A2440)}#sw-home .sw-card.gb{background:linear-gradient(180deg,#1C2A62,#0E1534)}'
     + '#sw-home .sw-card:hover{transform:translateY(-8px);box-shadow:0 30px 64px rgba(16,20,60,.34)}#sw-home .sw-card.gita:hover{box-shadow:0 30px 64px rgba(14,74,90,.45),0 0 0 2px #F2C964}#sw-home .sw-card.gb:hover{box-shadow:0 30px 64px rgba(28,42,98,.45),0 0 0 2px #F2C964}'
     + '#sw-home .sw-card.chosen{transform:scale(.97)}'
-    + '#sw-home .pic{height:250px;flex:0 0 250px;overflow:hidden;position:relative;background:#0E1634}#sw-home .pic img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block;transform:scale(1.03);transition:transform 7s ease}#sw-home .sw-card:hover .pic img{transform:scale(1.14)}'
-    + '#sw-home .gita .pic img{object-position:62% 30%}#sw-home .gb .pic img{object-position:28% 58%}'
-    + '#sw-home .pic:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 45%,var(--c) 100%)}#sw-home .gita{--c:#0E4A5A}#sw-home .gb{--c:#1C2A62}'
-    + '#sw-home .shine{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.22) 46%,transparent 60%);transform:translateX(-120%);animation:swShine 1.6s calc(var(--d) + 1s) ease both}#sw-home .sw-card:hover .shine{animation:swShine 1.1s ease}'
+    + '#sw-home .pic{height:250px;flex:0 0 250px;overflow:hidden;position:relative;background:#0E1634}#sw-home .pic .ph{position:absolute;left:0;top:0;right:0;bottom:0;background-size:cover;background-repeat:no-repeat;transform:scale(1.03);transition:transform 7s ease}#sw-home .sw-card:hover .pic .ph{transform:scale(1.14)}'
+    + '#sw-home .gita .pic .ph{background-position:62% 30%}#sw-home .gb .pic .ph{background-position:28% 58%}'
+    + '#sw-home .pic:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(to bottom,transparent 45%,var(--c) 100%)}#sw-home .gita{--c:#0E4A5A}#sw-home .gb{--c:#1C2A62}'
+    + '#sw-home .shine{position:absolute;left:0;top:0;right:0;bottom:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.22) 46%,transparent 60%);transform:translateX(-120%);animation:swShine 1.6s calc(var(--d) + 1s) ease both}#sw-home .sw-card:hover .shine{animation:swShine 1.1s ease}'
     + '#sw-home .body{position:relative;z-index:2;padding:4px 24px 24px;margin-top:-34px;display:flex;flex-direction:column;flex:1}'
     + '#sw-home .tag{align-self:flex-start;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:4px 11px;backdrop-filter:blur(6px);margin-bottom:10px}'
     + '#sw-home .sc{font-size:24px;color:#F7D27A;line-height:1.3}#sw-home .sw-card h2{font-size:34px;margin:0;color:#fff;line-height:1.1}'
@@ -60,18 +60,18 @@
     + '#sw-home .pr{margin:auto 0 18px;padding-top:16px}#sw-home .pr .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}#sw-home .pr .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F7D27A,#E9A23B);min-width:7px}#sw-home .pr span{display:block;font-size:12.5px;font-weight:800;color:rgba(255,255,255,.78);margin-top:6px}'
     + '#sw-home .go{align-self:flex-start;margin-top:auto;display:inline-flex;gap:8px;align-items:center;background:linear-gradient(135deg,#F9DA8B,#E9A23B);color:#2A1A00;font-weight:900;border-radius:99px;padding:12px 20px;font-size:15px;box-shadow:0 8px 20px rgba(233,162,59,.35)}#sw-home .go b{transition:transform .3s}#sw-home .sw-card:hover .go b{transform:translateX(5px)}'
     + '#sw-home .burst{position:absolute;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#FFF8E0,rgba(255,214,120,.7) 40%,transparent 70%);transform:translate(-50%,-50%) scale(0);animation:swBurst .6s ease-out forwards;z-index:6;pointer-events:none}'
-    + '#sw-home .sw-values{margin:34px 24px 8px}#sw-home .vh{text-align:center}#sw-home .vh .ey{color:#C8922E}#sw-home .vh h3{font-size:26px;margin:4px 0 16px;color:#1D2333}'
+    + '#sw-home .sw-values{margin:34px 0 8px}#sw-home .vh{text-align:center}#sw-home .vh .ey{color:#C8922E}#sw-home .vh h3{font-size:26px;margin:4px 0 16px;color:#1D2333}'
     + '#sw-home .vg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#sw-home .v{background:#FFFDF8;border:1px solid #ECE3D2;border-radius:20px;padding:16px;animation:swUp .8s var(--d) both;transition:transform .3s,box-shadow .3s}#sw-home .v:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(60,40,10,.1)}'
     + '#sw-home .v i{font-style:normal;font-size:28px;display:block}#sw-home .v b{display:block;font-size:16px;font-weight:900;margin-top:6px}#sw-home .v span{display:block;font-size:13.5px;font-weight:700;color:#6A6F80;margin-top:2px;line-height:1.4}'
     + '#sw-home .tip{margin:16px auto 0;text-align:center;background:linear-gradient(90deg,#FFF4DC,#FFEFD6);border:1px solid #F0DDB2;color:#6B4A12;border-radius:18px;padding:12px 16px;font-weight:800;font-size:14px;max-width:640px}'
-    + '#sw-bar{display:flex;align-items:center;gap:10px;margin:0 auto 14px;padding:10px 12px;border-radius:22px;color:#fff;max-width:1180px;box-shadow:0 10px 26px rgba(16,20,60,.18)}#sw-bar.gita{background:linear-gradient(120deg,#0E4A5A,#0A2440)}#sw-bar.gb{background:linear-gradient(120deg,#1C2A62,#0E1534);max-width:900px}'
+    + '#sw-bar{position:-webkit-sticky;position:sticky;top:8px;z-index:50;display:flex;align-items:center;gap:10px;margin:0 auto 14px;padding:10px 12px;border-radius:22px;color:#fff;max-width:1180px;box-shadow:0 10px 26px rgba(16,20,60,.18)}#sw-bar.gita{background:linear-gradient(120deg,#0E4A5A,#0A2440)}#sw-bar.gb{background:linear-gradient(120deg,#1C2A62,#0E1534);max-width:900px}'
     + '#sw-bar button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;border-radius:99px;padding:8px 14px;font-weight:900;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background .2s}#sw-bar button:hover{background:rgba(255,255,255,.22)}'
     + '#sw-bar .nm{flex:1;text-align:center;font-weight:900;font-size:16px;line-height:1.2}#sw-bar .nm .gm,#sw-bar .nm .hi{color:#F7D27A;margin-right:4px}#sw-bar .nm small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.7;font-weight:800}'
-    + '#sw-bar .mu.on{background:linear-gradient(135deg,#F9DA8B,#E9A23B);color:#2A1A00;border-color:transparent}#sw-bar .eq{display:inline-flex;gap:2px;align-items:flex-end;height:13px}#sw-bar .eq i{width:3px;height:4px;background:#2A1A00;border-radius:2px;animation:swEq .9s ease-in-out infinite}#sw-bar .eq i:nth-child(2){animation-delay:.2s}#sw-bar .eq i:nth-child(3){animation-delay:.4s}#sw-bar .eq i:nth-child(4){animation-delay:.1s}'
+    + '#sw-bar .mu{font-size:14px;padding:9px 16px}#sw-bar .mu.on{background:linear-gradient(135deg,#F9DA8B,#E9A23B);color:#2A1A00;border-color:transparent}#sw-bar .eq{display:inline-flex;gap:2px;align-items:flex-end;height:13px}#sw-bar .eq i{width:3px;height:4px;background:#2A1A00;border-radius:2px;animation:swEq .9s ease-in-out infinite}#sw-bar .eq i:nth-child(2){animation-delay:.2s}#sw-bar .eq i:nth-child(3){animation-delay:.4s}#sw-bar .eq i:nth-child(4){animation-delay:.1s}'
     + '@media(max-width:1000px){#sw-home .lotus{display:none}}'
-    + '@media(max-width:760px){#sw-home .sw-sky{padding:32px 22px 92px;border-radius:26px}#sw-home h1{font-size:40px}#sw-home .sub{font-size:16px}#sw-home .sw-head p{font-size:14.5px}#sw-home .sun{width:240px;height:240px;bottom:-100px;right:-30px}#sw-home .lotus{display:none}'
-    +   '#sw-home .sw-paths{grid-template-columns:1fr;gap:18px;margin:-58px 10px 0}#sw-home .pic{height:180px;flex-basis:180px}#sw-home .sw-card p{display:none}#sw-home .sw-card h2{font-size:30px}#sw-home .body{padding:4px 20px 20px}'
-    +   '#sw-home .sw-values{margin:28px 6px 6px}#sw-home .vg{grid-template-columns:1fr 1fr;gap:10px}#sw-home .v{padding:13px}#sw-home .vh h3{font-size:22px}'
+    + '@media(max-width:760px){#sw-home .sw-sky{padding:30px 22px 34px;border-radius:26px}#sw-home h1{font-size:40px}#sw-home .sub{font-size:16px}#sw-home .sw-head p{font-size:14.5px}#sw-home .sun{width:240px;height:240px;bottom:-100px;right:-30px}#sw-home .lotus{display:none}'
+    +   '#sw-home .sw-paths{grid-template-columns:1fr;gap:18px;margin:18px 0 0}#sw-home .pic{height:180px;flex-basis:180px}#sw-home .sw-card p{display:none}#sw-home .sw-card h2{font-size:30px}#sw-home .body{padding:4px 20px 20px}'
+    +   '#sw-home .sw-values{margin:28px 0 6px}#sw-home .vg{grid-template-columns:1fr 1fr;gap:10px}#sw-home .v{padding:13px}#sw-home .vh h3{font-size:22px}'
     +   '#sw-bar{border-radius:18px;padding:8px}#sw-bar button{padding:7px 10px;font-size:12.5px}#sw-bar .nm{font-size:14px}#sw-bar .nm small{display:none}}'
     + '@media(prefers-reduced-motion:reduce){#sw-home *,#tab-geeta.sw-in>*{animation:none!important;transition:none!important}}'
     + '#tab-geeta #gb-root,#tab-geeta #gb-root *,#gb-modal,#gb-modal *{font-family:Nunito,system-ui,sans-serif;box-sizing:border-box}'
@@ -107,6 +107,9 @@
     + '#gb-root .wbw{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}#gb-root .wd{background:#fff;border:1px solid #F0DDB2;border-radius:12px;padding:6px 9px;min-width:72px;max-width:220px;text-align:left}'
     + '#gb-root .wd b{display:block;font-size:17px;font-weight:700;color:#2A1D07;line-height:1.35}#gb-root .wd i{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:#B4782A;line-height:1.3}#gb-root .wd i.hi{font-size:13.5px;font-weight:400}'
     + '#gb-root .wd span{display:block;font-size:12.5px;font-weight:700;color:#4A5064;line-height:1.3;margin-top:2px}#gb-root .ln.hd .wbw{justify-content:center}'
+    + '#gb-root .hkheart{margin-top:14px;background:linear-gradient(160deg,#FFF6DF,#FFEFD0);border-color:#F0D49A}#gb-root .hkheart .hh{font-size:21px;font-weight:600;line-height:1.6;color:#2A1D07;margin-top:8px}#gb-root .hkheart .hm{font-size:15px;font-weight:700;color:#5A3D0A;line-height:1.45}'
+    + '#gb-root .wd.nm{background:#FBF7EE;border-style:dashed}#gb-root .wd .pa{font-size:13.5px;font-weight:500;color:#3A4057;line-height:1.45}'
+    + '#gb-root .lm{margin-top:8px;font-size:14px;font-weight:600;color:#2B3567;background:#EEF1FB;border-radius:12px;padding:8px 11px;line-height:1.45}#gb-root .lm b{font-size:10.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#6A74A8;margin-right:6px}'
     + '#gb-root .ln.cur{background:#fff;box-shadow:0 0 0 2px #F2C964}#gb-root .ln.hd{text-align:center}#gb-root .ln.hd .gm{font-size:16px;color:#8A6A35}#gb-root .ln.hd .s{font-size:12px}'
     + '#gb-root .tog{display:inline-flex;background:#F3EADA;border-radius:99px;padding:3px;margin:0 0 8px}#gb-root .tog button{border:0;background:none;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:99px;color:#7A6A4E;cursor:pointer}#gb-root .tog button.on{background:#fff;color:#1D2333;box-shadow:0 1px 3px rgba(0,0,0,.1)}'
     + '#gb-root .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}#gb-root .words div{background:#fff;border:1px solid #ECE3D2;border-radius:14px;padding:10px 12px}#gb-root .words b{display:block;font-size:13.5px}#gb-root .words span{font-size:12.5px;color:#6A6F80;font-weight:700;line-height:1.35;display:block}'
@@ -195,17 +198,17 @@
 
   // ---------- today's Hukamnama (BaniDB publishes Sri Darbar Sahib's daily Hukamnama) ----------
   function hukam(){
-    var key = 'niyam_hukam_' + today();
+    var key = 'niyam_hukam2_' + today();
     try{ var c = localStorage.getItem(key); if(c){ V.hk = JSON.parse(c); return Promise.resolve(); } }catch(e){}
     return fetch('https://api.banidb.com/v2/hukamnamas/today').then(function(r){ return r.json(); }).then(function(d){
       var S = (d.shabads || []).map(function(s){
         var i = s.shabadInfo || {};
         return { ang:i.pageNo, raag:(i.raag && i.raag.english) || '', by:(i.writer && i.writer.english) || '',
-          lines:(s.verses || []).map(function(v){ return { g:fix(v.verse.unicode), say:say(v.transliteration && v.transliteration.english, v.verse.unicode), hi:fix(v.transliteration && v.transliteration.hindi), en:(v.translation && v.translation.en && (v.translation.en.bdb || v.translation.en.ssk)) || '' }; }) };
+          lines:(s.verses || []).map(function(v){ return { g:fix(v.verse.unicode), say:say(v.transliteration && v.transliteration.english, v.verse.unicode), hi:fix(v.transliteration && v.transliteration.hindi), en:String((v.translation && v.translation.en && (v.translation.en.bdb || v.translation.en.ssk)) || '').replace(/\s*\|\|[^|]*\|\|/g, '').trim(), pss:(v.translation && v.translation.pu && v.translation.pu.pss && v.translation.pu.pss.unicode) || '', him:(v.translation && v.translation.hi && v.translation.hi.ss) || '' }; }) };
       });
       var dt = d.date && d.date.gregorian ? d.date.gregorian : null;
       V.hk = { date:dt ? (dt.year + '-' + String(dt.month).padStart(2, '0') + '-' + String(dt.date).padStart(2, '0')) : today(), shabads:S };
-      try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('niyam_hukam_') === 0 && k !== key) localStorage.removeItem(k); }); if(V.hk.date === today()) localStorage.setItem(key, JSON.stringify(V.hk)); }catch(e){}
+      try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('niyam_hukam') === 0 && k !== key) localStorage.removeItem(k); }); if(V.hk.date === today()) localStorage.setItem(key, JSON.stringify(V.hk)); }catch(e){}
     }).catch(function(){ V.hkErr = true; });
   }
   // the Rahao lines: the line with ਰਹਾਉ and the lines just before it, back to the last verse number
@@ -302,21 +305,66 @@
     h += '<div style="display:flex;gap:10px;margin-top:4px">' + (prev ? '<button class="btn soft" data-gb="step" data-n="' + prev.n + '">← Step ' + prev.n + '</button>' : '') + (next ? '<button class="btn soft" data-gb="step" data-n="' + next.n + '">Step ' + next.n + ' →</button>' : '') + '</div>';
     return h;
   }
+  // Prof. Sahib Singh's word meanings (ਪਦ ਅਰਥ) for the whole Shabad, as BaniDB publishes them:
+  // "ਤਉ = ਤਦੋਂ। ਨੀਕੀ ਬਿਧਿ = ਚੰਗੀ ਹਾਲਤ।" — grammar notes in { } are left out for children
+  function padarth(s){
+    var all = s.lines.map(function(l){ return l.pss || ''; }).join('।').replace(/\{[^}]*\}/g, '').replace(/\n/g, ' ');
+    var D = [];
+    all.split('।').forEach(function(seg){
+      var k = seg.indexOf('='); if(k < 0) return;
+      var w = fix(seg.slice(0, k)).replace(/[॥੦-੯]/g, '').replace(/\s+/g, ' ').trim(), m = seg.slice(k + 1).replace(/\s+/g, ' ').trim();
+      var sk = function(x){ return x.replace(/[\u0A01-\u0A03\u0A3C-\u0A4D\u0A70\u0A71\s]/g, ''); };
+      if(w && m && !/^[੦-੯\s]*$/.test(w) && sk(m) !== sk(w)) D.push([w.split(' '), m]);   // skip notes that only give the word's root form
+    });
+    return D;
+  }
+  function toks(g){ return String(g).split(/\s+/).filter(function(x){ return x.replace(/॥/g, '') && !/^॥?[੦-੯]+॥?$/.test(x); }).map(function(x){ return x.replace(/॥/g, ''); }); }
+  // the words of one line, in order, each with Sahib Singh's meaning where he gives one
+  function lineWords(l, D){
+    var g = toks(l.g), sw = String(l.say || '').split(/\s+/), hw = toks(l.hi), out = [], used = {};
+    for(var i = 0; i < g.length;){
+      var hit = null;
+      for(var d = 0; d < D.length; d++){
+        var k = D[d][0]; if(k.length > g.length - i) continue;
+        var ok = true; for(var j = 0; j < k.length; j++) if(k[j] !== g[i + j]){ ok = false; break; }
+        if(!ok && k.length > 1) ok = k.slice().sort().join(' ') === g.slice(i, i + k.length).sort().join(' ');   // he sometimes gives two words in the other order
+        if(ok && (!hit || k.length > hit[0].length)) hit = D[d];
+      }
+      var n = hit ? hit[0].length : 1;
+      out.push({ g:g.slice(i, i + n).join(' '), say:sw.slice(i, i + n).join(' '), hi:hw.slice(i, i + n).join(' '), m:hit ? hit[1] : '' });
+      i += n;
+    }
+    return out;
+  }
   function pageHukam(){
     var h = hero(true, true, V.hk ? fmtDate(V.hk.date) : '', 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', 'Today’s Hukamnama · Sri Harmandir Sahib, Amritsar');
     if(!V.hk || !V.hk.shabads || !V.hk.shabads.length) return h + '<div class="card" style="margin-top:14px">' + (V.hkErr ? 'Could not load today’s Hukamnama. <a href="https://hs.sgpc.net/" target="_blank" rel="noopener">Open the SGPC website ↗</a>' : 'Loading…') + '</div>';
-    h += '<div class="card" style="margin-top:14px"><div class="tog"><button class="' + (V.script === 'en' ? 'on' : '') + '" data-gb="script" data-s="en">English letters</button><button class="hi ' + (V.script === 'hi' ? 'on' : '') + '" data-gb="script" data-s="hi">हिंदी</button><button class="' + (V.script === 'tr' ? 'on' : '') + '" data-gb="script" data-s="tr">Meaning</button></div>';
+    var hi = V.script === 'hi';
     V.hk.shabads.forEach(function(s, si){
-      var R = rahao(s.lines), shown = false;
-      h += (si ? '<div style="height:16px"></div>' : '') + '<div class="meta">' + (s.raag ? '<span>' + esc(s.raag) + '</span>' : '') + (s.by ? '<span>' + esc(s.by) + '</span>' : '') + '<span>Ang ' + esc(s.ang) + '</span></div>';
+      var R = rahao(s.lines), D = padarth(s), ri = Object.keys(R).map(Number).sort(function(a, b){ return a - b; });
+      // the heart of today's Hukamnama: the Rahao, in plain words
+      if(ri.length){
+        h += '<div class="card hkheart"><div class="eb">The heart of today’s Hukamnama · ਰਹਾਉ</div>'
+          + ri.map(function(i){ var l = s.lines[i]; return '<div class="gm hh">' + gk(l.g) + '</div><div class="hm">' + esc(hi ? (l.him || l.en) : l.en) + '</div>'; }).join('')
+          + '<div class="mu" style="margin-top:8px">“Rahao” means “pause here”. It is the main message of the Shabad — what Guru Ji is teaching us today.</div></div>';
+      }
+      h += '<div class="card" style="margin-top:14px"><div class="tog"><button class="' + (!hi ? 'on' : '') + '" data-gb="script" data-s="en">English</button><button class="hi ' + (hi ? 'on' : '') + '" data-gb="script" data-s="hi">हिंदी</button></div>'
+        + '<div class="meta">' + (s.raag ? '<span>' + esc(s.raag) + '</span>' : '') + (s.by ? '<span>' + esc(s.by) + '</span>' : '') + '<span>Ang ' + esc(s.ang) + '</span></div>'
+        + '<div class="mu" style="margin:10px 0 4px">Read one line at a time: the Gurbani, how to say it, each word’s meaning, then what the line means. Prof. Sahib Singh explains the harder words in Punjabi; the everyday words are left plain.</div>';
+      var shown = false;
       s.lines.forEach(function(l, i){
         if(isHead(l, i)){ h += '<div class="hl hd" style="border:0"><div class="gm" style="font-size:16px;color:#8A6A35">' + gk(l.g) + '</div></div>'; return; }
         if(R[i] && !shown){ h += '<span class="rhl">ਰਹਾਉ · the heart of this Shabad</span>'; shown = true; }
-        var sub = V.script === 'hi' ? '<div class="s hi">' + esc(l.hi) + '</div>' : V.script === 'tr' ? '<div class="en">' + esc(l.en) + '</div>' : '<div class="s">' + esc(l.say) + '</div>';
-        h += '<div class="hl' + (R[i] ? ' rh' : '') + '"><div class="gm">' + gk(l.g) + '</div>' + sub + '</div>';
+        var W = lineWords(l, D);
+        h += '<div class="hl' + (R[i] ? ' rh' : '') + '"><div class="gm">' + gk(l.g) + '</div>'
+          + '<div class="s' + (hi ? ' hi' : '') + '">' + esc(hi ? l.hi : l.say) + '</div>'
+          + '<div class="wbw">' + W.map(function(w){ return '<div class="wd' + (w.m ? '' : ' nm') + '"><b class="gm">' + esc(w.g) + '</b><i class="' + (hi ? 'hi' : '') + '">' + esc(hi ? w.hi : w.say) + '</i>' + (w.m ? '<span class="gm pa">' + esc(w.m) + '</span>' : '') + '</div>'; }).join('') + '</div>'
+          + ((hi ? l.him : l.en) ? '<div class="lm"><b>' + (hi ? 'अर्थ' : 'Meaning') + '</b> ' + esc(hi ? l.him : l.en) + '</div>' : '')
+          + '</div>';
       });
+      h += '</div>';
     });
-    h += '<div class="src">The daily Hukamnama of Sri Darbar Sahib, Amritsar. Text and translation: BaniDB (Khalis Foundation). <a href="https://hs.sgpc.net/" target="_blank" rel="noopener">See it on the SGPC website ↗</a></div></div>';
+    h += '<div class="src">The daily Hukamnama of Sri Darbar Sahib, Amritsar. Gurbani, word meanings (ਪਦ ਅਰਥ) and Hindi meaning: Prof. Sahib Singh, <i>Sri Guru Granth Sahib Darpan</i>. English meaning: Dr. Sant Singh Khalsa. All from BaniDB (Khalis Foundation). <a href="https://hs.sgpc.net/" target="_blank" rel="noopener">See it on the SGPC website ↗</a></div>';
     return h;
   }
   function paint(){
@@ -520,18 +568,18 @@
       + 'These words are hundreds and thousands of years old, and they still show the way.' + (nm ? ' Choose your path today, ' + esc(nm) + '.' : ' Choose your path today.') + '</p></div>'
       + '<div class="lotus">' + lotus() + '</div></div>'
       + '<div class="sw-paths">'
-      +   '<button class="sw-card gita" data-sw="gita" style="--d:.15s"><div class="pic"><img src="Krishna_2.PNG" alt="Sri Krishna and Arjuna at Kurukshetra" onerror="this.remove()"></div><span class="shine"></span>'
+      +   '<div class="sw-card gita" role="button" tabindex="0" aria-label="Open the Bhagavad Gita" data-sw="gita" style="--d:.15s"><div class="pic" role="img" aria-label="Sri Krishna and Arjuna at Kurukshetra"><div class="ph" style="background-image:url(Krishna_2.PNG)"></div></div><span class="shine"></span>'
       +     '<div class="body"><div class="tag">🪈 Plays soft flute</div><div class="sc hi">श्रीमद्भगवद्गीता</div><h2 class="ser">Bhagavad Gita</h2>'
       +     '<p>Sri Krishna’s words to Arjuna at Kurukshetra — how to stay brave and do your duty, even when life is hard.</p>'
       +     '<blockquote><span class="hi">कर्मण्येवाधिकारस्ते</span><small>Do your best — and let go of worrying about the result.</small></blockquote>'
       +     '<div class="pr"><div class="bar"><i style="width:' + Math.round(g[0] / (g[1] || 30) * 100) + '%"></i></div><span>' + g[0] + ' of ' + g[1] + ' shlokas mastered</span></div>'
-      +     '<span class="go">Walk with Sri Krishna <b>→</b></span></div></button>'
-      +   '<button class="sw-card gb" data-sw="gurbani" style="--d:.3s"><div class="pic"><img src="harmandir-sahib.jpg" alt="Sri Harmandir Sahib, Amritsar" onerror="this.remove()"></div><span class="shine"></span>'
+      +     '<span class="go">Walk with Sri Krishna <b>→</b></span></div></div>'
+      +   '<div class="sw-card gb" role="button" tabindex="0" aria-label="Open Gurbani" data-sw="gurbani" style="--d:.3s"><div class="pic" role="img" aria-label="Sri Harmandir Sahib, Amritsar"><div class="ph" style="background-image:url(harmandir-sahib.jpg)"></div></div><span class="shine"></span>'
       +     '<div class="body"><div class="tag">🎵 Plays soft harmonium</div><div class="sc gm">ਗੁਰਬਾਣੀ</div><h2 class="ser">Gurbani</h2>'
       +     '<p>The Guru’s words in Sri Guru Granth Sahib Ji — one Creator, truth, seva, and the courage to stand up for what is right.</p>'
       +     '<blockquote><span class="gm">ਸਰਬੱਤ ਦਾ ਭਲਾ</span><small>May everyone, everywhere, be well.</small></blockquote>'
       +     '<div class="pr"><div class="bar"><i style="width:' + (L ? Math.round(gd / L.parts.length * 100) : 0) + '%"></i></div><span>' + (L ? esc(L.name) + ' · ' + gd + ' of ' + L.parts.length + ' learned' : 'Three levels · from the first step to Gutka Sahib') + '</span></div>'
-      +     '<span class="go">Walk with the Guru’s words <b>→</b></span></div></button>'
+      +     '<span class="go">Walk with the Guru’s words <b>→</b></span></div></div>'
       + '</div>'
       + '<div class="sw-values"><div class="vh"><div class="ey">What these paths teach</div><h3 class="ser">How to live, every single day</h3></div><div class="vg">'
       + [['🕯️','Truth','Say what is true, even when it is hard.'],['🦁','Courage','Fear less. Do what is right.'],['💛','Kindness','No one is a stranger.'],
@@ -546,7 +594,7 @@
     b.className = gita ? 'gita' : 'gb';
     b.innerHTML = '<button class="bk" data-sw="home">← Soul Work</button>'
       + '<span class="nm">' + (gita ? '<span class="hi">गीता</span> Bhagavad Gita' : '<span class="gm">ਗੁਰਬਾਣੀ</span> Gurbani') + '<small>The way of life</small></span>'
-      + '<button class="mu' + (on ? ' on' : '') + '" data-sw="music" aria-label="Music on or off">' + (on ? '<span class="eq"><i></i><i></i><i></i><i></i></span> Music on' : '♪ Music off') + '</button>';
+      + '<button class="mu' + (on ? ' on' : '') + '" data-sw="music" aria-label="' + (on ? 'Mute the music' : 'Play the music') + '">' + (on ? '<span class="eq"><i></i><i></i><i></i><i></i></span> 🔊 Mute' : '🔇 Play music') + '</button>';
   }
 
   // ---------- which page is showing: home, gita or gurbani ----------
@@ -598,6 +646,7 @@
     var r = document.createElement('div'); r.id = 'gb-root';
     tab.insertBefore(r, tab.firstChild); tab.insertBefore(b, r); tab.insertBefore(h, b);
     h.addEventListener('click', onSw); b.addEventListener('click', onSw);
+    h.addEventListener('keydown', function(e){ if((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && e.target.getAttribute('data-sw')){ e.preventDefault(); e.target.click(); } });
     r.addEventListener('click', onClick);
     // the menu button and its label: "Soul Work"
     Array.prototype.forEach.call(document.querySelectorAll('.nb[onclick*="geeta"]'), function(x){ x.setAttribute('data-td', '1'); x.innerHTML = '<i>🪷</i><span class="l">Soul Work</span><span class="s">Soul Work</span>'; });
