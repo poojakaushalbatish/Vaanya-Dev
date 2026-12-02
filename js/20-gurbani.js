@@ -36,6 +36,7 @@
     + '#sw-home{max-width:1180px;margin:0 auto;color:#1D2333}'
     + '#sw-home .sw-sky{position:relative;overflow:hidden;border-radius:32px;padding:48px 46px 56px;color:#fff;background:linear-gradient(172deg,#0C1236 0%,#262062 36%,#6E3A79 62%,#D9745E 84%,#F4B55E 100%);box-shadow:0 20px 50px rgba(30,20,80,.28)}'
     + '#sw-home .sun{position:absolute;right:9%;bottom:-120px;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle,#FFF0C2 0%,#FFD27A 30%,rgba(255,180,90,.35) 55%,transparent 70%);animation:swGlow 7s ease-in-out infinite}'
+    + '#sw-home .sw-mute{position:absolute;right:18px;top:18px;z-index:5;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:99px;padding:9px 16px;font-weight:900;font-size:14px;cursor:pointer;transition:background .2s}#sw-home .sw-mute:hover{background:rgba(255,255,255,.26)}#sw-home .sw-mute.on{background:linear-gradient(135deg,#F9DA8B,#E9A23B);color:#2A1A00;border-color:transparent}'
     + '#sw-home .sparks i{position:absolute;bottom:-8px;width:5px;height:5px;border-radius:50%;background:#FFE7A8;box-shadow:0 0 10px 2px rgba(255,214,130,.8);animation:swRise linear infinite}'
     + '#sw-home .sw-head{position:relative;z-index:2;max-width:580px}#sw-home .sw-head>*{animation:swUp .9s both}#sw-home .sw-head>*:nth-child(2){animation-delay:.08s}#sw-home .sw-head>*:nth-child(3){animation-delay:.16s}#sw-home .sw-head>*:nth-child(4){animation-delay:.24s}'
     + '#sw-home .ey{font-size:12px;font-weight:900;letter-spacing:.24em;text-transform:uppercase;color:#F7D27A}'
@@ -158,7 +159,7 @@
   function countDone(L){ return L.parts.filter(function(p){ return isDone(L.key, p.n); }).length; }
 
   // ---------- content: gurbani.js from the private bucket, kept on this device ----------
-  var loading = null;
+  var loading = null, NEED = '2026-12-02';   // the oldest lessons file this page expects (word by word for Japji Sahib)
   function idb(){ return new Promise(function(res){ try{ var q = indexedDB.open('niyam-content', 1); q.onupgradeneeded = function(){ q.result.createObjectStore('files', { keyPath:'name' }); }; q.onsuccess = function(){ res(q.result); }; q.onerror = q.onblocked = function(){ res(null); }; }catch(e){ res(null); } }); }
   function idbGet(db){ return new Promise(function(res){ if(!db) return res(null); try{ var q = db.transaction('files').objectStore('files').get('gurbani.js'); q.onsuccess = function(){ res(q.result || null); }; q.onerror = function(){ res(null); }; }catch(e){ res(null); } }); }
   function run(text){ var el = document.createElement('script'); el.textContent = text + '\n//# sourceURL=niyam-content/gurbani.js'; document.head.appendChild(el); el.remove(); }
@@ -172,12 +173,20 @@
         var o = L && L.data && L.data.filter(function(x){ return x.name === 'gurbani.js'; })[0];
         if(o) stamp = String((o.metadata && (o.metadata.eTag || o.metadata.size)) || '') + '|' + String(o.updated_at || '');
       }catch(e){}
-      if(stamp && old && old.stamp === stamp && old.text){ run(old.text); }
-      else if(stamp){
+      // a fresh copy: a signed link with a unique ending, so no browser or server cache can hand back an old file
+      async function fresh(){
         try{
-          var d = await window.sb.storage.from('content').download('gurbani.js');
-          if(d && d.data){ var t = await d.data.text(); run(t); try{ if(db) db.transaction('files', 'readwrite').objectStore('files').put({ name:'gurbani.js', stamp:stamp, text:t }); }catch(e){} }
-        }catch(e){ console.warn('[gurbani] download:', e); }
+          var s = await window.sb.storage.from('content').createSignedUrl('gurbani.js', 120);
+          if(s && s.data && s.data.signedUrl){ var r = await fetch(s.data.signedUrl + '&fresh=' + Date.now(), { cache:'no-store' }); if(r.ok) return await r.text(); }
+        }catch(e){ console.warn('[gurbani] signed link:', e); }
+        try{ var d = await window.sb.storage.from('content').download('gurbani.js'); if(d && d.data) return await d.data.text(); }catch(e){ console.warn('[gurbani] download:', e); }
+        return null;
+      }
+      function keep(t){ try{ if(db) db.transaction('files', 'readwrite').objectStore('files').put({ name:'gurbani.js', stamp:stamp, text:t }); }catch(e){} }
+      if(stamp && old && old.stamp === stamp && old.text && (old.text.match(/"v":"([\d-]+)"/) || [])[1] >= NEED){ run(old.text); }
+      else if(stamp || !old){
+        var t = await fresh();
+        if(t){ run(t); keep(t); }
       }
       if(!window.NIYAM_GURBANI && old && old.text) run(old.text);          // offline: the copy on this device
       loading = null;
@@ -264,6 +273,7 @@
       + L.parts.map(function(p){ var c = isDone(L.key, p.n) ? 'ok' : isReady(L.key, p.n) ? 'rd' : (nx && nx.n === p.n ? 'nx' : ''); return '<button class="' + c + '" data-gb="step" data-n="' + p.n + '" title="' + esc(p.title) + '">' + p.n + '</button>'; }).join('')
       + '</div></div></div>';
     h += '<div class="pa"><button data-gb="parent">For parents: choose the level · mark Mastered</button></div>';
+    h += '<div class="mu" style="text-align:center;font-size:11px;opacity:.7;margin-bottom:8px">Lessons file: ' + esc((window.NIYAM_GURBANI && window.NIYAM_GURBANI.v) || '?') + '</div>';
     return h;
   }
   // word by word: the Gurmukhi words come from the line itself; the data only says how many words each meaning covers
@@ -439,7 +449,8 @@
 
   // ---------- music ----------
   var M = { ctx:null, out:null, on:false, kind:'', timer:null, stopAt:0, t:0 };
-  function musicPref(){ try{ return localStorage.getItem('niyam_sw_music') !== 'off'; }catch(e){ return true; } }
+  // music NEVER starts by itself (Pooja, 2 Dec): it plays only after the child taps Play, and stops when they leave Soul Work
+  function musicPref(){ return true; }
   function setPref(on){ try{ localStorage.setItem('niyam_sw_music', on ? 'on' : 'off'); }catch(e){} }
   function audio(){
     if(M.ctx) return M.ctx;
@@ -514,6 +525,7 @@
     var c = M.ctx, now = c.currentTime;
     if(Date.now() > M.stopAt){ musicStop(true); return; }   // rests itself after a few minutes
     while(M.t < now + 3){
+      if(M.kind === 'home'){ for(var q = 0; q < 8; q++) tanpura(M.t + q * 1.15, hz(138.59, [7, 12, 12, 0][q % 4]) / 2, .055); M.t += 8 * 1.15; continue; }
       var gita = M.kind === 'gita', base = gita ? 146.83 : 130.81, ph = (gita ? GITA : GURBANI)[Math.floor(Math.random() * (gita ? GITA : GURBANI).length)];
       var beat = gita ? .78 : .62, t = M.t, prev = null, len = 0;
       ph.forEach(function(n){ len += n[1] * beat; });
@@ -529,7 +541,7 @@
     }
   }
   function musicStart(kind){
-    M.kind = kind; if(!musicPref()) { bar(); return; }
+    M.kind = kind;
     var c = audio(); if(!c) return;
     if(c.state === 'suspended') c.resume();
     clearInterval(M.timer); M.on = true; M.stopAt = Date.now() + 4 * 60 * 1000;
@@ -561,7 +573,7 @@
     if(!ST) load(); var g = geetaCount(), nm = first();
     var L = LEVELS ? lv() : null, gd = L ? countDone(L) : 0;
     el.innerHTML = ''
-      + '<div class="sw-sky"><div class="sun"></div><div class="sparks">' + sparks(26) + '</div>'
+      + '<div class="sw-sky"><div class="sun"></div><div class="sparks">' + sparks(26) + '</div>' + muteBtn()
       + '<div class="sw-head"><div class="ey">Soul Work</div><h1 class="ser">The Way of Life</h1>'
       + '<div class="sub"><span class="hi">जीवन का मार्ग</span><b>·</b><span class="gm">ਜੀਵਨ ਦਾ ਰਾਹ</span></div>'
       + '<p>Some lessons are not for exams. They are for life — how to be truthful, brave, kind and calm. '
@@ -569,13 +581,13 @@
       + '<div class="lotus">' + lotus() + '</div></div>'
       + '<div class="sw-paths">'
       +   '<div class="sw-card gita" role="button" tabindex="0" aria-label="Open the Bhagavad Gita" data-sw="gita" style="--d:.15s"><div class="pic" role="img" aria-label="Sri Krishna and Arjuna at Kurukshetra"><div class="ph" style="background-image:url(Krishna_2.PNG)"></div></div><span class="shine"></span>'
-      +     '<div class="body"><div class="tag">🪈 Plays soft flute</div><div class="sc hi">श्रीमद्भगवद्गीता</div><h2 class="ser">Bhagavad Gita</h2>'
+      +     '<div class="body"><div class="tag">🪈 Soft flute music inside</div><div class="sc hi">श्रीमद्भगवद्गीता</div><h2 class="ser">Bhagavad Gita</h2>'
       +     '<p>Sri Krishna’s words to Arjuna at Kurukshetra — how to stay brave and do your duty, even when life is hard.</p>'
       +     '<blockquote><span class="hi">कर्मण्येवाधिकारस्ते</span><small>Do your best — and let go of worrying about the result.</small></blockquote>'
       +     '<div class="pr"><div class="bar"><i style="width:' + Math.round(g[0] / (g[1] || 30) * 100) + '%"></i></div><span>' + g[0] + ' of ' + g[1] + ' shlokas mastered</span></div>'
       +     '<span class="go">Walk with Sri Krishna <b>→</b></span></div></div>'
       +   '<div class="sw-card gb" role="button" tabindex="0" aria-label="Open Gurbani" data-sw="gurbani" style="--d:.3s"><div class="pic" role="img" aria-label="Sri Harmandir Sahib, Amritsar"><div class="ph" style="background-image:url(harmandir-sahib.jpg)"></div></div><span class="shine"></span>'
-      +     '<div class="body"><div class="tag">🎵 Plays soft harmonium</div><div class="sc gm">ਗੁਰਬਾਣੀ</div><h2 class="ser">Gurbani</h2>'
+      +     '<div class="body"><div class="tag">🎵 Soft harmonium music inside</div><div class="sc gm">ਗੁਰਬਾਣੀ</div><h2 class="ser">Gurbani</h2>'
       +     '<p>The Guru’s words in Sri Guru Granth Sahib Ji — one Creator, truth, seva, and the courage to stand up for what is right.</p>'
       +     '<blockquote><span class="gm">ਸਰਬੱਤ ਦਾ ਭਲਾ</span><small>May everyone, everywhere, be well.</small></blockquote>'
       +     '<div class="pr"><div class="bar"><i style="width:' + (L ? Math.round(gd / L.parts.length * 100) : 0) + '%"></i></div><span>' + (L ? esc(L.name) + ' · ' + gd + ' of ' + L.parts.length + ' learned' : 'Three levels · from the first step to Gutka Sahib') + '</span></div>'
@@ -587,14 +599,21 @@
         .map(function(v, i){ return '<div class="v" style="--d:' + (.45 + i * .07).toFixed(2) + 's"><i>' + v[0] + '</i><b>' + v[1] + '</b><span>' + v[2] + '</span></div>'; }).join('')
       + '</div><div class="tip">🌅 Ten quiet minutes in the morning are enough. Learn a little, then try it out in your day.</div></div>';
   }
+  // the music switch on the Way of Life page: it stops any music at once and remembers the choice for both paths
+  function muteBtn(){
+    var on = M.on;
+    return '<button class="sw-mute' + (on ? ' on' : '') + '" data-sw="music" aria-label="' + (on ? 'Mute the music' : 'Play soft music') + '">' + (on ? '🔊 Mute' : '🎵 Play music') + '</button>';
+  }
+  function paintMute(){ var b = document.querySelector('#sw-home .sw-mute'); if(b) b.outerHTML = muteBtn(); }
   // the bar at the top of each path: back to Soul Work, the path's name, music on/off
   function bar(){
+    paintMute();
     var b = $('sw-bar'); if(!b) return;
     var gita = MODE === 'gita', on = M.on && M.kind === (gita ? 'gita' : 'gurbani');
     b.className = gita ? 'gita' : 'gb';
     b.innerHTML = '<button class="bk" data-sw="home">← Soul Work</button>'
       + '<span class="nm">' + (gita ? '<span class="hi">गीता</span> Bhagavad Gita' : '<span class="gm">ਗੁਰਬਾਣੀ</span> Gurbani') + '<small>The way of life</small></span>'
-      + '<button class="mu' + (on ? ' on' : '') + '" data-sw="music" aria-label="' + (on ? 'Mute the music' : 'Play the music') + '">' + (on ? '<span class="eq"><i></i><i></i><i></i><i></i></span> 🔊 Mute' : '🔇 Play music') + '</button>';
+      + '<button class="mu' + (on ? ' on' : '') + '" data-sw="music" aria-label="' + (on ? 'Mute the music' : 'Play the music') + '">' + (on ? '<span class="eq"><i></i><i></i><i></i><i></i></span> 🔊 Mute' : '🎵 Play music') + '</button>';
   }
 
   // ---------- which page is showing: home, gita or gurbani ----------
@@ -604,10 +623,11 @@
     MODE = m;
     tab.classList.remove('sw-home', 'sw-gita', 'sw-gb', 'sw-in');
     tab.classList.add(m === 'home' ? 'sw-home' : m === 'gita' ? 'sw-gita' : 'sw-gb');
-    if(m === 'home'){ musicStop(); home(); if(!LEVELS) content().then(function(ok){ if(ok && !LEVELS){ LEVELS = window.NIYAM_GURBANI.levels; } if(MODE === 'home') home(); }); }
+    var playing = M.on;
+    if(m === 'home'){ if(playing){ musicStop(); setTimeout(function(){ if(MODE === 'home') musicStart('home'); }, 1100); } home(); if(!LEVELS) content().then(function(ok){ if(ok && !LEVELS){ LEVELS = window.NIYAM_GURBANI.levels; } if(MODE === 'home') home(); }); }
     else {
       void tab.offsetWidth; tab.classList.add('sw-in');
-      if(fromClick) musicStart(m === 'gita' ? 'gita' : 'gurbani'); else bar();
+      if(playing){ musicStop(); var k = m === 'gita' ? 'gita' : 'gurbani'; setTimeout(function(){ if(MODE === m) musicStart(k); }, 1100); } else bar();
       if(m === 'gurbani'){ V.view = 'home'; openGurbani(); }
     }
     bar();
@@ -617,7 +637,11 @@
     var t = e.target.closest && e.target.closest('[data-sw]'); if(!t) return;
     var a = t.getAttribute('data-sw');
     if(a === 'home'){ setMode('home'); return; }
-    if(a === 'music'){ if(M.on){ setPref(false); musicStop(); } else { setPref(true); musicStart(MODE === 'gita' ? 'gita' : 'gurbani'); } return; }
+    if(a === 'music'){
+      var kind = MODE === 'home' ? 'home' : MODE === 'gita' ? 'gita' : 'gurbani';
+      if(M.on) musicStop(); else { audio(); musicStart(kind); }
+      paintMute(); return;
+    }
     if(a === 'gita' || a === 'gurbani'){
       // a burst of light from where the child tapped, then the path opens
       var r = t.getBoundingClientRect(), x = (e.clientX || r.left + r.width / 2) - r.left, y = (e.clientY || r.top + r.height / 2) - r.top;
