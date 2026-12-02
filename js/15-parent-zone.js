@@ -328,6 +328,8 @@
   + '#pz2 .shg button.l{background:var(--brass-soft);border-color:var(--brass2);color:#8A6326}'
   + '#pz2 .shg button.r{background:var(--sky-soft);border-color:#B9CCDD;color:var(--sky)}'
   + '#pz2 .shg button.sel{outline:2px solid var(--ink);outline-offset:2px}'
+  + '#pz2 .gbl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}#pz2 .gbl>span{font-size:12px;font-weight:600;color:var(--mute);margin-right:2px}#pz2 .gbl button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer}#pz2 .gbl button.on{background:var(--ink);border-color:var(--ink);color:#fff}'
+  + '#pz2 .gbr{margin-top:12px;background:var(--brass-soft);border:1px solid #E9D6B0;border-radius:14px;padding:10px 12px}#pz2 .gbrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}#pz2 .gbrow .t{flex:1;min-width:180px}#pz2 .gbrow .t b{display:block;font-size:13.5px}#pz2 .gbrow .t span{display:block;font-size:12px;color:var(--mute)}'
   + '#pz2 .key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}'
   + '#pz2 .key i{display:inline-block;width:11px;height:11px;border-radius:4px;vertical-align:-1px;margin-right:5px}'
   // timetable + rewards + settings
@@ -889,6 +891,8 @@
       + '<p>' + (n ? 'Tap a day to open it. Score what only you can judge, then approve — the points reach ' + esc(first()) + '’s Star Bank straight away.' : 'Every saved day is approved. ' + esc(first()) + '’s next day appears here as soon as it is saved.') + '</p></div></div>';
     h += '<div class="cols"><div>';
     if(PZ.synced) h += '<div class="notice synced">' + I('alert', 'color:#2F5E8C') + '<span>' + PZ.synced + '</span></div>';
+    var gbn = gbReadyCount();
+    if(gbn) h += '<div class="notice" style="background:var(--brass-soft);border-color:#E9D6B0;color:#6E4F1E">' + I('tick', 'color:var(--brass)') + '<span style="flex:1"><b style="color:#5A3F14">Gurbani: ' + esc(first()) + ' is ready to recite ' + plural(gbn, 'step', 'steps') + '.</b> Listen, then mark it mastered.</span><button class="btn sm" data-pz="gbgo">Open</button></div>';
     if(late.length) h += '<div class="notice">' + I('alert', 'color:var(--rust)') + '<span><b>' + plural(late.length, 'older day', 'older days') + ' still waiting</b> — since ' + longDay(late[0].date) + '. Those points are not in the Star Bank yet.</span></div>';
     var autoNew = days().filter(function(d){ return d && d.approved === true && d.autoApproved && d.savedAt && (Date.now() - new Date(d.savedAt).getTime()) < 3 * 86400000; });
     if(autoNew.length) h += '<div class="notice" style="background:var(--brass-soft);border-color:#E9D6B0;color:#6E4F1E">' + I('tick', 'color:var(--brass)') + '<span><b style="color:#5A3F14">' + plural(autoNew.length, 'day was', 'days were') + ' approved automatically</b> after waiting ' + (R().autoAfter || 3) + ' days, so ' + esc(first()) + '’s ticks reached the Star Bank. Anything only you can score is under “Still to score”. To change one, open it again from Approved reports below.</span></div>';
@@ -1036,6 +1040,7 @@
     var left = '<div class="card"><div class="ch"><h2>Every day</h2><div class="key" style="margin:0"><span><i style="background:#DDEBE1"></i>A</span><span><i style="background:#ECF2EA"></i>B</span><span><i style="background:#F6EEDC"></i>C</span><span><i style="background:#F5E4DD"></i>D</span><span><i style="border:1.5px dashed var(--brass2)"></i>to review</span></div></div>'
       + '<div class="cal">' + c + '</div><div style="color:var(--mute);font-size:12.5px;margin-top:10px">Tap a day to see it, open it again for review, or delete it.</div></div>';
     left += geetaCard();
+    left += gurbaniCard();
     try{ if(window.niyamMyYear) left += window.niyamMyYear.parentCard(); }catch(e){ console.error('[parent zone] my year:', e); }
     // right column
     var right = PZ.sel ? dayDetail(PZ.sel) : '';
@@ -1132,6 +1137,64 @@
     try{ if(typeof _moveToRelearning === 'function') await _moveToRelearning(id); }catch(e){ alert('Could not save: ' + (e && e.message ? e.message : e)); }
     render();
   }
+
+  // ---- Gurbani steps: ready to recite / mastered (2 Dec 2026) ---------------------------------
+  // The same path as the Geeta: on the Gurbani page the child taps "I'm ready to recite", recites
+  // it to a parent, and the parent marks the step Mastered here. Progress is profile_data.gurbani,
+  // changed only through window.niyamGurbani (js/20-gurbani.js).
+  function GB(){ return window.niyamGurbani && typeof window.niyamGurbani.ensure === 'function' ? window.niyamGurbani : null; }
+  function gbReadyCount(){
+    try{
+      var g = ((window.niyamProfileData && window.niyamProfileData()) || {}).gurbani || {}, n = 0;
+      Object.keys(g.ready || {}).forEach(function(k){ Object.keys(g.ready[k] || {}).forEach(function(s){ if(!((g.done || {})[k] || {})[s]) n++; }); });
+      return n;
+    }catch(e){ return 0; }
+  }
+  function gurbaniCard(){
+    var G = GB(); if(!G) return '';
+    if(!G.levels()){
+      if(!PZ.gbWait && !PZ.gbFail){ PZ.gbWait = true; G.ensure().then(function(ok){ PZ.gbWait = false; PZ.gbFail = !ok; if(PZ.page === 'progress') render(); }); }
+      return '<div class="card" id="pz-gb"><div class="ch"><h2>Gurbani</h2></div><div style="color:var(--mute);font-size:12.5px;margin-top:4px">' + (PZ.gbFail ? 'The Gurbani lessons could not be loaded. Please check the internet and open this page again.' : 'Loading the Gurbani lessons…') + '</div></div>';
+    }
+    var Ls = G.levels(), L = G.current(), nm = first();
+    var st = L.parts.map(function(p){ return G.isDone(L.key, p.n) ? 'm' : G.isReady(L.key, p.n) ? 'l' : ''; });
+    var cm = st.filter(function(x){ return x === 'm'; }).length, cl = st.filter(function(x){ return x === 'l'; }).length;
+    var h = '<div class="card" id="pz-gb"' + (cl ? ' style="border-color:var(--brass2)"' : '') + '><div class="ch"><h2>Gurbani · ' + esc(L.name) + ' <small>' + cm + ' of ' + L.parts.length + ' steps mastered</small></h2></div>';
+    h += '<div class="gbl"><span>Level</span>' + Ls.map(function(l, i){ return '<button class="' + (l.key === L.key ? 'on' : '') + '" data-pz="gblvl" data-id="' + esc(l.key) + '">' + (i + 1) + ' · ' + esc(l.name) + '</button>'; }).join('') + '</div>';
+    var R = L.parts.filter(function(p, i){ return st[i] === 'l'; });
+    if(R.length) h += '<div class="gbr"><div class="eyebrow" style="color:#8A6326">Ready to recite · ' + R.length + '</div>'
+      + R.map(function(p){ var since = G.readySince(L.key, p.n); return '<div class="gbrow"><div class="t"><b>Step ' + p.n + ' · ' + esc(p.title) + '</b><span>' + esc(nm) + ' is ready' + (since ? ' since ' + shortDay(since) : '') + '. Listen to it recited from memory.</span></div>'
+        + '<button class="btn dark sm" data-pz="gbmaster" data-id="' + p.n + '">' + I('tick', 'width:15px;height:15px') + 'Mastered</button><button class="btn sm" data-pz="gbagain" data-id="' + p.n + '">Practise more</button></div>'; }).join('') + '</div>';
+    h += '<div class="shg" style="margin-top:12px">' + L.parts.map(function(p, i){ return '<button class="' + st[i] + (PZ.gbs === p.n ? ' sel' : '') + '" data-pz="gbs" data-id="' + p.n + '" title="' + esc(p.title) + '">' + p.n + '</button>'; }).join('') + '</div>'
+      + '<div class="key"><span><i style="background:var(--sage)"></i>mastered · ' + cm + '</span><span><i style="background:var(--brass-soft);border:1px solid var(--brass2)"></i>ready to recite · ' + cl + '</span><span><i style="background:#fff;border:1px solid var(--line)"></i>not yet · ' + (L.parts.length - cm - cl) + '</span></div>';
+    var S = PZ.gbs ? L.parts.filter(function(p){ return p.n === PZ.gbs; })[0] : null;
+    if(S){
+      var s2 = st[L.parts.indexOf(S)], label = { m:'Mastered', l:'Ready to recite', '':'Not yet' }[s2];
+      var before = L.parts.filter(function(p, i){ return p.n < S.n && st[i] !== 'm'; }).length;
+      h += '<div style="border-top:1px solid var(--line2);margin-top:14px;padding-top:14px"><div class="eyebrow">Step ' + S.n + (S.where ? ' · ' + esc(S.where) : '') + '</div>'
+        + '<div style="font-weight:700;margin-top:4px">' + esc(S.title) + '</div>' + (S.value && S.value !== S.title ? '<div class="quote" style="margin-top:6px">' + esc(S.value) + '</div>' : '')
+        + '<div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap"><span class="tag ' + { m:'t-sage', l:'t-brass', '':'t-mute' }[s2] + '">' + label + '</span><span style="flex:1"></span>'
+        + (s2 !== 'm' ? '<button class="btn dark sm" data-pz="gbmaster" data-id="' + S.n + '">' + I('tick', 'width:15px;height:15px') + 'Mark as mastered</button>' : '')
+        + (s2 === 'l' ? '<button class="btn sm" data-pz="gbagain" data-id="' + S.n + '">Practise more</button>' : '')
+        + (s2 === 'm' ? '<button class="btn sm" data-pz="gbun" data-id="' + S.n + '">Move back to practising</button>' : '')
+        + '</div>'
+        + (s2 === 'l' ? '<div style="color:var(--mute);font-size:12px;margin-top:6px">Ask ' + esc(nm) + ' to recite it from memory first. Mastering opens the next step.</div>' : '')
+        + (s2 === '' ? '<div style="color:var(--mute);font-size:12px;margin-top:6px">' + esc(nm) + ' has not said they are ready yet. Mark it mastered only if ' + esc(nm) + ' can already recite it.</div>' : '')
+        + (s2 === 'm' ? '<div style="color:var(--mute);font-size:12px;margin-top:6px">If ' + esc(nm) + ' has forgotten it, move it back. ' + esc(nm) + ' practises it again and can tap “I’m ready” later.</div>' : '')
+        + (before && s2 !== 'm' ? '<div style="margin-top:10px"><button class="btn sm" data-pz="gbknow" data-id="' + S.n + '">' + esc(nm) + ' already knows steps 1–' + (S.n - 1) + '</button></div>' : '')
+        + '</div>';
+    } else h += '<div style="color:var(--mute);font-size:12.5px;margin-top:8px">Tap a step to see it, mark it mastered, or move it back to practising. ' + esc(nm) + ' can also choose the level on the Gurbani page.</div>';
+    return h + '</div>';
+  }
+  async function gbDo(fn, a, b, msg){
+    var G = GB(); if(!G) return;
+    var ok = false;
+    try{ ok = await G[fn](a, b); }catch(e){ console.warn('[parent zone] gurbani:', e); }
+    if(ok === false) alert('Could not save — please check the internet and try again.');
+    else if(msg) toast(msg);
+    render();
+  }
+  function gbStep(n){ var G = GB(), L = G && G.current(); return L ? L.parts.filter(function(p){ return p.n === n; })[0] : null; }
 
   // ======================================================================================
   // TIMETABLE
@@ -2126,6 +2189,13 @@
     if(act === 'shl'){ PZ.shl = PZ.shl === id ? null : id; render(); return; }
     if(act === 'master'){ masterShloka(id); return; }
     if(act === 'relearn'){ relearnShloka(id); return; }
+    if(act === 'gbs'){ PZ.gbs = PZ.gbs === num(id) ? null : num(id); render(); return; }
+    if(act === 'gblvl'){ PZ.gbs = null; gbDo('setLevel', id, null, 'Gurbani level changed'); return; }
+    if(act === 'gbmaster'){ var gS = gbStep(num(id)); if(!confirm('Mark step ' + num(id) + (gS ? ' · ' + gS.title : '') + ' as mastered?\n\nDo this after ' + first() + ' recites it correctly from memory. The next step opens.')) return; gbDo('master', '', num(id), 'Step ' + num(id) + ' mastered'); return; }
+    if(act === 'gbagain'){ gbDo('again', '', num(id), first() + ' will practise step ' + num(id) + ' more'); return; }
+    if(act === 'gbun'){ if(!confirm('Move step ' + num(id) + ' back to practising?')) return; gbDo('unlearn', '', num(id), 'Step ' + num(id) + ' moved back to practising'); return; }
+    if(act === 'gbknow'){ if(!confirm('Mark steps 1–' + (num(id) - 1) + ' as already learned?')) return; gbDo('knowsBefore', '', num(id), 'Steps 1–' + (num(id) - 1) + ' marked as learned'); return; }
+    if(act === 'gbgo'){ go('progress'); setTimeout(function(){ var c = $('pz-gb'); if(c) c.scrollIntoView({ behavior:'smooth', block:'start' }); }, 120); return; }
     // Timetable
     if(act === 'tt'){ PZ.tt = v; PZ.tdraft = null; PZ.terr = ''; render(); return; }
     if(act === 'ttkeep'){
