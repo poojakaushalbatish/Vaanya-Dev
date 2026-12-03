@@ -1163,7 +1163,7 @@
     h += '<div class="gbl"><span>Level</span>' + Ls.map(function(l, i){ return '<button class="' + (l.key === L.key ? 'on' : '') + '" data-pz="gblvl" data-id="' + esc(l.key) + '">' + (i + 1) + ' · ' + esc(l.name) + '</button>'; }).join('') + '</div>';
     var R = L.parts.filter(function(p, i){ return st[i] === 'l'; });
     if(R.length) h += '<div class="gbr"><div class="eyebrow" style="color:#8A6326">Ready to recite · ' + R.length + '</div>'
-      + R.map(function(p){ var since = G.readySince(L.key, p.n); return '<div class="gbrow"><div class="t"><b>Step ' + p.n + ' · ' + esc(p.title) + '</b><span>' + esc(nm) + ' is ready' + (since ? ' since ' + shortDay(since) : '') + '. Listen to it recited from memory.</span></div>'
+      + R.map(function(p){ var since = G.readySince(L.key, p.n); return '<div class="gbrow"><div class="t">' + gbGm(p) + '<b>Step ' + p.n + ' · ' + esc(p.title) + '</b><span>' + esc(nm) + ' is ready' + (since ? ' since ' + shortDay(since) : '') + '. Listen to it recited from memory.</span></div>'
         + '<button class="btn dark sm" data-pz="gbmaster" data-id="' + p.n + '">' + I('tick', 'width:15px;height:15px') + 'Mastered</button><button class="btn sm" data-pz="gbagain" data-id="' + p.n + '">Practise more</button></div>'; }).join('') + '</div>';
     h += '<div class="shg" style="margin-top:12px">' + L.parts.map(function(p, i){ return '<button class="' + st[i] + (PZ.gbs === p.n ? ' sel' : '') + '" data-pz="gbs" data-id="' + p.n + '" title="' + esc(p.title) + '">' + p.n + '</button>'; }).join('') + '</div>'
       + '<div class="key"><span><i style="background:var(--sage)"></i>mastered · ' + cm + '</span><span><i style="background:var(--brass-soft);border:1px solid var(--brass2)"></i>ready to recite · ' + cl + '</span><span><i style="background:#fff;border:1px solid var(--line)"></i>not yet · ' + (L.parts.length - cm - cl) + '</span></div>';
@@ -1172,7 +1172,7 @@
       var s2 = st[L.parts.indexOf(S)], label = { m:'Mastered', l:'Ready to recite', '':'Not yet' }[s2];
       var before = L.parts.filter(function(p, i){ return p.n < S.n && st[i] !== 'm'; }).length;
       h += '<div style="border-top:1px solid var(--line2);margin-top:14px;padding-top:14px"><div class="eyebrow">Step ' + S.n + (S.where ? ' · ' + esc(S.where) : '') + '</div>'
-        + '<div style="font-weight:700;margin-top:4px">' + esc(S.title) + '</div>' + (S.value && S.value !== S.title ? '<div class="quote" style="margin-top:6px">' + esc(S.value) + '</div>' : '')
+        + '<div style="margin-top:6px">' + gbGm(S, true) + '</div><div style="font-weight:700;margin-top:2px">' + esc(S.title) + '</div>' + (S.value && S.value !== S.title ? '<div class="quote" style="margin-top:6px">' + esc(S.value) + '</div>' : '')
         + '<div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap"><span class="tag ' + { m:'t-sage', l:'t-brass', '':'t-mute' }[s2] + '">' + label + '</span><span style="flex:1"></span>'
         + (s2 !== 'm' ? '<button class="btn dark sm" data-pz="gbmaster" data-id="' + S.n + '">' + I('tick', 'width:15px;height:15px') + 'Mark as mastered</button>' : '')
         + (s2 === 'l' ? '<button class="btn sm" data-pz="gbagain" data-id="' + S.n + '">Practise more</button>' : '')
@@ -1194,6 +1194,7 @@
     else if(msg) toast(msg);
     render();
   }
+  function gbGm(p, big){ var l = (p.lines || []).filter(function(x){ return !x.head || /^ੴ ਸਤਿ ਨਾਮੁ/.test(x.g); })[0] || (p.lines || [])[0]; return l ? '<div lang="pa" style="font-family:\'Noto Serif Gurmukhi\',serif;font-size:' + (big ? 19 : 16) + 'px;font-weight:600;line-height:1.55;color:#2A1D07">' + esc(l.g) + '</div>' : ''; }
   function gbStep(n){ var G = GB(), L = G && G.current(); return L ? L.parts.filter(function(p){ return p.n === n; })[0] : null; }
 
   // ======================================================================================

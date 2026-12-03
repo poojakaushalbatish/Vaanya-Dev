@@ -152,6 +152,35 @@
     + '#gb-root .si.rd i{background:#FFF1D6;border-color:#F0D49A;color:#8A5A0F}'
     + '#gb-root .si.cur{background:#EEF1FB;box-shadow:inset 0 0 0 1.5px #26336B}#gb-root .si.cur i{background:#26336B;border-color:#26336B;color:#fff}#gb-root .si .td{font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#26336B}'
     + '@media(max-width:760px){#gb-root .mid{order:-1}#gb-root .stl{max-height:340px}#gb-root .hero.sl .tx .gm{font-size:20px}}'
+    + '#gb-root .now .l1{font-size:22px;margin:8px 0 0}#gb-root .now h2.en{font-size:19px;margin:6px 0 0;color:#3A4057}'
+    + '#gb-root .si{align-items:flex-start}#gb-root .si i{margin-top:2px}#gb-root .si span{font-size:12px;color:#6A6F80}#gb-root .si span em{display:block;font-style:normal;font-size:14.5px;font-weight:600;color:#2A1D07;line-height:1.5;overflow:hidden;text-overflow:ellipsis}#gb-root .si b{margin-top:5px}#gb-root .si.ok span{color:#3C7A4E}#gb-root .si.ok span em{color:#1F6B35}'
+    + '#gb-root .pgd{height:1px;background:#E8D3A6;margin:16px 30px 8px}'
+    + '#gb-root .mean{margin-top:14px;background:#F4F6FD;border-color:#DFE4F5}#gb-root .mean h2{font-size:21px;margin:4px 0 0}'
+    + '#gb-root .words .wg{font-size:18px;font-weight:600;color:#2A1D07;line-height:1.4}#gb-root .words i{display:block;font-size:12.5px;font-weight:800;font-style:italic;color:#8A6A35;margin:1px 0 3px}'
+    + '#gb-root .lvr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}'
+    + '#gb-root .lv3{position:relative;text-align:left;font:inherit;color:#1D2333;cursor:pointer;background:#FFFDF8;border:1.5px solid #ECE3D2;border-radius:20px;padding:16px 16px 14px;display:flex;flex-direction:column;transition:border-color .2s,box-shadow .2s,transform .2s}'
+    + '#gb-root .lv3:hover{border-color:#E2C88E;box-shadow:0 10px 24px rgba(60,40,10,.09);transform:translateY(-2px)}'
+    + '#gb-root .lv3.on{border-color:#26336B;background:linear-gradient(160deg,#F3F5FF,#FFFDF8);box-shadow:0 0 0 3px rgba(38,51,107,.12)}'
+    + '#gb-root .lv3 .no{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;background:#F3EADA;color:#6B5530;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}#gb-root .lv3.on .no{background:#26336B;color:#fff}'
+    + '#gb-root .lv3 b.gm{font-size:24px;font-weight:700;color:#2A1D07;line-height:1.3;padding-right:36px}#gb-root .lv3 .en{font-size:14px;font-weight:900;color:#6A6F80}'
+    + '#gb-root .lv3 p{margin:8px 0 10px;font-size:13px;font-weight:700;line-height:1.45;color:#4A5068}'
+    + '#gb-root .lv3 .pr{margin-top:auto}#gb-root .lv3 .bar{display:block;height:6px;margin:0 0 4px}#gb-root .lv3 small{font-size:12px;font-weight:800;color:#8A8576}'
+    + '#gb-root .lv3 .sg{align-self:flex-start;margin-top:8px;font-size:11px;font-weight:900;color:#1F7A3A;background:#E6F4EA;border-radius:99px;padding:3px 9px}'
+    + '#gb-root .stp{position:relative;margin-top:16px;background:#FFFDF8;border:1.5px solid #26336B;border-radius:22px;padding:16px;box-shadow:0 10px 26px rgba(38,51,107,.08)}'
+    + '#gb-root .stp:before{content:"";position:absolute;top:-10px;left:var(--p);margin-left:-9px;width:18px;height:18px;background:#FFFDF8;border-left:1.5px solid #26336B;border-top:1.5px solid #26336B;transform:rotate(45deg)}'
+    + '#gb-root .sph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}#gb-root .sht{flex:1;min-width:0}#gb-root .sht b{font-size:22px;color:#2A1D07;margin-right:8px}#gb-root .sht span{font-size:14px;font-weight:900;color:#6A6F80}'
+    + '#gb-root .pbtn{width:auto;margin:0;padding:9px 16px;font-size:13.5px}'
+    + '#gb-root .stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}'
+    + '#gb-root .st3{display:flex;align-items:flex-start;gap:10px;text-align:left;font:inherit;color:#1D2333;cursor:pointer;background:#fff;border:1.5px solid #ECE3D2;border-radius:14px;padding:10px 12px;transition:border-color .2s,box-shadow .2s}'
+    + '#gb-root .st3:hover{border-color:#E2C88E;box-shadow:0 6px 16px rgba(60,40,10,.08)}'
+    + '#gb-root .st3 .n{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid #E7DDC8;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900;color:#6A6F80}'
+    + '#gb-root .st3 .t{flex:1;min-width:0}#gb-root .st3 em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:normal;font-size:16px;font-weight:600;line-height:1.5;color:#2A1D07}#gb-root .st3 .t>span{display:block;font-size:12.5px;font-weight:800;color:#6A6F80;margin-top:2px}'
+    + '#gb-root .st3 b{flex:none;font-size:14px;margin-top:4px}#gb-root .st3 .td{font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#26336B}'
+    + '#gb-root .st3.ok{background:#E6F4EA;border-color:#BFE3C9}#gb-root .st3.ok .n{background:#2E9E52;border-color:#2E9E52;color:#fff}#gb-root .st3.ok em{color:#1F6B35}#gb-root .st3.ok .t>span{color:#3C7A4E}#gb-root .st3.ok b{color:#1F7A3A}'
+    + '#gb-root .st3.rd{background:#FFF8E8;border-color:#F0D49A}#gb-root .st3.rd .n{background:#FFF1D6;border-color:#F0D49A;color:#8A5A0F}'
+    + '#gb-root .st3.cur{border-color:#26336B;box-shadow:0 0 0 2px rgba(38,51,107,.15)}#gb-root .st3.cur .n{background:#26336B;border-color:#26336B;color:#fff}'
+    + '#gb-root .paath.full{position:relative;top:0;max-height:none;margin-top:10px}#gb-root .paath.full .pbody{overflow:visible}'
+    + '@media(max-width:760px){#gb-root .lvr{gap:8px}#gb-root .lv3{padding:12px 10px;border-radius:16px}#gb-root .lv3 b.gm{font-size:17px;padding-right:0}#gb-root .lv3 .en{font-size:12px}#gb-root .lv3 .no{display:none}#gb-root .lv3 p,#gb-root .lv3 .sg{display:none}#gb-root .lv3 .pr{margin-top:8px}#gb-root .lv3 small{font-size:11px}#gb-root .stp{padding:12px}#gb-root .sht b{font-size:19px}#gb-root .pbtn{width:100%}}'
     + '#gb-root .ln.cur{background:#fff;box-shadow:0 0 0 2px #F2C964}#gb-root .ln.hd{text-align:center}#gb-root .ln.hd .gm{font-size:16px;color:#8A6A35}#gb-root .ln.hd .s{font-size:12px}'
     + '#gb-root .tog{display:inline-flex;background:#F3EADA;border-radius:99px;padding:3px;margin:0 0 8px}#gb-root .tog button{border:0;background:none;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:99px;color:#7A6A4E;cursor:pointer}#gb-root .tog button.on{background:#fff;color:#1D2333;box-shadow:0 1px 3px rgba(0,0,0,.1)}'
     + '#gb-root .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}#gb-root .words div{background:#fff;border:1px solid #ECE3D2;border-radius:14px;padding:10px 12px}#gb-root .words b{display:block;font-size:13.5px}#gb-root .words span{font-size:12.5px;color:#6A6F80;font-weight:700;line-height:1.35;display:block}'
@@ -304,13 +333,14 @@
         + '<div class="more"><p>' + esc(l.what) + '</p><p class="fr">' + l.parts.length + ' steps' + (d ? ' · ' + d + ' learned' : '') + '</p><p class="fr">' + esc(l.for) + (l.key === suggested() && cls() ? ' · <b>Suggested for Class ' + cls() + '</b>' : '') + '</p>' + (on ? '' : '<span class="pick">Choose this level →</span>') + '</div></div>';
     }).join('') + stepList(L) + '</div>';
   }
+  function firstLine(p){ return p.lines.filter(function(l){ return !isHd(l); })[0] || p.lines[0]; }
   function stepList(L){
     var nx = nextStep(L), dn = countDone(L);
     return '<div class="stw"><div class="sth"><span class="eb">Steps</span><small>' + dn + ' of ' + L.parts.length + ' learned</small></div><div class="stl">'
       + L.parts.map(function(p){
         var ok = isDone(L.key, p.n), rd = isReady(L.key, p.n), cur = nx && nx.n === p.n;
         return '<button class="si' + (ok ? ' ok' : '') + (rd ? ' rd' : '') + (cur ? ' cur' : '') + '" data-gb="step" data-n="' + p.n + '" title="Step ' + p.n + ' · ' + esc(p.title) + (ok ? ' · learned' : rd ? ' · waiting for Mummy or Papa' : '') + '">'
-          + '<i>' + p.n + '</i><span>' + esc(p.title) + '</span>' + (ok ? '<b>✓</b>' : rd ? '<b>⏳</b>' : cur ? '<b class="td">Today</b>' : '') + '</button>';
+          + '<i>' + p.n + '</i><span><em class="gm">' + gk(firstLine(p).g) + '</em>' + esc(p.title) + '</span>' + (ok ? '<b>✓</b>' : rd ? '<b>⏳</b>' : cur ? '<b class="td">Today</b>' : '') + '</button>';
       }).join('') + '</div></div>';
   }
   function centerCol(L){
@@ -318,10 +348,10 @@
     h += '<div class="lvh"><span class="eb">Level ' + (LEVELS.indexOf(L) + 1) + '</span> <b class="gm">' + L.gm + '</b> <span>' + esc(L.name) + '</span></div>';
     h += '<div class="card now">';
     if(nx){
-      var l0 = nx.lines.filter(function(l){ return !isHd(l); })[0] || nx.lines[0], rd = isReady(L.key, nx.n);
+      var l2 = nx.lines.filter(function(l){ return !isHd(l); }).slice(0, 2), rd = isReady(L.key, nx.n); if(!l2.length) l2 = nx.lines.slice(0, 1);
       h += '<div class="eb">' + (dn ? 'Today’s step' : 'Your first step') + ' · Step ' + nx.n + ' of ' + L.parts.length + '</div>'
-        + '<h2 class="ser">' + esc(nx.title) + '</h2>' + (nx.value && nx.value !== nx.title ? '<div class="mu">' + esc(nx.value) + '</div>' : '')
-        + '<div class="gm l1">' + gk(l0.g) + '</div>'
+        + '<div class="gm l1">' + l2.map(function(l){ return gk(l.g); }).join('<br>') + '</div>'
+        + '<h2 class="ser en">' + esc(nx.title) + '</h2>' + (nx.value && nx.value !== nx.title ? '<div class="mu">' + esc(nx.value) + '</div>' : '')
         + '<button class="btn big" data-gb="step" data-n="' + nx.n + '">Click to learn →</button>'
         + '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="mu" style="text-align:center">' + dn + ' of ' + L.parts.length + ' steps learned</div>'
         + (rd ? '<div class="ready w">⏳ You are ready to recite step ' + nx.n + '. Say it to Mummy or Papa — they mark it Mastered in the Parent Zone.</div>' : '');
@@ -341,21 +371,49 @@
       + '<div class="mu" style="margin-top:3px">Learn step by step in the middle. Here you can read and recite the whole Bani.</div>'
       + '<div class="tog"><button class="' + (sc === 'gm' ? 'on' : '') + '" data-gb="pscript" data-s="gm">ਗੁਰਮੁਖੀ</button><button class="' + (sc === 'en' ? 'on' : '') + '" data-gb="pscript" data-s="en">+ English letters</button><button class="hi ' + (sc === 'hi' ? 'on' : '') + '" data-gb="pscript" data-s="hi">+ हिंदी</button></div></div><div class="pbody">';
     groups.forEach(function(g){
-      h += '<div class="pg"><div class="pgt gm">' + (src.key === 'japji' ? src.gm : '') + '</div><div class="pgn">' + esc(g.w) + '</div>';
-      g.parts.forEach(function(p){
+      var jp = src.key === 'japji', nh = 0; if(!jp) while(nh < g.parts[0].lines.length && g.parts[0].lines[nh].head) nh++;
+      h += '<div class="pg">' + (jp ? '<div class="pgt gm">' + src.gm + '</div><div class="pgn">' + esc(g.w) + '</div>' : nh ? '' : '<div class="pgd" title="' + esc(g.w) + '"></div>');
+      g.parts.forEach(function(p, pi){
         var cur = mine && nextStep(L) && nextStep(L).n === p.n;
         h += '<div class="pp' + (mine ? ' tap' : '') + (cur ? ' cur' : '') + '"' + (mine ? ' data-gb="step" data-n="' + p.n + '" title="Step ' + p.n + ' · ' + esc(p.title) + '"' : '') + '>'
-          + p.lines.map(function(l){ return '<div class="pl' + (isHd(l) ? ' hd' : '') + '"><div class="gm">' + gk(l.g) + '</div>' + (sc === 'en' && l.say ? '<div class="s">' + esc(l.say) + '</div>' : sc === 'hi' && l.hi ? '<div class="s hi">' + esc(l.hi) + '</div>' : '') + '</div>'; }).join('')
+          + p.lines.map(function(l, li){ return '<div class="pl' + (isHd(l) ? ' hd' : '') + '"><div class="gm">' + gk(l.g) + '</div>' + (sc === 'en' && l.say ? '<div class="s">' + esc(l.say) + '</div>' : sc === 'hi' && l.hi ? '<div class="s hi">' + esc(l.hi) + '</div>' : '') + '</div>' + (!jp && pi === 0 && nh && li === nh - 1 ? '<div class="pgn">' + esc(g.w) + '</div>' : ''); }).join('')
           + (mine ? '<span class="lk">Step ' + p.n + (cur ? ' · your next step' : '') + ' →</span>' : '') + '</div>';
       });
       h += '</div>';
     });
     return h + '</div></div>';
   }
+  function levelsRow(L){
+    return '<div class="lvr">' + LEVELS.map(function(l, i){
+      var d = countDone(l), n = l.parts.length;
+      return '<button class="lv3' + (l.key === L.key ? ' on' : '') + '" data-gb="lvl" data-k="' + l.key + '">'
+        + '<span class="no">' + (i + 1) + '</span><b class="gm">' + l.gm + '</b><span class="en">' + esc(l.name) + '</span>'
+        + '<p>' + esc(l.what) + '</p>'
+        + '<span class="pr"><span class="bar"><i style="width:' + Math.round(d / n * 100) + '%"></i></span><small>' + d + ' of ' + n + ' learned</small></span>'
+        + (l.key === suggested() && cls() ? '<span class="sg">Suggested for Class ' + cls() + '</span>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+  function stepsPanel(L){
+    var nx = nextStep(L), dn = countDone(L), n = L.parts.length, ix = LEVELS.indexOf(L);
+    var h = '<div class="stp" style="--p:' + ((ix * 2 + 1) / (LEVELS.length * 2) * 100).toFixed(2) + '%"><div class="sph"><div class="sht"><b class="gm">' + L.gm + '</b><span>' + esc(L.name) + ' · ' + dn + ' of ' + n + ' steps learned</span></div>'
+      + (L.key !== 'pehla' ? '<button class="btn soft pbtn" data-gb="paath"><span class="gm">ਪੂਰਾ ਪਾਠ</span> · Read the whole Bani</button>' : '') + '</div>'
+      + '<div class="stg">';
+    L.parts.forEach(function(p){
+      var ok = isDone(L.key, p.n), rd = isReady(L.key, p.n), cur = nx && nx.n === p.n;
+      h += '<button class="st3' + (ok ? ' ok' : '') + (rd ? ' rd' : '') + (cur ? ' cur' : '') + '" data-gb="step" data-n="' + p.n + '" title="' + (ok ? 'Learned' : rd ? 'Ready to recite — waiting for Mummy or Papa' : 'Step ' + p.n) + '">'
+        + '<span class="n">' + p.n + '</span><span class="t"><em class="gm">' + gk(firstLine(p).g) + '</em><span>' + esc(p.title) + '</span></span>'
+        + (ok ? '<b>✓</b>' : rd ? '<b>⏳</b>' : cur ? '<b class="td">Today</b>' : '') + '</button>';
+    });
+    return h + '</div></div>';
+  }
+  function pagePaath(){
+    var L = lv();
+    return '<div class="top"><a data-gb="home">← ' + esc(L.name) + '</a></div>' + paathCol(L).replace('<div class="paath">', '<div class="paath full">');
+  }
   function pageHome(){
     var L = lv(), nm = first(), h = '';
     h += hukamTop();
-    h += '<div class="g3">' + levelsCol(L) + centerCol(L) + paathCol(L) + '</div>';
+    h += levelsRow(L) + stepsPanel(L);
     h += '<div class="mu" style="text-align:center;font-size:11px;opacity:.6;margin:10px 0 8px">Lessons file: ' + esc((window.NIYAM_GURBANI && window.NIYAM_GURBANI.v) || '?') + '</div>';
     return h;
   }
@@ -374,19 +432,38 @@
     });
     return '<div class="wbw">' + out + '</div>';
   }
+  // the Gurmukhi of a word named in English letters ("Sat Naam"): found by lining up the line's words with how they are said
+  function skel(w){ w = w.replace(/ph/g, 'f'); return w.charAt(0) + '|' + w.replace(/[aeiouyh]/g, '').replace(/(.)\1+/g, '$1'); }
+  function same(a, b){ if(!a || !b) return false; if(a === b) return true; var x = skel(a), y = skel(b); if(x.split('|')[0] !== y.split('|')[0]) return false; x = x.split('|')[1]; y = y.split('|')[1]; return x === y || (Math.min(x.length, y.length) >= 3 && (x.indexOf(y) === 0 || y.indexOf(x) === 0)); }
+  function wordGm(p, name){
+    var want = String(name).replace(/\([^)]*\)/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').trim().split(/\s+/); if(!want[0]) return '';
+    // exact spellings first, anywhere in the step; only then the loose match
+    for(var pass = 0; pass < 2; pass++) for(var li = 0; li < p.lines.length; li++){
+      var l = p.lines[li], gw = String(l.g).split(/\s+/).filter(function(x){ return x.replace(/॥/g, '') && !/^॥?[੦-੯]+॥?$/.test(x); });
+      var sw = String(l.say || '').split(/\s+/).map(function(s){ return s.toLowerCase().replace(/[^a-z]/g, ''); }), map = [], si = 0;
+      gw.forEach(function(g, gi){ var n = g === 'ੴ' ? 2 : 1; for(var k = 0; k < n; k++) map[si + k] = gi; si += n; });
+      if(si !== sw.length) continue;   // only when the line and its saying line up word for word
+      for(var i = 0; i + want.length <= sw.length; i++){
+        var ok = true; for(var j = 0; j < want.length; j++) if(pass ? !same(sw[i + j], want[j]) : sw[i + j] !== want[j]){ ok = false; break; }
+        if(ok) return gw.slice(map[i], map[i + want.length - 1] + 1).join(' ');
+      }
+    }
+    return '';
+  }
   function pageStep(){
     var L = lv(), p = L.parts.filter(function(x){ return x.n === V.n; })[0] || L.parts[0], i = L.parts.indexOf(p), h = '';
     var prev = L.parts[i - 1], next = L.parts[i + 1], cur = V.open['l' + L.key + p.n];
     h += '<div class="top"><a data-gb="home">← ' + esc(L.name) + '</a><span class="mu">Step ' + p.n + ' of ' + L.parts.length + '</span></div>'
       + '<div class="how sm"><div><i>1</i><b>Tap a line</b><span>Read it and its words</span></div><div><i>2</i><b>Learn it by heart</b><span>Two lines a day</span></div><div><i>3</i><b>Tap “I’m ready”</b><span>Recite to Mummy or Papa</span></div></div>';
-    h += '<div class="eb">' + esc(p.where || '') + '</div><h2 class="ser">' + esc(p.title) + '</h2>'
-      + (p.value && p.value !== p.title ? '<div class="mu" style="margin-top:2px">' + esc(p.value) + '</div>' : '')
-      + '<div class="mu" style="margin-top:3px">' + esc(p.by || '') + (p.ang ? ' · Ang ' + esc(p.ang) : '') + '</div>';
+    h += '<div class="eb">Step ' + p.n + ' · ' + esc(p.where || '') + '</div>';
     h += '<div class="gb"><div class="tog"><button class="' + (V.script === 'en' ? 'on' : '') + '" data-gb="script" data-s="en">English letters</button><button class="hi ' + (V.script === 'hi' ? 'on' : '') + '" data-gb="script" data-s="hi">हिंदी</button></div>'
       + p.lines.map(function(l, k){ var hd = isHd(l); return '<div class="ln' + (hd ? ' hd' : '') + (cur === k ? ' cur' : '') + '" data-gb="line" data-k="' + k + '"><div class="gm">' + gk(l.g) + '</div><div class="s' + (V.script === 'hi' ? ' hi' : '') + '">' + esc(V.script === 'hi' ? l.hi : l.say) + '</div>' + wbw(l) + '</div>'; }).join('')
       + (p.lines.length > 4 ? '<div class="mu" style="text-align:center;font-size:12px">Tap the line you are learning today. Two lines a day is plenty.</div>' : '')
       + '</div>';
-    if(p.words && p.words.length) h += '<div class="eb">Words to know</div><div class="words">' + p.words.map(function(w){ return '<div><b>' + esc(w[0]) + '</b><span>' + esc(w[1]) + '</span></div>'; }).join('') + '</div>';
+    h += '<div class="card mean"><div class="eb">In simple words</div><h2 class="ser">' + esc(p.title) + '</h2>'
+      + (p.value && p.value !== p.title ? '<div class="mu" style="margin-top:2px">' + esc(p.value) + '</div>' : '')
+      + '<div class="mu" style="margin-top:6px;font-size:12px">' + esc(p.by || '') + (p.ang ? ' · Ang ' + esc(p.ang) : '') + '</div></div>';
+    if(p.words && p.words.length) h += '<div class="eb">Words to know</div><div class="words">' + p.words.map(function(w){ var g = wordGm(p, w[0]); return '<div>' + (g ? '<b class="gm wg">' + esc(g) + '</b><i>' + esc(String(w[0]).replace(/\s*\([^)]*\)/g, '')) + '</i>' : '<b>' + esc(w[0]) + '</b>') + '<span>' + esc(w[1]) + '</span></div>'; }).join('') + '</div>';
     h += '<div class="card" style="margin-top:14px"><div class="eb">What it means for you</div><div class="p">' + esc(p.for_you || '') + '</div>'
       + (p.story ? '<div class="eb" style="margin-top:14px">' + esc(p.story_label || 'Sakhi') + '</div><div class="p">' + esc(p.story) + '</div>' : '')
       + (p.think ? '<div class="eb" style="margin-top:14px">Think about it</div><div class="p">' + esc(p.think) + '</div>' : '')
@@ -465,7 +542,7 @@
     var root = $('gb-root'); if(!root) return;
     if(!LEVELS){ root.innerHTML = '<div class="card" style="margin-top:6px">' + (V.err ? 'The Gurbani lessons are not installed yet. Please ask the app owner to add <b>gurbani.js</b> to the content storage.' : 'Opening Gurbani…') + '</div>'; return; }
     var y = window.scrollY, ol = root.querySelector('.stl'), oy = ol ? ol.scrollTop : null;
-    root.innerHTML = V.view === 'step' ? pageStep() : V.view === 'hukam' ? pageHukam() : pageHome();
+    root.innerHTML = V.view === 'step' ? pageStep() : V.view === 'hukam' ? pageHukam() : V.view === 'paath' ? pagePaath() : pageHome();
     var wide = V.view !== 'step' && V.view !== 'hukam'; root.classList.toggle('wide', wide); var sb = $('sw-bar'); if(sb) sb.classList.toggle('wide', wide);
     var sl = root.querySelector('.stl'), sc = sl && sl.querySelector('.si.cur');
     if(sl){ if(V.keep && oy !== null) sl.scrollTop = oy; else if(sc) sl.scrollTop = Math.max(0, sc.offsetTop - 70); }
@@ -492,6 +569,7 @@
     if(a === 'home'){ V.view = 'home'; paint(); scrollTop(); return; }
     if(a === 'step'){ V.view = 'step'; V.n = n; paint(); scrollTop(); return; }
     if(a === 'hukam'){ V.view = 'hukam'; paint(); scrollTop(); return; }
+    if(a === 'paath'){ V.view = 'paath'; paint(); scrollTop(); return; }
     if(a === 'allsteps'){ V.allOpen = !t.parentNode.open; return; }
     if(a === 'script'){ V.script = t.getAttribute('data-s'); V.keep = true; paint(); return; }
     if(a === 'line'){ var L = lv(), k = 'l' + L.key + V.n, ix = +t.getAttribute('data-k'); V.open[k] = V.open[k] === ix ? -1 : ix; V.keep = true; paint(); return; }
