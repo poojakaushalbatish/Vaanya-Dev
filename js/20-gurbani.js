@@ -63,10 +63,10 @@
     + '#sw-home .v{display:inline-flex;align-items:center;gap:6px;background:#FFFDF8;border:1px solid #ECE3D2;border-radius:99px;padding:6px 12px 6px 9px;font-size:13px;font-weight:900;color:#1D2333;animation:swUp .8s var(--d) both;cursor:default}#sw-home .v i{font-style:normal;font-size:16px}'
     + '#sw-bar{position:-webkit-sticky;position:sticky;top:8px;z-index:50;display:flex;align-items:center;gap:10px;margin:0 auto 14px;padding:10px 12px;border-radius:22px;color:#fff;max-width:1180px;box-shadow:0 10px 26px rgba(16,20,60,.18)}#sw-bar.gita{background:linear-gradient(120deg,#0E4A5A,#0A2440)}#sw-bar.gb{background:linear-gradient(120deg,#1C2A62,#0E1534);max-width:900px}'
     + '#sw-bar button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;border-radius:99px;padding:8px 14px;font-weight:900;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background .2s}#sw-bar button:hover{background:rgba(255,255,255,.22)}'
-    + '#sw-bar .sp{visibility:hidden;border:1px solid transparent;border-radius:99px;padding:8px 14px;font-weight:900;font-size:13.5px;white-space:nowrap}#sw-bar .nm.hey{font-size:22px;color:#fff}#sw-bar .nm.hey>.gm{font-size:24px;font-weight:700}#sw-bar .nm.hey small .gm{color:#F7D27A;font-size:12px;letter-spacing:0;margin-right:4px}#sw-bar .nm{flex:1;text-align:center;font-weight:900;font-size:16px;line-height:1.2}#sw-bar .nm .gm,#sw-bar .nm .hi{color:#F7D27A;margin-right:4px}#sw-bar .nm small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.7;font-weight:800}'
+    + '#sw-bar .sp{visibility:hidden;border:1px solid transparent;border-radius:99px;padding:8px 14px;font-weight:900;font-size:13.5px;white-space:nowrap}#sw-bar .nm.hey{font-size:22px;color:#fff}#sw-bar .nm.hey>.gm{font-size:24px;font-weight:700}#sw-bar .nm small.ss{color:#F7D27A;opacity:.95;margin-top:1px}#sw-bar .nm small.ss .rest{color:#fff;opacity:.75}#sw-bar .nm.hey small .gm{color:#F7D27A;font-size:12px;letter-spacing:0;margin-right:4px}#sw-bar .nm{flex:1;text-align:center;font-weight:900;font-size:16px;line-height:1.2}#sw-bar .nm .gm,#sw-bar .nm .hi{color:#F7D27A;margin-right:4px}#sw-bar .nm small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.7;font-weight:800}'
     + '@media(max-width:760px){#sw-home .sw-sky{padding:18px 18px 18px;border-radius:22px;flex-direction:column;align-items:flex-start;gap:12px}#sw-home h1{font-size:32px}#sw-home .sw-head p{font-size:14px}#sw-home .sun{width:200px;height:200px;right:-60px;top:auto;bottom:-90px;margin:0}'
     +   '#sw-home .sw-paths{grid-template-columns:1fr;gap:14px;margin:14px 0 0}#sw-home .sw-card{min-height:178px;grid-template-columns:38% 1fr}#sw-home .sw-card h2{font-size:24px}#sw-home .body{padding:14px 14px 14px 6px}#sw-home .ft{flex-direction:column;align-items:flex-start;gap:8px}#sw-home .pr{width:100%}'
-    +   '#sw-home .sw-values .vl{width:100%;text-align:center;margin:0}#sw-bar{border-radius:18px;padding:8px}#sw-bar button{padding:7px 10px;font-size:12.5px}#sw-bar .nm{font-size:14px}#sw-bar .nm.hey{font-size:16px}#sw-bar .nm.hey>.gm{font-size:17px}#sw-bar .nm small{display:none}#sw-bar .sp{display:none}}'
+    +   '#sw-home .sw-values .vl{width:100%;text-align:center;margin:0}#sw-bar{border-radius:18px;padding:8px}#sw-bar button{padding:7px 10px;font-size:12.5px}#sw-bar .nm{font-size:14px}#sw-bar .nm.hey{font-size:16px}#sw-bar .nm.hey>.gm{font-size:17px}#sw-bar .nm small.ss{display:block;font-size:9.5px;letter-spacing:.12em}#sw-bar .nm small .rest{display:none}#sw-bar .sp{display:none}}'
     + '@media(prefers-reduced-motion:reduce){#sw-home *,#tab-geeta.sw-in>*{animation:none!important;transition:none!important}}'
     + '#tab-geeta #gb-root,#tab-geeta #gb-root *,#gb-modal,#gb-modal *{font-family:Nunito,system-ui,sans-serif;box-sizing:border-box}'
     + '#tab-geeta #gb-root .gm,#gb-modal .gm{font-family:"Noto Serif Gurmukhi",serif}#tab-geeta #gb-root .hi{font-family:"Tiro Devanagari Hindi",serif}'
@@ -179,6 +179,20 @@
     + '#gb-root .st3.ok{background:#E6F4EA;border-color:#BFE3C9}#gb-root .st3.ok .n{background:#2E9E52;border-color:#2E9E52;color:#fff}#gb-root .st3.ok em{color:#1F6B35}#gb-root .st3.ok .t>span{color:#3C7A4E}#gb-root .st3.ok b{color:#1F7A3A}'
     + '#gb-root .st3.rd{background:#FFF8E8;border-color:#F0D49A}#gb-root .st3.rd .n{background:#FFF1D6;border-color:#F0D49A;color:#8A5A0F}'
     + '#gb-root .st3.cur{border-color:#26336B;box-shadow:0 0 0 2px rgba(38,51,107,.15)}#gb-root .st3.cur .n{background:#26336B;border-color:#26336B;color:#fff}'
+    + '#gb-root .hk5{position:relative;margin-top:14px;background:linear-gradient(180deg,#FFFCF5 0%,#FBF4E4 100%);border:1px solid #EEDFC0;border-radius:26px;padding:26px 28px 22px;text-align:center;box-shadow:0 1px 0 #fff inset,0 12px 30px rgba(120,84,20,.07)}'
+    + '#gb-root .hk5h .orn{display:block;width:120px;height:2px;margin:0 auto 14px;background:linear-gradient(90deg,transparent,#D9A441,transparent);border-radius:2px}'
+    + '#gb-root .hk5h .t1{font-size:28px;font-weight:700;color:#8A5A12;line-height:1.3}#gb-root .hk5h .t2{font-size:15px;font-weight:900;color:#3B3F55;letter-spacing:.02em;margin-top:2px}#gb-root .hk5h .t3{font-size:12.5px;font-weight:700;color:#9A8F78;margin-top:4px}'
+    + '#gb-root .hk5t{display:inline-flex;gap:2px;margin:16px auto 6px;background:#F3E8D2;border-radius:99px;padding:4px}#gb-root .hk5t button{border:0;background:none;font:inherit;font-size:13.5px;font-weight:800;color:#7A6A4E;padding:7px 16px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s}#gb-root .hk5t button.gm{font-size:15px;font-weight:600}#gb-root .hk5t button.hi{font-size:15px}#gb-root .hk5t button.on{background:#fff;color:#2A1D07;box-shadow:0 1px 4px rgba(90,60,10,.15)}'
+    + '#gb-root .hk5b{max-width:820px;margin:8px auto 0;position:relative}#gb-root .hk5b.cl{max-height:none}#gb-root .hk5b.cl:after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(rgba(251,244,228,0),#FBF4E4);pointer-events:none}'
+    + '#gb-root .hk5b .hd{font-size:15.5px;font-weight:600;color:#A0782E;margin:6px 0 8px}'
+    + '#gb-root .hk5b .pk{padding:7px 14px;border-radius:16px}#gb-root .hk5b .pk .gm{font-size:21px;font-weight:500;line-height:1.75;color:#33240C}'
+    + '#gb-root .hk5b .pk .tr{font-size:14.5px;font-weight:700;line-height:1.5;color:#5D6480;margin:1px auto 4px;max-width:680px}#gb-root .hk5b .pk .tr.hi{font-size:16px;font-weight:400;color:#565C78}'
+    + '#gb-root .hk5b .rl{font-size:11.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#B07D22;margin:10px 0 2px}#gb-root .hk5b .rl .gm{font-size:13px;letter-spacing:0;text-transform:none}'
+    + '#gb-root .hk5b .pk.rh{background:rgba(242,201,100,.18)}#gb-root .hk5b .pk.rh .gm{color:#5A3A00;font-weight:600}#gb-root .hk5b .pk.rh+.pk:not(.rh){margin-top:6px}'
+    + '#gb-root .hk5m{border:0;background:none;font:inherit;font-size:13.5px;font-weight:900;color:#8A5A12;cursor:pointer;padding:8px 14px;margin-top:2px}#gb-root .hk5m:hover{text-decoration:underline}'
+    + '#gb-root .hk5f{margin-top:8px}#gb-root .hk5 .hkgo{width:auto;display:inline-flex;margin:6px auto 0;padding:12px 22px;box-shadow:0 8px 18px rgba(217,133,37,.22)}'
+    + '#gb-root .lv3 p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#gb-root .stg{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}#gb-root .st3{padding:12px 14px}'
+    + '@media(max-width:760px){#gb-root .hk5{padding:20px 14px 16px;border-radius:22px}#gb-root .hk5h .t1{font-size:23px}#gb-root .hk5t{display:flex;margin:14px 0 4px}#gb-root .hk5t button{flex:1;padding:7px 6px}#gb-root .hk5b .pk{padding:6px 6px}#gb-root .hk5b .pk .gm{font-size:18.5px}#gb-root .hk5b .pk .tr{font-size:13.5px}#gb-root .hk5 .hkgo{width:100%;flex-wrap:wrap}#gb-root .stg{grid-template-columns:1fr}}'
     + '#gb-root .paath.full{position:relative;top:0;max-height:none;margin-top:10px}#gb-root .paath.full .pbody{overflow:visible}'
     + '@media(max-width:760px){#gb-root .lvr{gap:8px}#gb-root .lv3{padding:12px 10px;border-radius:16px}#gb-root .lv3 b.gm{font-size:17px;padding-right:0}#gb-root .lv3 .en{font-size:12px}#gb-root .lv3 .no{display:none}#gb-root .lv3 p,#gb-root .lv3 .sg{display:none}#gb-root .lv3 .pr{margin-top:8px}#gb-root .lv3 small{font-size:11px}#gb-root .stp{padding:12px}#gb-root .sht b{font-size:19px}#gb-root .pbtn{width:100%}}'
     + '#gb-root .ln.cur{background:#fff;box-shadow:0 0 0 2px #F2C964}#gb-root .ln.hd{text-align:center}#gb-root .ln.hd .gm{font-size:16px;color:#8A6A35}#gb-root .ln.hd .s{font-size:12px}'
@@ -313,17 +327,35 @@
   function isHd(l){ return !!l.head && !/^ੴ ਸਤਿ ਨਾਮੁ/.test(l.g); }
   // the Gurbani home (Pooja, 2 Dec): the greeting; today's Hukamnama in Gurmukhi; then three columns —
   // the levels on the left, the chosen level's lessons in the middle, the whole Bani on the right to recite
+  // today's Hukamnama (Pooja, 3 Dec): one line at a time, Gurmukhi always on top;
+  // English or Hindi meaning beneath each line only when the child asks for it
   function hukamTop(){
-    var h = '<div class="hkt"><div class="hkh"><span class="gm">ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ</span><small>' + (V.hk ? esc(fmtDate(V.hk.date)) + ' · ' : '') + 'Sri Darbar Sahib, Amritsar</small></div>';
-    if(V.hk && V.hk.shabads && V.hk.shabads.length){
-      h += V.hk.shabads.map(function(s){
-        return '<div class="hkb">' + s.lines.map(function(l, i){ return isHead(l, i) ? '<div class="gm hd">' + gk(l.g) + '</div>' : '<span class="gm">' + gk(l.g) + '</span> '; }).join('') + '</div>';
-      }).join('')
-        + '<button class="btn gold hkgo" data-gb="hukam"><span class="gm">ਅਰਥਾਂ ਸਹਿਤ ਪੜ੍ਹੋ</span> · Read with meaning, word by word →</button>';
+    var lg = V.hkLang || 'gm', hk = V.hk;
+    var h = '<section class="hk5"><div class="hk5h"><span class="orn" aria-hidden="true"></span>'
+      + '<div class="gm t1">ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ</div><div class="t2">Today’s Hukamnama</div>'
+      + '<div class="t3">' + (hk ? esc(fmtDate(hk.date)) + ' · ' : '') + 'Sri Darbar Sahib, Amritsar' + (hk && hk.shabads && hk.shabads[0] && hk.shabads[0].ang ? ' · Ang ' + esc(hk.shabads[0].ang) : '') + '</div></div>';
+    if(hk && hk.shabads && hk.shabads.length){
+      h += '<div class="hk5t" role="group" aria-label="Show the meaning in"><button class="gm' + (lg === 'gm' ? ' on' : '') + '" data-gb="hklang" data-s="gm">' + 'ਗੁਰਮੁਖੀ' + '</button><button class="' + (lg === 'en' ? 'on' : '') + '" data-gb="hklang" data-s="en">English</button><button class="hi' + (lg === 'hi' ? ' on' : '') + '" data-gb="hklang" data-s="hi">हिंदी</button></div>';
+      var rows = [], cut = 0;
+      hk.shabads.forEach(function(s){
+        var R = rahao(s.lines), shown = false;
+        s.lines.forEach(function(l, i){
+          if(isHead(l, i)){ rows.push('<div class="gm hd">' + gk(l.g) + '</div>'); return; }
+          var m = lg === 'en' ? l.en : lg === 'hi' ? (l.him || '') : '';
+          rows.push((R[i] && !shown ? '<div class="rl"><span class="gm">ਰਹਾਉ</span> · the heart of today’s Hukamnama</div>' : '')
+            + '<div class="pk' + (R[i] ? ' rh' : '') + '"><div class="gm">' + gk(l.g) + '</div>' + (m ? '<div class="tr' + (lg === 'hi' ? ' hi' : '') + '">' + esc(m) + '</div>' : '') + '</div>');
+          if(R[i]) shown = true;
+          if(R[i]) cut = rows.length;
+        });
+      });
+      var lim = Math.max(cut + 1, lg === 'gm' ? 6 : 4), all = V.hkAll || rows.length <= lim + 2;
+      h += '<div class="hk5b' + (all ? '' : ' cl') + '">' + (all ? rows : rows.slice(0, lim)).join('') + '</div>'
+        + (all ? (rows.length > lim + 2 ? '<button class="hk5m" data-gb="hkall">Show less ▴</button>' : '') : '<button class="hk5m" data-gb="hkall">Read the full Hukamnama ▾</button>')
+        + '<div class="hk5f"><button class="btn gold hkgo" data-gb="hukam"><span class="gm">ਅਰਥਾਂ ਸਹਿਤ ਪੜ੍ਹੋ</span> · Read with meaning, word by word →</button></div>';
     } else if(V.hkErr){
       h += '<div class="mu" style="margin-top:8px">Could not load today’s Hukamnama.</div><a class="btn gold hkgo" href="https://hs.sgpc.net/" target="_blank" rel="noopener" style="text-decoration:none">Open the SGPC website ↗</a>';
     } else h += '<div class="mu" style="margin-top:8px">Loading today’s Hukamnama…</div>';
-    return h + '</div>';
+    return h + '</section>';
   }
   function levelsCol(L){
     return '<div class="lvcol"><div class="eb" style="margin:0 0 8px 4px">Choose your level</div>' + LEVELS.map(function(l, i){
@@ -571,6 +603,8 @@
     if(a === 'hukam'){ V.view = 'hukam'; paint(); scrollTop(); return; }
     if(a === 'paath'){ V.view = 'paath'; paint(); scrollTop(); return; }
     if(a === 'allsteps'){ V.allOpen = !t.parentNode.open; return; }
+    if(a === 'hklang'){ V.hkLang = t.getAttribute('data-s'); V.keep = true; paint(); return; }
+    if(a === 'hkall'){ V.hkAll = !V.hkAll; V.keep = !V.hkAll ? false : true; paint(); if(!V.hkAll){ var hs = document.querySelector('#gb-root .hk5'); if(hs) hs.scrollIntoView({ block:'start' }); } return; }
     if(a === 'script'){ V.script = t.getAttribute('data-s'); V.keep = true; paint(); return; }
     if(a === 'line'){ var L = lv(), k = 'l' + L.key + V.n, ix = +t.getAttribute('data-k'); V.open[k] = V.open[k] === ix ? -1 : ix; V.keep = true; paint(); return; }
     if(a === 'ready'){ var L2 = lv(); ST.ready[L2.key] = ST.ready[L2.key] || {}; ST.ready[L2.key][n] = today(); V.keep = true; await changed(); return; }
@@ -629,7 +663,7 @@
     b.className = gita ? 'gita' : 'gb';
     b.innerHTML = '<button class="bk" data-sw="home">← Soul Work</button>'
       + (gita ? '<span class="nm"><span class="hi">गीता</span> Bhagavad Gita<small>The way of life</small></span>'
-        : '<span class="nm hey"><span class="gm">ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ' + (nm ? ',</span> ' + esc(nm) : '</span>') + '<small><span class="gm">ਗੁਰਬਾਣੀ</span> Gurbani · The way of life</small></span>')
+        : '<span class="nm hey"><span class="gm">ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ' + (nm ? ',</span> ' + esc(nm) : '</span>') + '<small class="ss">Sat Sri Akaal' + (nm ? ', ' + esc(nm) : '') + '<span class="rest"> · Gurbani, the way of life</span></small></span>')
       + '<span class="bk sp" aria-hidden="true">← Soul Work</span>';
   }
 
