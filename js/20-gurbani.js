@@ -193,6 +193,7 @@
     + '#gb-root .hk5f{margin-top:8px}#gb-root .hk5 .hkgo{width:auto;display:inline-flex;margin:6px auto 0;padding:12px 22px;box-shadow:0 8px 18px rgba(217,133,37,.22)}'
     + '#gb-root .lv3 p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#gb-root .stg{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}#gb-root .st3{padding:12px 14px}'
     + '@media(max-width:760px){#gb-root .hk5{padding:20px 14px 16px;border-radius:22px}#gb-root .hk5h .t1{font-size:23px}#gb-root .hk5t{display:flex;margin:14px 0 4px}#gb-root .hk5t button{flex:1;padding:7px 6px}#gb-root .hk5b .pk{padding:6px 6px}#gb-root .hk5b .pk .gm{font-size:18.5px}#gb-root .hk5b .pk .tr{font-size:13.5px}#gb-root .hk5 .hkgo{width:100%;flex-wrap:wrap}#gb-root .stg{grid-template-columns:1fr}}'
+    + '#gb-root .stp{animation:gbIn .28s ease both}#gb-root .stp.bye{animation:gbOut .25s ease both}@keyframes gbIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}@keyframes gbOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-8px)}}'
     + '#gb-root .paath.full{position:relative;top:0;max-height:none;margin-top:10px}#gb-root .paath.full .pbody{overflow:visible}'
     + '@media(max-width:760px){#gb-root .lvr{gap:8px}#gb-root .lv3{padding:12px 10px;border-radius:16px}#gb-root .lv3 b.gm{font-size:17px;padding-right:0}#gb-root .lv3 .en{font-size:12px}#gb-root .lv3 .no{display:none}#gb-root .lv3 p,#gb-root .lv3 .sg{display:none}#gb-root .lv3 .pr{margin-top:8px}#gb-root .lv3 small{font-size:11px}#gb-root .stp{padding:12px}#gb-root .sht b{font-size:19px}#gb-root .pbtn{width:100%}}'
     + '#gb-root .ln.cur{background:#fff;box-shadow:0 0 0 2px #F2C964}#gb-root .ln.hd{text-align:center}#gb-root .ln.hd .gm{font-size:16px;color:#8A6A35}#gb-root .ln.hd .s{font-size:12px}'
@@ -418,7 +419,7 @@
   function levelsRow(L){
     return '<div class="lvr">' + LEVELS.map(function(l, i){
       var d = countDone(l), n = l.parts.length;
-      return '<button class="lv3' + (l.key === L.key ? ' on' : '') + '" data-gb="lvl" data-k="' + l.key + '">'
+      return '<button class="lv3' + (l.key === L.key && V.stOpen ? ' on' : '') + '" data-gb="lvl" data-k="' + l.key + '">'
         + '<span class="no">' + (i + 1) + '</span><b class="gm">' + l.gm + '</b><span class="en">' + esc(l.name) + '</span>'
         + '<p>' + esc(l.what) + '</p>'
         + '<span class="pr"><span class="bar"><i style="width:' + Math.round(d / n * 100) + '%"></i></span><small>' + d + ' of ' + n + ' learned</small></span>'
@@ -445,7 +446,7 @@
   function pageHome(){
     var L = lv(), nm = first(), h = '';
     h += hukamTop();
-    h += levelsRow(L) + stepsPanel(L);
+    h += '<div class="lvw">' + levelsRow(L) + (V.stOpen ? stepsPanel(L) : '') + '</div>';
     h += '<div class="mu" style="text-align:center;font-size:11px;opacity:.6;margin:10px 0 8px">Lessons file: ' + esc((window.NIYAM_GURBANI && window.NIYAM_GURBANI.v) || '?') + '</div>';
     return h;
   }
@@ -579,6 +580,15 @@
     var sl = root.querySelector('.stl'), sc = sl && sl.querySelector('.si.cur');
     if(sl){ if(V.keep && oy !== null) sl.scrollTop = oy; else if(sc) sl.scrollTop = Math.max(0, sc.offsetTop - 70); }
     if(V.keep) window.scrollTo(0, y); V.keep = false;
+    var w = root.querySelector('.lvw');
+    if(w){ w.addEventListener('mouseleave', function(){ clearTimeout(V.stT); V.stT = setTimeout(closeSteps, 350); }); w.addEventListener('mouseenter', function(){ clearTimeout(V.stT); }); }
+  }
+  // the steps hide again when the mouse leaves the levels and steps (on a phone: a tap anywhere else)
+  function closeSteps(){
+    var p = document.querySelector('#gb-root .stp'); V.stOpen = false;
+    Array.prototype.forEach.call(document.querySelectorAll('#gb-root .lv3.on'), function(b){ b.classList.remove('on'); });
+    if(!p) return; p.classList.add('bye');
+    setTimeout(function(){ if(!V.stOpen && p.parentNode) p.parentNode.removeChild(p); }, 260);
   }
 
   // ---------- choosing the level (Pooja, 2 Dec 2026) ----------
@@ -598,7 +608,7 @@
   async function onClick(e){
     var t = e.target.closest && e.target.closest('[data-gb]'); if(!t) return;
     var a = t.getAttribute('data-gb'), n = +t.getAttribute('data-n') || 0;
-    if(a === 'home'){ V.view = 'home'; paint(); scrollTop(); return; }
+    if(a === 'home'){ V.view = 'home'; V.stOpen = false; paint(); scrollTop(); return; }
     if(a === 'step'){ V.view = 'step'; V.n = n; paint(); scrollTop(); return; }
     if(a === 'hukam'){ V.view = 'hukam'; paint(); scrollTop(); return; }
     if(a === 'paath'){ V.view = 'paath'; paint(); scrollTop(); return; }
@@ -612,7 +622,7 @@
     if(a === 'lvx'){ var kx = t.getAttribute('data-k'); V.lvOpen = V.lvOpen === kx ? '' : kx; V.keep = true; paint(); return; }
     if(a === 'pscript'){ V.pscript = t.getAttribute('data-s'); V.keep = true; var pb = document.querySelector('#gb-root .pbody'), py = pb ? pb.scrollTop : 0; paint(); var pb2 = document.querySelector('#gb-root .pbody'); if(pb2) pb2.scrollTop = py; return; }
     if(a === 'close'){ var m = $('gb-modal'); if(m) m.remove(); return; }
-    if(a === 'lvl'){ var k2 = t.getAttribute('data-k'), m2 = $('gb-modal'); if(m2) m2.remove(); if(k2 === lv().key) return; ST.level = k2; V.view = 'home'; V.keep = true; await changed(); return; }
+    if(a === 'lvl'){ var k2 = t.getAttribute('data-k'), m2 = $('gb-modal'); if(m2) m2.remove(); if(k2 === lv().key){ if(!V.stOpen || document.querySelector('#gb-root .stp.bye')){ V.stOpen = true; V.keep = true; paint(); } return; } ST.level = k2; V.view = 'home'; V.stOpen = true; V.keep = true; await changed(); return; }
   }
   function scrollTop(){ var r = $('sw-bar'); if(r){ var y = r.getBoundingClientRect().top + window.scrollY - 70; if(window.scrollY > y) window.scrollTo(0, Math.max(0, y)); } }
 
@@ -715,6 +725,8 @@
     h.addEventListener('click', onSw); b.addEventListener('click', onSw);
     h.addEventListener('keydown', function(e){ if((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && e.target.getAttribute('data-sw')){ e.preventDefault(); e.target.click(); } });
     r.addEventListener('click', onClick);
+    // a tap anywhere outside the levels and steps hides the steps (phones have no mouse)
+    document.addEventListener('click', function(e){ if(V.stOpen && V.view === 'home' && !(e.target.closest && e.target.closest('.lvw,.lv3,.stp'))) closeSteps(); });
     // the menu button and its label: "Soul Work"
     Array.prototype.forEach.call(document.querySelectorAll('.nb[onclick*="geeta"]'), function(x){ x.setAttribute('data-td', '1'); x.innerHTML = '<i>🪷</i><span class="l">Soul Work</span><span class="s">Soul Work</span>'; });
     setMode('home');
