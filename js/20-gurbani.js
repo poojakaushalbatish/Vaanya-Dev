@@ -504,7 +504,7 @@
       + '</div>';
     if(p.tip) h += '<div class="tip">💡 <span>' + esc(p.tip) + '</span></div>';
     if(isDone(L.key, p.n)) h += '<div class="ready">✓ Learned. Keep reciting it — Gurbani grows sweeter each time.</div>';
-    else if(isReady(L.key, p.n)) h += '<div class="ready w">⏳ Ready to recite. Say it to Mummy or Papa from memory — they mark it Mastered in the Parent Zone.</div>';
+    else if(isReady(L.key, p.n)) h += '<div class="ready w">⏳ Ready to recite. Say it to Mummy or Papa from memory — they give the points in the day’s review, and full marks marks it Mastered.</div>';
     else h += '<button class="btn" data-gb="ready" data-n="' + p.n + '"' + (V.busy ? ' disabled' : '') + '>I can say it by heart — I’m ready to recite</button>';
     h += '<div style="display:flex;gap:10px;margin-top:4px">' + (prev ? '<button class="btn soft" data-gb="step" data-n="' + prev.n + '">← Step ' + prev.n + '</button>' : '') + (next ? '<button class="btn soft" data-gb="step" data-n="' + next.n + '">Step ' + next.n + ' →</button>' : '') + '</div>';
     return h;
@@ -540,33 +540,97 @@
     }
     return out;
   }
+  // today's Hukamnama, read with meaning (Pooja, 17 Dec 2026): each line's meaning is the
+  // clearest thing under it; the whole Shabad's meaning stays beside the lines.
+  var HQCSS = ''
+    + '#gb-root .hq{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start;margin-top:14px}'
+    + '#gb-root .hq-main{min-width:0}'
+    + '#gb-root .hq-side{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;border-radius:22px;background:linear-gradient(170deg,#18214A,#262A5E 55%,#35285E);color:#fff;padding:20px 20px 18px;box-shadow:0 14px 34px rgba(43,27,74,.25)}'
+    + '#gb-root .hq-side::-webkit-scrollbar{width:6px}#gb-root .hq-side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:6px}'
+    + '#gb-root .hq-side .k,#gb-root .hq-sd .k{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#F7C65C}'
+    + '#gb-root .hq-side h3,#gb-root .hq-sd h3{margin:4px 0 10px;font-size:19px;font-weight:800;line-height:1.3;color:#fff}'
+    + '#gb-root .hq-heart{background:rgba(255,255,255,.09);border:1px solid rgba(247,198,92,.45);border-radius:16px;padding:12px 14px;margin-bottom:16px}'
+    + '#gb-root .hq-heart .gm{font-size:19px;font-weight:600;line-height:1.6;color:#FFE7A8}'
+    + '#gb-root .hq-heart p{margin:6px 0 0;font-size:15px;font-weight:700;line-height:1.5;color:#fff}'
+    + '#gb-root .hq-all{font-size:15px;line-height:1.7;color:rgba(255,255,255,.92);font-weight:500}#gb-root .hq-all p{margin:0 0 12px}'
+    + '#gb-root .hq-all span{cursor:pointer;border-radius:6px;padding:1px 2px;transition:background .15s}#gb-root .hq-all span:hover{background:rgba(247,198,92,.22)}'
+    + '#gb-root .hq-all span.r{color:#FFE7A8;font-weight:800}'
+    + '#gb-root .hq-side .by{margin-top:14px;font-size:11.5px;color:rgba(255,255,255,.6);font-weight:600;line-height:1.45}'
+    + '#gb-root .hq-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#gb-root .hq-top .meta{margin:0;flex:1}#gb-root .hq-top .tog{margin:0}'
+    + '#gb-root .hq-how{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px;font-size:12.5px;font-weight:700;color:#7A6440}'
+    + '#gb-root .hq-how span{background:#FFF7E6;border:1px solid #F0DDB2;border-radius:99px;padding:4px 11px}#gb-root .hq-how b{color:#C2701A}'
+    + '#gb-root .hq-ln{background:#fff;border:1px solid #F1E4C8;border-radius:20px;padding:16px 18px 14px;margin-top:12px;box-shadow:0 2px 10px rgba(120,90,30,.06);scroll-margin-top:90px;transition:box-shadow .3s}'
+    + '#gb-root .hq-ln.flash{box-shadow:0 0 0 3px #F7C65C,0 6px 18px rgba(120,90,30,.15)}'
+    + '#gb-root .hq-ln .gm.big{font-size:25px;font-weight:700;line-height:1.55;color:#24170A}'
+    + '#gb-root .hq-ln .say{font-size:14px;font-weight:700;font-style:italic;color:#A0733A;margin-top:2px}#gb-root .hq-ln .say.hi{font-style:normal;font-size:16px}'
+    + '#gb-root .hq-mean{display:flex;gap:12px;align-items:flex-start;margin-top:12px;background:linear-gradient(100deg,#FFF1D2,#FFF8E9);border-left:5px solid #E08A1E;border-radius:14px;padding:12px 14px}'
+    + '#gb-root .hq-mean .t{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#C2701A;padding-top:3px;white-space:nowrap}'
+    + '#gb-root .hq-mean .t .gm{display:block;font-size:14px;letter-spacing:0;text-transform:none;color:#C2701A}'
+    + '#gb-root .hq-mean p{margin:0;font-size:17.5px;font-weight:700;line-height:1.5;color:#2A1A05}'
+    + '#gb-root .hq-wl{margin-top:12px;font-size:10.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#9A8A6A}'
+    + '#gb-root .hq-words{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}'
+    + '#gb-root .hq-w{background:#FBF7EE;border:1px solid #EFE3C9;border-radius:12px;padding:6px 10px;min-width:64px;max-width:260px}'
+    + '#gb-root .hq-w b{display:block;font-size:17px;font-weight:700;color:#2A1D07;line-height:1.35}'
+    + '#gb-root .hq-w i{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:#B4782A;line-height:1.3}#gb-root .hq-w i.hi{font-size:13px;font-weight:500}'
+    + '#gb-root .hq-w.m{background:#F3F0FF;border-color:#D9D0FA}#gb-root .hq-w em{display:block;font-style:normal;font-size:14px;font-weight:600;color:#3B2A78;line-height:1.45;margin-top:3px;padding-top:3px;border-top:1px dashed #D9D0FA}'
+    + '#gb-root .hq-ln.rh{background:linear-gradient(160deg,#FFF6DF,#FFEFD0);border:2px solid #F0C46A}'
+    + '#gb-root .hq-ln .rb{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.06em;background:#D98525;color:#fff;border-radius:99px;padding:3px 10px;margin-bottom:8px}'
+    + '#gb-root .hq-hd{text-align:center;margin:16px 0 2px}#gb-root .hq-hd .gm{font-size:19px;font-weight:700;color:#8A6A35}#gb-root .hq-hd small{display:block;font-size:12.5px;font-weight:700;color:#A0733A;font-style:italic}'
+    + '#gb-root details.hq-sd{display:none}'
+    + '@media (max-width:980px){#gb-root .hq{grid-template-columns:1fr;gap:0}#gb-root .hq-side{display:none}'
+    +   '#gb-root details.hq-sd{display:block;margin-top:14px;border-radius:20px;background:linear-gradient(170deg,#18214A,#262A5E 55%,#35285E);color:#fff;padding:16px 16px 14px}'
+    +   '#gb-root details.hq-sd summary{list-style:none;cursor:pointer}#gb-root details.hq-sd summary::-webkit-details-marker{display:none}'
+    +   '#gb-root details.hq-sd .hq-more{display:block;height:auto;overflow:visible;line-height:1.4;margin-top:2px;font-size:13.5px;font-weight:800;color:#F7C65C}#gb-root .hq-how{display:none}#gb-root details.hq-sd[open] .hq-more{display:none}'
+    +   '#gb-root .hq-ln{padding:14px 14px 12px}#gb-root .hq-ln .gm.big{font-size:22px}#gb-root .hq-mean{flex-direction:column;gap:4px}#gb-root .hq-mean p{font-size:16.5px}}';
+  function hqCss(){ if(!document.getElementById('hq-css')){ var s = document.createElement('style'); s.id = 'hq-css'; s.textContent = HQCSS; document.head.appendChild(s); } }
+  // tap a sentence in the whole-Shabad meaning: go to its line
+  window.niyamHqGo = function(id){
+    var el = document.getElementById(id); if(!el) return;
+    el.scrollIntoView({ behavior:'smooth', block:'center' });
+    el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); }, 1400);
+  };
+  function hqHead(l, i){ return i === 0 && /ਮਃ|ਮਹਲਾ|ਰਾਗੁ|ਸਲੋਕ|ਭਗਤ|ਬਾਣੀ/.test(l.g) && !/॥[੦-੯]+॥/.test(l.g); }
   function pageHukam(){
+    hqCss();
     var h = hero(true, true, V.hk ? fmtDate(V.hk.date) : '', 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', 'Today’s Hukamnama · Sri Harmandir Sahib, Amritsar');
     if(!V.hk || !V.hk.shabads || !V.hk.shabads.length) return h + '<div class="card" style="margin-top:14px">' + (V.hkErr ? 'Could not load today’s Hukamnama. <a href="https://hs.sgpc.net/" target="_blank" rel="noopener">Open the SGPC website ↗</a>' : 'Loading…') + '</div>';
-    var hi = V.script === 'hi';
+    var hi = V.script === 'hi', mean = function(l){ return hi ? (l.him || l.en) : l.en; };
     V.hk.shabads.forEach(function(s, si){
       var R = rahao(s.lines), D = padarth(s), ri = Object.keys(R).map(Number).sort(function(a, b){ return a - b; });
-      // the heart of today's Hukamnama: the Rahao, in plain words
-      if(ri.length){
-        h += '<div class="card hkheart"><div class="eb">The heart of today’s Hukamnama · ਰਹਾਉ</div>'
-          + ri.map(function(i){ var l = s.lines[i]; return '<div class="gm hh">' + gk(l.g) + '</div><div class="hm">' + esc(hi ? (l.him || l.en) : l.en) + '</div>'; }).join('')
-          + '<div class="mu" style="margin-top:8px">“Rahao” means “pause here”. It is the main message of the Shabad — what Guru Ji is teaching us today.</div></div>';
-      }
-      h += '<div class="card" style="margin-top:14px"><div class="tog"><button class="' + (!hi ? 'on' : '') + '" data-gb="script" data-s="en">English</button><button class="hi ' + (hi ? 'on' : '') + '" data-gb="script" data-s="hi">हिंदी</button></div>'
-        + '<div class="meta">' + (s.raag ? '<span>' + esc(s.raag) + '</span>' : '') + (s.by ? '<span>' + esc(s.by) + '</span>' : '') + '<span>Ang ' + esc(s.ang) + '</span></div>'
-        + '<div class="mu" style="margin:10px 0 4px">Read one line at a time: the Gurbani, how to say it, each word’s meaning, then what the line means. Prof. Sahib Singh explains the harder words in Punjabi; the everyday words are left plain.</div>';
-      var shown = false;
+      // the side: the heart (Rahao), then the whole Shabad in simple words, sentence by sentence
+      var heart = ri.length ? '<div class="hq-heart"><div class="k">ਰਹਾਉ · The heart of today’s Shabad</div>'
+          + ri.map(function(i){ var l = s.lines[i]; return '<div class="gm">' + gk(l.g) + '</div>' + (mean(l) ? '<p>' + esc(mean(l)) + '</p>' : ''); }).join('') + '</div>' : '';
+      // the whole meaning, one short paragraph per verse (a verse ends at its number, ॥੧॥)
+      var paras = [], cur = [];
       s.lines.forEach(function(l, i){
-        if(isHead(l, i)){ h += '<div class="hl hd" style="border:0"><div class="gm" style="font-size:16px;color:#8A6A35">' + gk(l.g) + '</div></div>'; return; }
-        if(R[i] && !shown){ h += '<span class="rhl">ਰਹਾਉ · the heart of this Shabad</span>'; shown = true; }
-        var W = lineWords(l, D);
-        h += '<div class="hl' + (R[i] ? ' rh' : '') + '"><div class="gm">' + gk(l.g) + '</div>'
-          + '<div class="s' + (hi ? ' hi' : '') + '">' + esc(hi ? l.hi : l.say) + '</div>'
-          + '<div class="wbw">' + W.map(function(w){ return '<div class="wd' + (w.m ? '' : ' nm') + '"><b class="gm">' + esc(w.g) + '</b><i class="' + (hi ? 'hi' : '') + '">' + esc(hi ? w.hi : w.say) + '</i>' + (w.m ? '<span class="gm pa">' + esc(w.m) + '</span>' : '') + '</div>'; }).join('') + '</div>'
-          + ((hi ? l.him : l.en) ? '<div class="lm"><b>' + (hi ? 'अर्थ' : 'Meaning') + '</b> ' + esc(hi ? l.him : l.en) + '</div>' : '')
+        if(hqHead(l, i)) return;
+        if(mean(l)) cur.push('<span class="' + (R[i] ? 'r' : '') + '" onclick="niyamHqGo(\'hq-' + si + '-' + i + '\')">' + esc(mean(l)) + '</span>');
+        if(/॥[੦-੯]+॥/.test(l.g) || /ਰਹਾਉ/.test(l.g)){ if(cur.length) paras.push('<p>' + cur.join(' ') + '</p>'); cur = []; }
+      });
+      if(cur.length) paras.push('<p>' + cur.join(' ') + '</p>');
+      var all = paras.join('');
+      var side = '<div class="k">' + (hi ? 'पूरे शबद का अर्थ' : 'The whole Shabad') + '</div><h3>' + (hi ? 'सरल शब्दों में' : 'What Guru Ji is teaching today') + '</h3>'
+        + heart + '<div class="hq-all">' + all + '</div>'
+        + '<div class="by">Tap a sentence to go to its line. ' + (hi ? 'Hindi meaning: Prof. Sahib Singh.' : 'English meaning: Dr. Sant Singh Khalsa.') + '</div>';
+      var top = '<div class="hq-top"><div class="meta">' + (s.raag ? '<span>' + esc(s.raag) + '</span>' : '') + (s.by ? '<span>' + esc(s.by) + '</span>' : '') + '<span>Ang ' + esc(s.ang) + '</span></div>'
+        + '<div class="tog"><button class="' + (!hi ? 'on' : '') + '" data-gb="script" data-s="en">English</button><button class="hi ' + (hi ? 'on' : '') + '" data-gb="script" data-s="hi">हिंदी</button></div></div>'
+        + '<div class="hq-how"><span><b>1</b> Read the Gurbani</span><span><b>2</b> Say it aloud</span><span><b>3</b> Read what it means</span><span><b>4</b> Learn the harder words</span></div>';
+      var lines = '';
+      s.lines.forEach(function(l, i){
+        if(hqHead(l, i)){ lines += '<div class="hq-hd"><div class="gm">' + gk(l.g) + '</div><small>' + esc(hi ? l.hi : l.say) + '</small></div>'; return; }
+        var W = lineWords(l, D), hard = W.filter(function(w){ return w.m; });
+        lines += '<div class="hq-ln' + (R[i] ? ' rh' : '') + '" id="hq-' + si + '-' + i + '">'
+          + (R[i] && i === ri[0] ? '<span class="rb">ਰਹਾਉ · the heart of this Shabad</span>' : '')
+          + '<div class="gm big">' + gk(l.g) + '</div>'
+          + '<div class="say' + (hi ? ' hi' : '') + '">' + esc(hi ? l.hi : l.say) + '</div>'
+          + (mean(l) ? '<div class="hq-mean"><div class="t"><span class="gm">ਅਰਥ</span>' + (hi ? 'अर्थ' : 'Meaning') + '</div><p>' + esc(mean(l)) + '</p></div>' : '')
+          + (W.length ? '<div class="hq-wl">' + (hard.length ? 'Word by word · ਪਦ ਅਰਥ' : 'Word by word') + '</div><div class="hq-words">' + W.map(function(w){
+              return '<div class="hq-w' + (w.m ? ' m' : '') + '"><b class="gm">' + esc(w.g) + '</b><i class="' + (hi ? 'hi' : '') + '">' + esc(hi ? w.hi : w.say) + '</i>' + (w.m ? '<em class="gm">' + esc(w.m) + '</em>' : '') + '</div>'; }).join('') + '</div>' : '')
           + '</div>';
       });
-      h += '</div>';
+      h += '<div class="hq"><div class="hq-main">' + top
+        + '<details class="hq-sd"><summary><div class="k">' + (hi ? 'पूरे शबद का अर्थ' : 'The whole Shabad') + '</div><h3 style="font-size:18px">' + (hi ? 'सरल शब्दों में' : 'What Guru Ji is teaching today') + '</h3>' + heart + '<div class="hq-all">' + (paras[0] || '') + '</div>' + (paras.length > 1 ? '<span class="hq-more">' + (hi ? 'पूरा अर्थ पढ़ें ▾' : 'Read the whole meaning ▾') + '</span>' : '') + '</summary><div class="hq-all">' + paras.slice(1).join('') + '</div></details>'
+        + lines + '</div><aside class="hq-side">' + side + '</aside></div>';
     });
     h += '<div class="src">The daily Hukamnama of Sri Darbar Sahib, Amritsar. Gurbani, word meanings (ਪਦ ਅਰਥ) and Hindi meaning: Prof. Sahib Singh, <i>Sri Guru Granth Sahib Darpan</i>. English meaning: Dr. Sant Singh Khalsa. All from BaniDB (Khalis Foundation). <a href="https://hs.sgpc.net/" target="_blank" rel="noopener">See it on the SGPC website ↗</a></div>';
     return h;
