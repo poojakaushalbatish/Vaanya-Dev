@@ -646,6 +646,7 @@
     m.parents.forEach(function(r){
       var sub = r.child ? first() + ' ticked it' : 'Not ticked by ' + first();
       if(r.kind === 'shloka'){ var sh = R().shloka(d); sub = (sh.name ? 'Learning ' + sh.name + '. ' : '') + (r.a && r.a.levels ? 'Choosing Mastered also marks it as mastered in the Geeta tab.' : 'Full marks also marks the shloka as mastered.'); }
+      if(r.kind === 'gurbani'){ var gi = R().gurbani ? R().gurbani() : { name:'' }; sub = (gi.name ? 'Learning ' + gi.name + '. ' : '') + (gi.ready ? first() + ' is ready to recite. ' : '') + (r.a && r.a.levels ? 'Choosing Mastered also marks the step mastered on the Gurbani page.' : 'Full marks also marks the step mastered.'); }
       if(r.kind === 'creative' && d.creativeChosen) sub = 'Chose: ' + d.creativeChosen;
       if(r.a && r.a.note && r.kind === 'award') sub += ' · ' + r.a.note;
       var ch = R().chips(r.kind, r.max, r.a && r.a.levels);
