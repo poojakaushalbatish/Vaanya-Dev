@@ -1195,6 +1195,19 @@
     else if(msg) toast(msg);
     render();
   }
+  // Mastered on this card gives the same points as Mastered in the day's review (17 Dec 2026)
+  async function gbMasterPts(n, S){
+    var G = GB(); if(!G) return;
+    var ok = false; try{ ok = await G.master('', n); }catch(e){ console.warn('[parent zone] gurbani:', e); }
+    if(ok === false){ alert('Could not save — please check the internet and try again.'); render(); return; }
+    var L = G.current(), res = null;
+    try{ if(R() && R().gurbaniCardAward) res = await R().gurbaniCardAward(L ? L.key : '', n, (L ? L.name + ' · ' : '') + 'step ' + n + (S && S.title ? ' — ' + S.title : '')); }catch(e){ console.warn('[parent zone] gurbani points:', e); }
+    if(res && res.pts > 0 && res.ok === false) alert('Step ' + n + ' is mastered, but the ' + res.pts + ' points could not be saved — please check the internet and try again.');
+    else if(res && res.pts > 0) toast('Step ' + n + ' mastered · +' + res.pts + ' points ' + (res.banked ? 'added to ' + shortDay(res.date) : 'in ' + shortDay(res.date) + '’s review — approve the day to bank them'));
+    else if(res && res.why === 'already') toast('Step ' + n + ' mastered · Gurbani points were already given on ' + shortDay(res.date));
+    else toast('Step ' + n + ' mastered');
+    render();
+  }
   function gbGm(p, big){ var l = (p.lines || []).filter(function(x){ return !x.head || /^ੴ ਸਤਿ ਨਾਮੁ/.test(x.g); })[0] || (p.lines || [])[0]; return l ? '<div lang="pa" style="font-family:\'Noto Serif Gurmukhi\',serif;font-size:' + (big ? 19 : 16) + 'px;font-weight:600;line-height:1.55;color:#2A1D07">' + esc(l.g) + '</div>' : ''; }
   function gbStep(n){ var G = GB(), L = G && G.current(); return L ? L.parts.filter(function(p){ return p.n === n; })[0] : null; }
 
@@ -2193,7 +2206,7 @@
     if(act === 'relearn'){ relearnShloka(id); return; }
     if(act === 'gbs'){ PZ.gbs = PZ.gbs === num(id) ? null : num(id); render(); return; }
     if(act === 'gblvl'){ PZ.gbs = null; gbDo('setLevel', id, null, 'Gurbani level changed'); return; }
-    if(act === 'gbmaster'){ var gS = gbStep(num(id)); if(!confirm('Mark step ' + num(id) + (gS ? ' · ' + gS.title : '') + ' as mastered?\n\nDo this after ' + first() + ' recites it correctly from memory. The next step opens.')) return; gbDo('master', '', num(id), 'Step ' + num(id) + ' mastered'); return; }
+    if(act === 'gbmaster'){ var gS = gbStep(num(id)); if(!confirm('Mark step ' + num(id) + (gS ? ' · ' + gS.title : '') + ' as mastered?\n\nDo this after ' + first() + ' recites it correctly from memory. The next step opens.')) return; gbMasterPts(num(id), gS); return; }
     if(act === 'gbagain'){ gbDo('again', '', num(id), first() + ' will practise step ' + num(id) + ' more'); return; }
     if(act === 'gbun'){ if(!confirm('Move step ' + num(id) + ' back to practising?')) return; gbDo('unlearn', '', num(id), 'Step ' + num(id) + ' moved back to practising'); return; }
     if(act === 'gbknow'){ if(!confirm('Mark steps 1–' + (num(id) - 1) + ' as already learned?')) return; gbDo('knowsBefore', '', num(id), 'Steps 1–' + (num(id) - 1) + ' marked as learned'); return; }

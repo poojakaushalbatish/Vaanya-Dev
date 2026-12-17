@@ -125,6 +125,32 @@
     var s = gbStep(); if(!s) return { name:'', ready:false };
     return { name:s.L.name + ' · Step ' + s.p.n + (s.p.title ? ' — ' + s.p.title : ''), ready:s.ready };
   }
+  // points for a step marked mastered on the Parent Zone Gurbani card (not through the day's review)
+  async function gurbaniCardAward(k, n, label){
+    var d = findDay(localDay(0)), list;
+    if(!d){ list = pendingDays(); d = list[list.length - 1] || null; }
+    if(!d){ list = savedDays.filter(function(x){ return x && x.date && x.approved === true; }).sort(function(a, b){ return a.date < b.date ? 1 : -1; }); d = list[0] || null; }
+    if(!d) return { pts:0, why:'noday' };
+    var row = model(d).parents.filter(function(r){ return r.kind === 'gurbani'; })[0], pts = row ? num(row.max) : 0;
+    if(!pts) return { pts:0, why:'norow' };
+    var states = parse(d.ttBlockStatesJSON, {}), st = blockState(states, GB_BLOCK);
+    if(!st.parentPts) st.parentPts = {};
+    if(num(st.parentPts[GB_ACT]) >= pts) return { pts:0, why:'already', date:d.date };   // one Gurbani award a day, like the shloka
+    if(d.approved === true){
+      st.parentPts[GB_ACT] = pts; st.checkedActs[GB_ACT] = true; st.gbCard = k + ':' + n;
+      var rv = parse(d.reviewJSON, {}), adj = Array.isArray(rv.adjust) ? rv.adjust.slice() : [];
+      adj.push({ pts:pts, reason:('Gurbani mastered · ' + (label || ('step ' + n))).substring(0, 160), at:new Date().toISOString() });
+      rv.adjust = adj;
+      var recA = Object.assign({}, d, { pts:num(d.pts) + pts, reviewJSON:JSON.stringify(rv), ttBlockStatesJSON:JSON.stringify(states) });
+      putDay(recA); var okA = await saveToSupabase(recA); afterBankChange();
+      return { pts:pts, date:d.date, banked:true, ok:okA !== false };
+    }
+    st.parentPts[GB_ACT] = pts; st.checkedActs[GB_ACT] = true; st.gbCard = k + ':' + n;
+    var rec = Object.assign({}, d, { ttBlockStatesJSON:JSON.stringify(states) });
+    putDay(rec); var ok = await saveToSupabase(rec);
+    if(RV.edits[d.date]) RV.edits[d.date].awards[GB_ACT] = pts;
+    return { pts:pts, date:d.date, banked:false, ok:ok !== false };
+  }
   async function masterGurbani(){
     try{
       var G = GBapi(); if(!G) return;
@@ -718,7 +744,8 @@
       }
     }catch(e){ console.warn('[review] lock:', e); }
     if(mastered) await masterShloka();
-    if(gbMastered) await masterGurbani();
+    var gbSt = parse(d.ttBlockStatesJSON, {})[GB_BLOCK];
+    if(gbMastered && !(gbSt && gbSt.gbCard && num((gbSt.parentPts || {})[GB_ACT]) === num(awards[GB_ACT]))) await masterGurbani();
     delete RV.edits[date];
     return { ok:ok, pts:total, bonus:bonus, later:later.length };
   }
@@ -959,7 +986,7 @@
   // but uses this file for everything that counts or saves points.
   window.niyamReview = {
     pending: pendingDays, model: model, edits: editsFor, find: findDay, approve: approveDay,
-    gradeBonus: gradeBonus, aRunBefore: aRunBefore, chips: chipsFor, shloka: shlokaInfo, gurbani: gurbaniInfo,
+    gradeBonus: gradeBonus, aRunBefore: aRunBefore, chips: chipsFor, shloka: shlokaInfo, gurbani: gurbaniInfo, gurbaniCardAward: gurbaniCardAward,
     carried: carriedItems, freshen: freshen, after: afterBankChange,
     saveCarried: function(key, v){ RV.carried[key] = v; return saveCarried(key); },
     forget: function(date){ delete RV.edits[date]; },
