@@ -87,7 +87,50 @@
     var useWeekend = (nWe !== nWd) ? (nWe > nWd) : (day === 0 || day === 6);
     var arr = useWeekend ? L.weekend : L.weekday;
     if(typeof window.niyamFilterSchedule === 'function') arr = window.niyamFilterSchedule(arr, window.niyamFeatures || {});
+    known[GB_BLOCK] = 1;
+    if(gbActive(states)) arr = arr.concat([gbBlock(arr)]);
     return { blocks: arr, known: known };
+  }
+
+  // ---- Gurbani: scored like the Geeta shloka (Pooja, 17 Dec 2026) ------------------
+  // A child learning Gurbani gets a "Gurbani — Path & Meaning" task in every day's review,
+  // worth the same as that day's shloka task (Class 6 on: Started 10 / Partly learned 15 /
+  // Mastered 30). Full marks also marks the Gurbani step Mastered, as with the shloka.
+  // Progress lives in profile_data.gurbani and is changed only through window.niyamGurbani.
+  var GB_BLOCK = 'gurbani-path', GB_ACT = 'gurbani-path-learn';
+  function GBapi(){ return (window.niyamGurbani && typeof window.niyamGurbani.state === 'function') ? window.niyamGurbani : null; }
+  function gbActive(states){
+    if(states && states[GB_BLOCK]) return true;                 // a day already scored keeps its task
+    var G = GBapi(); if(!G) return false;
+    var s = {}; try{ s = G.state() || {}; }catch(e){ return false; }
+    var any = function(o){ return Object.keys(o || {}).some(function(k){ return Object.keys(o[k] || {}).some(function(n){ return o[k][n] && o[k][n] !== 'known'; }); }); };
+    return !!s.level || any(s.ready) || any(s.done);
+  }
+  function gbBlock(arr){
+    var sh = null;
+    arr.forEach(function(b){ (b.activities || []).forEach(function(a){ if(!sh && (a.type === 'parent') && /shloka|geeta/i.test((b.name || '') + ' ' + (a.name || ''))) sh = a; }); });
+    var c = String(window.niyamChildClass || '').match(/\d+/), big = c && +c[0] >= 6 && typeof NIYAM_SHLOKA_LEVELS !== 'undefined';
+    var act = { id:GB_ACT, type:'parent', name:'Learn a Gurbani step and its meaning, then recite it to a parent',
+                pts: sh ? num(sh.pts) : (big ? 30 : 15), levels: sh ? sh.levels : (big ? NIYAM_SHLOKA_LEVELS : undefined),
+                note:'Find it in Soul Work → Gurbani · your parent gives the points' };
+    return { id:GB_BLOCK, key:'gurbani', name:'Gurbani — Path & Meaning', icon:'☬', type:'normal', activities:[act] };
+  }
+  // the step being learned: the one the child said is ready, else the next one not yet mastered
+  function gbStep(){
+    var G = GBapi(), L = G && G.current && G.current(); if(!L || !L.parts) return null;
+    var p = L.parts.filter(function(x){ return G.isReady(L.key, x.n); })[0] || L.parts.filter(function(x){ return !G.isDone(L.key, x.n); })[0];
+    return p ? { L:L, p:p, ready:G.isReady(L.key, p.n) } : null;
+  }
+  function gurbaniInfo(){
+    var s = gbStep(); if(!s) return { name:'', ready:false };
+    return { name:s.L.name + ' · Step ' + s.p.n + (s.p.title ? ' — ' + s.p.title : ''), ready:s.ready };
+  }
+  async function masterGurbani(){
+    try{
+      var G = GBapi(); if(!G) return;
+      if(G.ensure) await G.ensure();
+      var s = gbStep(); if(s) await G.master(s.L.key, s.p.n);
+    }catch(e){ console.warn('[review] gurbani mastery:', e); }
   }
 
   // ---- Brain Lab: saved on the record as separate numbers ---------------------
@@ -105,6 +148,7 @@
 
   function kindOf(a, b){
     if(a.type === 'parent-select') return 'creative';
+    if(a.id === GB_ACT || /gurbani/i.test((b.name||'') + ' ' + (a.name||''))) return 'gurbani';
     if(/shloka|geeta/i.test((b.name||'') + ' ' + (a.name||''))) return 'shloka';
     return 'award';
   }
@@ -173,7 +217,7 @@
           r.parent = true;
           r.kind = kindOf(a, b);
           r.max = (t === 'parent') ? num(a.pts) : num(a.maxCalcPts);
-          r.child = !!chk[a.id];
+          r.child = !!chk[a.id] || (a.id === GB_ACT && gurbaniInfo().ready);
           r.award = (E.awards[a.id] === undefined) ? undefined : E.awards[a.id];
           r.later = !!E.later[a.id];
           r.inNeed = r.child || !!E.open[a.id] || r.award !== undefined || r.later;
@@ -414,6 +458,11 @@
       body += '<div class="rv-need-d">' + (sh.name ? 'Learning: <b>' + esc(sh.name) + '</b>. ' : '')
             + 'Ask ' + esc(child()) + ' to recite it and explain the meaning.</div>';
       if(sh.reflect.length > 2) body += '<div class="rv-quote">' + esc(sh.reflect) + '</div>';
+    } else if(r.kind === 'gurbani'){
+      var gi = gurbaniInfo();
+      body += '<div class="rv-need-d">' + (gi.name ? 'Learning: <b>' + esc(gi.name) + '</b>. ' : '')
+            + (gi.ready ? esc(child()) + ' says they are ready. ' : '')
+            + 'Ask ' + esc(child()) + ' to recite it from memory and say what it means. Full marks marks the step Mastered.</div>';
     } else if(r.kind === 'creative'){
       if(d.creativeChosen) body += '<div class="rv-need-d">Chosen: <b>' + esc(d.creativeChosen) + '</b></div>';
       var desc = String(d.creativeDesc||'').trim();
@@ -631,16 +680,18 @@
     var d = findDay(date), auto = !!(opts && opts.auto);
     if(!d || d.approved === true) return null;
     if(auto && d.parentReopened) return null;     // a day the parent opened again is never approved by itself
-    var m = model(d), E = m.E, awards = {}, later = [], shloka = 0, creative = 0, mastered = false;
+    var m = model(d), E = m.E, awards = {}, later = [], shloka = 0, creative = 0, mastered = false, gbMastered = false;
     m.parents.forEach(function(r){
       if(r.award !== undefined){
         awards[r.id] = r.award;
         if(r.kind === 'shloka'){ shloka += r.award; if(r.max > 0 && r.award >= r.max) mastered = true; }
         if(r.kind === 'creative') creative += r.award;
+        if(r.kind === 'gurbani' && r.max > 0 && r.award >= r.max) gbMastered = true;
       } else if(r.inNeed){
         var info = '';
         if(r.kind === 'creative') info = [d.creativeChosen, String(d.creativeDesc||'').trim()].filter(Boolean).join(' — ');
         if(r.kind === 'shloka') info = shlokaInfo(d).name;
+        if(r.kind === 'gurbani') info = gurbaniInfo().name;
         later.push({ id:r.id, blockId:r.b.id, name:r.name, kind:r.kind, max:r.max, levels:(r.a && r.a.levels) || undefined, info:String(info||'').substring(0,300) });
       }
     });
@@ -667,6 +718,7 @@
       }
     }catch(e){ console.warn('[review] lock:', e); }
     if(mastered) await masterShloka();
+    if(gbMastered) await masterGurbani();
     delete RV.edits[date];
     return { ok:ok, pts:total, bonus:bonus, later:later.length };
   }
@@ -718,7 +770,7 @@
   // the shloka is never scored this way (full marks would mark it mastered), and a task
   // with no history is left for the parent.
   function usualFor(r){
-    if(!r || !r.parent || r.kind === 'shloka') return undefined;
+    if(!r || !r.parent || r.kind === 'shloka' || r.kind === 'gurbani') return undefined;
     // the same task can have a different id on weekdays and weekends: match by name too
     var ids = {}, L = lists(), nm = String(r.name || '').trim().toLowerCase();
     ids[r.id] = 1;
@@ -789,6 +841,7 @@
     delete RV.carried[key];
     var ok = await saveToSupabase(rec);
     if(it.kind === 'shloka' && num(it.max) > 0 && sel >= num(it.max)) await masterShloka();
+    if(it.kind === 'gurbani' && num(it.max) > 0 && sel >= num(it.max)) await masterGurbani();
     afterBankChange();
     toast(ok ? '+' + sel + ' pts added for ' + shortDate(date) : 'Saved on this device — it will sync when the connection is back.');
   }
@@ -906,7 +959,7 @@
   // but uses this file for everything that counts or saves points.
   window.niyamReview = {
     pending: pendingDays, model: model, edits: editsFor, find: findDay, approve: approveDay,
-    gradeBonus: gradeBonus, aRunBefore: aRunBefore, chips: chipsFor, shloka: shlokaInfo,
+    gradeBonus: gradeBonus, aRunBefore: aRunBefore, chips: chipsFor, shloka: shlokaInfo, gurbani: gurbaniInfo,
     carried: carriedItems, freshen: freshen, after: afterBankChange,
     saveCarried: function(key, v){ RV.carried[key] = v; return saveCarried(key); },
     forget: function(date){ delete RV.edits[date]; },
